@@ -76,24 +76,24 @@
   /* ---------- ring carousel ---------- */
   .stage-sec{margin-top:10px}
   .stage{background:var(--ring-bg);border:1px solid var(--line);border-radius:28px;
-    padding:26px 10px 20px;overflow:hidden;box-shadow:var(--shadow)}
+    padding:30px 16px 24px;overflow:hidden;box-shadow:var(--shadow)}
   .stage-head{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
   .stage-head h2{font-family:"DotGothic16",sans-serif;font-size:19px;margin:0;letter-spacing:.06em}
   .nav-btns{display:flex;gap:8px}
   .nav-btns button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
     background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
-  .ring-viewport{height:300px;perspective:1500px;position:relative;cursor:grab;touch-action:pan-y;
+  .ring-viewport{height:336px;position:relative;cursor:grab;touch-action:pan-y;overflow:visible;
     user-select:none;-webkit-user-select:none}
   .ring-viewport:active{cursor:grabbing}
-  .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-  .disc{--disc:152px;position:absolute;left:calc(var(--disc)/-2);top:calc(var(--disc)/-2);width:var(--disc);height:var(--disc);border-radius:50%;
+  .ring{position:absolute;left:50%;top:50%;width:0;height:0}
+  .disc{--disc:152px;position:absolute;left:0;top:0;width:var(--disc);height:var(--disc);border-radius:50%;
     overflow:hidden;border:0;padding:0;background:#0b0b0d;cursor:pointer;
     box-shadow:0 14px 28px rgba(0,0,0,.35),
       0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
       0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent);
     transition:filter .25s}
-  @media (max-width:560px){ .disc{--disc:96px} .ring-viewport{height:208px}
-    header{padding:26px 0 4px} .stage{padding:18px 8px 14px} .controls{margin-top:10px} }
+  @media (max-width:560px){ .disc{--disc:96px} .ring-viewport{height:244px}
+    header{padding:26px 0 4px} .stage{padding:22px 12px 18px} .controls{margin-top:10px} }
   /* vinyl record face: black grooved disc, jacket as the center label,
      the jacket's own color washed faintly over the grooves (--tint) */
   .rec-in{position:absolute;inset:0;border-radius:50%;pointer-events:none;
@@ -413,25 +413,36 @@ function calcRadius(n){
   const discPx = window.innerWidth<=560 ? 96 : 152;
   const half = discPx/2 + 8;
   const base = half/Math.tan(Math.PI/n);
-  /* Fit the whole ring inside the viewport: with perspective, off-centre
-     discs are magnified and used to spill past the stage edges. Shrink the
-     radius until the projected extent of every visible disc (centre offset
-     + foreshortened half-disc, both magnified) fits the viewport width,
-     and the front disc's magnified height fits the viewport height. */
+  /* Fit the whole ring inside the viewport using the exact formula the
+     renderer paints with (see applyRotation): a disc at angle t is drawn
+     centred at dx = R·sin(t)·sc with scale sc = persp/(persp − R·cos(t)),
+     so its painted half-width is (discPx/2)·sc·|cos(t)| and its painted
+     half-height is (discPx/2)·sc. Measure that real extent — disc edge
+     plus the front outline — for every angle, and shrink R until the
+     widest and tallest projections both fit inside the viewport. The
+     old centre-only estimate let the discs' edges spill past the stage
+     and get clipped at the top and sides. */
   const persp = 1500;
-  const halfW = Math.max(70, viewport.clientWidth/2 - 8);
-  const maxH = Math.max(90, viewport.clientHeight - 16);
+  const halfW = Math.max(70, viewport.clientWidth/2 - 10);
+  const halfH = Math.max(90, viewport.clientHeight/2 - 10);
   const extent = rad => {
-    let m = 0;
+    let mx = 0, my = 0;
     for(let d=0; d<=90; d+=3){
       const t = d*Math.PI/180, c = Math.cos(t), s = Math.sin(t);
-      const e = (rad*s + (discPx/2)*c) * persp/(persp - rad*c);
-      if(e > m) m = e;
+      const sc = persp/(persp - rad*c);
+      const ex = Math.abs(rad*s*sc) + (discPx/2 + 7)*sc*c;
+      const ey = (discPx/2 + 7)*sc;
+      if(ex > mx) mx = ex;
+      if(ey > my) my = ey;
     }
-    return m;
+    return [mx, my];
   };
   let r = base;
-  while(r > 60 && (extent(r) > halfW || discPx*persp/(persp - r) > maxH)) r -= 4;
+  while(r > 50){
+    const e = extent(r);
+    if(e[0] <= halfW && e[1] <= halfH) break;
+    r -= 4;
+  }
   return Math.round(r);
 }
 function renderRing(list){
@@ -451,7 +462,6 @@ function renderRing(list){
     b.setAttribute("aria-label", s.t);
     b.style.setProperty("--tint", s.c || "#3a3a40");
     b.innerHTML = '<span class="rec-in"><img class="rec-label" data-hi="1" src="'+artUrl(s,1200)+'" alt="" draggable="false" /><span class="hole"></span></span>';
-    b.style.transform = "rotateY("+(i*stepAngle)+"deg) translateZ("+radius+"px)";
     ring.appendChild(b);
   });
   // keep selected song in front if present
@@ -463,19 +473,32 @@ function applyRotation(animate){
   const n = ringList.length; if(!n) return;
   const discs = ring.children;
   const rad = calcRadius(n);
+  const persp = 1500;
+  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
   for(let i=0;i<n;i++){
     const ang = ((i*stepAngle + rotation) % 360 + 360) % 360;
-    discs[i].style.transform = "rotateY("+(i*stepAngle+rotation)+"deg) translateZ("+rad+"px)";
-    const facing = Math.cos(ang*Math.PI/180);
+    const t = ang*Math.PI/180;
+    const facing = Math.cos(t);
+    /* Flat 2D projection of the ring (no preserve-3d): each disc is
+       placed, scaled and foreshortened from its angle, so stacking is
+       governed by the z-index below instead of 3D plane intersections
+       slicing the front disc's edges off behind its neighbours. */
+    const sc = persp/(persp - rad*facing);
+    const dx = rad*Math.sin(t)*sc;
+    discs[i].style.transform = "translate(-50%,-50%) translateX("+dx.toFixed(1)+"px) scale("+sc.toFixed(4)+") scaleX("+Math.max(Math.abs(facing),0.02).toFixed(4)+")";
     if(facing < -0.05){ discs[i].style.visibility="hidden"; discs[i].style.pointerEvents="none"; discs[i].disabled=true; discs[i].setAttribute("aria-hidden","true"); }
     else { discs[i].style.visibility="visible"; discs[i].style.pointerEvents="auto"; discs[i].disabled=false; discs[i].removeAttribute("aria-hidden"); }
     discs[i].style.opacity = "1";
     discs[i].style.filter = facing < 0.35 ? "brightness(.6)" : "none";
-    discs[i].style.zIndex = String(Math.round(facing*100)+100);
-    /* the playing record always stacks above every other disc */
-    if(state.playing && ringList[i].t === state.selected) discs[i].style.zIndex = "1000";
+    /* Stacking follows the rotation: whichever disc is nearest the
+       front right now paints above all the others, and the disc sitting
+       at the centre gets the topmost z-index of all. The playing record
+       stacks next, below only the centre disc. */
+    let z = Math.round(facing*1000)+1000;
+    if(state.playing && ringList[i].t === state.selected && i !== frontIdx) z = 2500;
+    if(i === frontIdx) z = 3000;
+    discs[i].style.zIndex = String(z);
   }
-  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
   const s = ringList[frontIdx];
   $("#frontTitle").textContent = s.t;
   $("#frontMeta").textContent = s.r + " ・ " + s.y + "年 ・ " + (s.rt==="album"?"アルバム収録":"シングル") + (fmtDur(s.ms)?" ・ "+fmtDur(s.ms):"");
