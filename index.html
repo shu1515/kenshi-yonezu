@@ -316,6 +316,49 @@
   @media (max-width:480px){ .tl-row{gap:9px;padding:9px 4px} .tl-row .vinyl{width:46px;height:46px}
     .tl-acts .mini{padding:5px 9px} }
 
+  /* ---------- record shelf view (レコード棚) ---------- */
+  /* Sleeves stand in one horizontal row on a shelf board, like a
+     record-shop bin. A vinyl disc hides behind each sleeve; on hover,
+     keyboard focus, or selection it slides halfway out of the top of
+     the sleeve. The row scrolls sideways (the one view where that is
+     the point), with enough top padding that a pulled-out disc is
+     never clipped by the scroll box. */
+  .shelf{position:relative;display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;
+    padding:86px 8px 16px;margin-top:2px;scrollbar-width:thin}
+  .shelf-item{flex:none;width:150px;text-align:center}
+  @media (max-width:480px){ .shelf{gap:16px;padding-top:74px} .shelf-item{width:126px} }
+  .shelf-sleeve-wrap{position:relative}
+  /* the shelf board each sleeve stands on */
+  .shelf-sleeve-wrap::after{content:"";position:absolute;left:-7px;right:-7px;bottom:-9px;height:11px;z-index:3;
+    background:color-mix(in srgb, var(--theme) 22%, var(--surface2));
+    border:2px solid var(--ink);box-shadow:3px 3px 0 var(--hard)}
+  .shelf-disc{position:absolute;left:50%;top:1px;width:94%;aspect-ratio:1;border-radius:50%;
+    border:0;padding:0;background:#0b0b0d;cursor:pointer;overflow:hidden;z-index:1;
+    transform:translate(-50%,0);
+    box-shadow:0 8px 18px rgba(0,0,0,.3),
+      0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
+      0 0 18px color-mix(in srgb, var(--tint,#3a3a40) 26%, transparent);
+    transition:transform .38s cubic-bezier(.3,.7,.3,1), box-shadow .35s}
+  .shelf-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.15) 16deg, transparent 40deg);
+    pointer-events:none}
+  .shelf-disc.playing .rec-in{animation:spin 6.5s linear infinite}
+  .shelf-disc.playing{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+    0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 50%, transparent),
+    0 0 48px color-mix(in srgb, var(--tint,#3a3a40) 25%, transparent)}
+  .shelf-item.selected .shelf-disc,
+  .shelf-item:focus-within .shelf-disc{transform:translate(-50%,-48%)}
+  @media (hover:hover){ .shelf-item:hover .shelf-disc{transform:translate(-50%,-48%)} }
+  .shelf-sleeve{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1;padding:0;
+    border:2px solid var(--ink);border-radius:0;background:var(--surface2);cursor:pointer;
+    box-shadow:4px 4px 0 var(--hard)}
+  .shelf-sleeve img{width:100%;height:100%;object-fit:cover;display:block}
+  .shelf-item.selected .shelf-sleeve{outline:3px solid var(--accent);outline-offset:2px}
+  .shelf-title{font-size:13.5px;font-weight:900;margin:17px 0 2px;line-height:1.45}
+  .shelf-meta{color:var(--ink2);font-size:11px;line-height:1.6}
+  .shelf-acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+
   /* ---------- detail modal ---------- */
   .detail-card{max-width:560px;text-align:left;max-height:calc(100vh - 36px);overflow-y:auto}
   .detail-card h3{font-size:26px}
@@ -487,7 +530,8 @@
     html{transition:none}
     .fx-zap,.fx-boot{display:none}
     body.fx-zapping .wrap,body.fx-zapping .player{animation:none}
-    .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
+    .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.shelf-disc.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
+    .shelf-disc{transition:none}
     .imm-inner{animation:none}
     .wave.is-playing .wave-bar{animation:none}
     .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
@@ -536,6 +580,7 @@
       <div class="seg" role="group" aria-label="一覧の表示切替" id="viewSeg">
         <button type="button" data-view="grid" aria-pressed="true">グリッド</button>
         <button type="button" data-view="timeline" aria-pressed="false">年表</button>
+        <button type="button" data-view="shelf" aria-pressed="false">棚</button>
       </div>
     </div>
     <div class="count-line" id="countLine"></div>
@@ -570,6 +615,7 @@
     <h2>曲一覧</h2>
     <div class="grid" id="grid"></div>
     <div class="timeline" id="timeline" hidden></div>
+    <div class="shelf" id="shelf" hidden></div>
     <div class="empty" id="empty" hidden>見つかりませんでした。<br />検索ワードや絞り込みを変えてみてください。</div>
   </section>
 
@@ -850,16 +896,53 @@ function renderTimeline(list){
   $("#empty").hidden = list.length>0;
   $("#countLine").innerHTML = "<b>"+list.length+"</b> 曲を表示中（全"+SONGS.length+"曲）";
 }
+/* ---------- record shelf view (sleeves in a row, disc slides out) ---------- */
+function renderShelf(list){
+  const shelf = $("#shelf");
+  shelf.innerHTML = list.map(s=>{
+    const sel = state.selected===s.t;
+    const playing = sel && state.playing;
+    return '<div class="shelf-item'+(sel?" selected":"")+'">' +
+      '<div class="shelf-sleeve-wrap">' +
+        '<button type="button" class="shelf-disc vinyl'+(playing?" playing":"")+'" data-select="'+escapeHtml(s.t)+'" style="--tint:'+(s.c||"#3a3a40")+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴" tabindex="-1">' +
+          '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="" /><span class="hole"></span></span></button>' +
+        '<button type="button" class="shelf-sleeve" data-select="'+escapeHtml(s.t)+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
+          '<img loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="'+escapeHtml(s.r)+' のジャケット" /></button>' +
+      '</div>' +
+      '<div class="shelf-title">'+escapeHtml(s.t)+'</div>' +
+      '<div class="shelf-meta">'+escapeHtml(s.r)+' ・ '+s.y+'年</div>' +
+      '<div class="shelf-acts">' +
+        '<button type="button" class="mini play'+(playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
+        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+      '</div></div>';
+  }).join("");
+  $("#empty").hidden = list.length>0;
+  $("#countLine").innerHTML = "<b>"+list.length+"</b> 曲を表示中（全"+SONGS.length+"曲）";
+  /* When the selection arrived from elsewhere (ring, player, continuous
+     playback), scroll the row just enough to bring the selected sleeve
+     into view — moving only the shelf, never the page. A sleeve the
+     user just tapped is already visible, so nothing jumps. */
+  const selEl = shelf.querySelector(".shelf-item.selected");
+  if(selEl){
+    const sl = shelf.scrollLeft, sw = shelf.clientWidth;
+    if(selEl.offsetLeft < sl + 4 || selEl.offsetLeft + selEl.offsetWidth > sl + sw - 4){
+      shelf.scrollLeft = Math.max(0, selEl.offsetLeft - sw/2 + selEl.offsetWidth/2);
+    }
+  }
+}
 function renderList(list){
-  const isTl = state.view==="timeline";
-  /* Toggle via the hidden property: the timeline element carries the
-     hidden attribute in the markup, and clearing an inline display style
-     never removes it — the old style.display toggling left the timeline
-     display:none forever while hiding the grid, so switching to 年表
-     showed nothing at all. */
-  $("#grid").hidden = isTl;
-  $("#timeline").hidden = !isTl;
-  if(isTl) renderTimeline(list); else renderGrid(list);
+  const view = state.view;
+  /* Toggle via the hidden property: the timeline/shelf elements carry
+     the hidden attribute in the markup, and clearing an inline display
+     style never removes it — the old style.display toggling left the
+     timeline display:none forever while hiding the grid, so switching
+     to 年表 showed nothing at all. */
+  $("#grid").hidden = view!=="grid";
+  $("#timeline").hidden = view!=="timeline";
+  $("#shelf").hidden = view!=="shelf";
+  if(view==="timeline") renderTimeline(list);
+  else if(view==="shelf") renderShelf(list);
+  else renderGrid(list);
 }
 function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
@@ -1284,7 +1367,7 @@ function syncPlayUI(){
     const on = playing && fp.dataset.ftitle === state.selected;
     fp.innerHTML = on ? ICON_PAUSE + "<span>試聴を止める</span>" : ICON_PLAY + "<span>試聴する</span>";
   }
-  document.querySelectorAll(".card, .tl-row").forEach(c=>{
+  document.querySelectorAll(".card, .tl-row, .shelf-item").forEach(c=>{
     const v = c.querySelector(".vinyl");
     if(v){ v.classList.toggle("playing", playing && v.dataset.select === state.selected); }
   });
