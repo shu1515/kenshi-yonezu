@@ -429,8 +429,14 @@ function renderGrid(list){
 }
 function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-/* ---------- ring carousel ---------- */
-let ringList = [], rotation = 0, stepAngle = 0;
+/* ---------- ring carousel (virtualised) ---------- */
+/* Only slotCount disc elements ever exist, but their contents are
+   recycled as the ring turns: each slot displays the song sitting at
+   its angular offset from the front, so turning far enough reaches
+   every song in the filtered list (and loops back to the top). A
+   slot's song only ever changes while that slot is at the very back
+   of the ring, where it is hidden, so the swap is never seen. */
+let ringSongs = [], slotSong = [], slotCount = 0, rotation = 0, stepAngle = 0;
 function calcRadius(n){
   if(n<2) return 200;
   const discPx = window.innerWidth<=560 ? 96 : 152;
@@ -469,36 +475,61 @@ function calcRadius(n){
   return Math.round(r);
 }
 function renderRing(list){
-  /* Fewer, wider-spaced discs on phones: with 20 discs at phone width the
+  /* Fewer, wider-spaced slots on phones: with 20 discs at phone width the
      neighbours overlap so much that each disc's centre is covered by the
-     next one and cannot be tapped. 11 discs at 96px keep every visible
-     disc's centre clear while the ring still fits the stage. */
-  ringList = list.slice(0, window.innerWidth<=560 ? 11 : 36);
-  const n = ringList.length;
+     next one and cannot be tapped. 11 slots at 96px keep every visible
+     disc's centre clear while the ring still fits the stage. The slots
+     are virtualised (see applyRotation), so every song in the list is
+     still reachable by turning the ring — the discs are recycled, the
+     songs are not limited to the slot count. */
+  ringSongs = list;
+  const len = ringSongs.length;
+  slotCount = Math.min(len, window.innerWidth<=560 ? 11 : 36);
+  slotSong = [];
   ring.innerHTML = "";
-  if(!n){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
-  stepAngle = 360/n;
-  const radius = calcRadius(n);
-  ringList.forEach((s,i)=>{
+  if(!len){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
+  stepAngle = 360/slotCount;
+  for(let i=0;i<slotCount;i++){
     const b = document.createElement("button");
     b.type="button"; b.className="disc"; b.dataset.idx=i;
-    b.setAttribute("aria-label", s.t);
-    b.style.setProperty("--tint", s.c || "#3a3a40");
-    b.innerHTML = '<span class="rec-in"><img class="rec-label" data-hi="1" src="'+artUrl(s,1200)+'" alt="" draggable="false" /><span class="hole"></span></span>';
+    b.innerHTML = '<span class="rec-in"><img class="rec-label" data-hi="1" alt="" draggable="false" /><span class="hole"></span></span>';
     ring.appendChild(b);
-  });
+    slotSong.push(-1);
+  }
   // keep selected song in front if present
-  const si = ringList.findIndex(s=>s.t===state.selected);
+  const si = ringSongs.findIndex(s=>s.t===state.selected);
   rotation = si>=0 ? -si*stepAngle : 0;
   applyRotation(false);
 }
 function applyRotation(animate){
-  const n = ringList.length; if(!n) return;
+  const n = slotCount, len = ringSongs.length; if(!n || !len) return;
   const discs = ring.children;
   const rad = calcRadius(n);
   const persp = 1500;
-  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
+  /* Continuous step counter: how many songs the ring has turned past
+     the front. Both the front slot and the front song derive from it,
+     so the counter runs over the whole list, not just the slots. */
+  const base = Math.round(-rotation/stepAngle);
+  const frontSlot = ((base % n) + n) % n;
   for(let i=0;i<n;i++){
+    /* The song this slot shows is the one at the slot's signed
+       step-distance from the front. When base advances by one, every
+       slot keeps its song except the one at the very back, whose
+       distance wraps from -n/2 to +n/2 — and that slot is hidden at
+       exactly that moment, so the jacket swap is never visible. */
+    let d = (((i - base) % n) + n) % n;
+    if(d > n/2) d -= n;
+    const si = (((base + d) % len) + len) % len;
+    const sng = ringSongs[si];
+    if(slotSong[i] !== si){
+      slotSong[i] = si;
+      discs[i].style.setProperty("--tint", sng.c || "#3a3a40");
+      discs[i].setAttribute("aria-label", sng.t);
+      discs[i].dataset.title = sng.t;
+      const img = discs[i].querySelector(".rec-label");
+      if(img) img.src = artUrl(sng, 1200);
+      discs[i].classList.toggle("playing", state.playing && sng.t === state.selected);
+    }
     const ang = ((i*stepAngle + rotation) % 360 + 360) % 360;
     const t = ang*Math.PI/180;
     const facing = Math.cos(t);
@@ -518,11 +549,12 @@ function applyRotation(animate){
        at the centre gets the topmost z-index of all. The playing record
        stacks next, below only the centre disc. */
     let z = Math.round(facing*1000)+1000;
-    if(state.playing && ringList[i].t === state.selected && i !== frontIdx) z = 2500;
-    if(i === frontIdx) z = 3000;
+    if(state.playing && sng.t === state.selected && i !== frontSlot) z = 2500;
+    if(i === frontSlot) z = 3000;
     discs[i].style.zIndex = String(z);
+    discs[i].classList.toggle("is-front", i === frontSlot);
   }
-  const s = ringList[frontIdx];
+  const s = ringSongs[((base % len) + len) % len];
   $("#frontTitle").textContent = s.t;
   $("#frontMeta").textContent = s.r + " ・ " + s.y + "年 ・ " + (s.rt==="album"?"アルバム収録":"シングル") + (fmtDur(s.ms)?" ・ "+fmtDur(s.ms):"");
   const yt = ytUrl(s);
@@ -539,17 +571,29 @@ function applyRotation(animate){
   if(fl) fl.addEventListener("click", ()=>openLyrics(s));
   const ff = $("#frontFull");
   if(ff) ff.addEventListener("click", toggleFullPanel);
-  ring.querySelectorAll(".disc").forEach(d=>d.classList.toggle("is-front", ringList[+d.dataset.idx]===s));
 }
-/* Rotate the ring (shortest way round) so the selected song's disc sits at
-   the front. Used when a song is selected and whenever playback starts, so
-   the playing record is the front-most one. */
+/* Rotate the ring so the selected song's disc sits at the front. Used when
+   a song is selected and whenever playback starts, so the playing record
+   is the front-most one.
+   The slots are virtualised: applyRotation derives the front song from the
+   continuous step counter base = -rotation/stepAngle as ringSongs[base mod
+   len], so rotation must satisfy base ≡ (selected index) (mod len) — not
+   merely point the right slot forward. Snapping by the shortest *angle*
+   (mod 360°) only fixes base mod slotCount, which lands the centre slot on
+   a different song whenever the selected index is more than half a ring
+   away. Instead move base by the shortest distance in *song steps*: the
+   base nearest the current one that is congruent to the selected index
+   modulo len. Rotation may travel past a full turn; that is fine, the
+   slots recycle as it goes and the selected song ends up exactly at the
+   centre slot, in step with the player. */
 function bringSelectedToFront(){
-  const n = ringList.length; if(!n || !stepAngle) return;
-  const i = ringList.findIndex(s=>s.t===state.selected); if(i<0) return;
-  const target = -i*stepAngle;
-  const diff = ((target - rotation) % 360 + 540) % 360 - 180;
-  if(diff) rotation += diff;
+  if(!ringSongs.length || !stepAngle) return;
+  const len = ringSongs.length;
+  const i = ringSongs.findIndex(s=>s.t===state.selected); if(i<0) return;
+  const base = Math.round(-rotation/stepAngle);
+  let delta = (((i - base) % len) + len) % len;
+  if(delta > len/2) delta -= len;
+  if(delta) rotation = -(base + delta)*stepAngle;
   applyRotation(false);
 }
 /* drag */
@@ -588,20 +632,22 @@ function bringSelectedToFront(){
   viewport.addEventListener("click", e=>{
     if(moved>8) return;
     const d = e.target.closest(".disc"); if(!d) return;
-    const i = +d.dataset.idx; const n = ringList.length; if(!n) return;
+    if(!slotCount) return;
+    const title = d.dataset.title; if(!title) return;
+    const i = +d.dataset.idx;
     const target = -i*stepAngle;
     let diff = ((target - rotation) % 360 + 540) % 360 - 180;
     rotation += diff;
     applyRotation(true);
-    selectSong(ringList[i].t, false);
+    selectSong(title, false);
   });
   $("#prevBtn").addEventListener("click", ()=>{ rotation += stepAngle; applyRotation(true); syncFrontToPlayer(); });
   $("#nextBtn").addEventListener("click", ()=>{ rotation -= stepAngle; applyRotation(true); syncFrontToPlayer(); });
 })();
 function syncFrontToPlayer(){
-  const n = ringList.length; if(!n) return;
-  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
-  selectSong(ringList[frontIdx].t, false);
+  const len = ringSongs.length; if(!len || !stepAngle) return;
+  const base = Math.round(-rotation/stepAngle);
+  selectSong(ringSongs[((base % len) + len) % len].t, false);
 }
 
 /* ---------- player (single unified playback path for every control) ---------- */
@@ -727,8 +773,7 @@ function syncPlayUI(){
     if(v){ v.classList.toggle("playing", playing && v.dataset.select === state.selected); }
   });
   document.querySelectorAll(".disc").forEach(d=>{
-    const rs = ringList[+d.dataset.idx];
-    d.classList.toggle("playing", playing && !!rs && rs.t === state.selected);
+    d.classList.toggle("playing", playing && d.dataset.title === state.selected);
   });
 }
 audio.addEventListener("play", ()=>{ state.playing=true; syncPlayUI(); });
@@ -743,7 +788,7 @@ function playNextInList(){
   const i = list.findIndex(s=>s.t===state.selected);
   const next = list[(i+1)%list.length];
   selectSong(next.t, true);
-  const ri = ringList.findIndex(s=>s.t===next.t);
+  const ri = ringSongs.findIndex(s=>s.t===next.t);
   if(ri>=0 && stepAngle){ rotation = -ri*stepAngle; applyRotation(false); syncPlayUI(); }
 }
 audio.addEventListener("ended", ()=>{
@@ -789,7 +834,13 @@ function refresh(){
   renderRing(list);
 }
 
-window.addEventListener("resize", ()=>{ applyRotation(false); });
+window.addEventListener("resize", ()=>{
+  /* Crossing the phone/desktop breakpoint changes the slot count, so
+     rebuild the ring; otherwise just refit the radius. */
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 11 : 36);
+  if(want && want !== slotCount){ renderRing(ringSongs); return; }
+  applyRotation(false);
+});
 
 /* ---------- init ---------- */
 $("#statTotal").textContent = SONGS.length;
