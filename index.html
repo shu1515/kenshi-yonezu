@@ -17,7 +17,7 @@
     --play-grad:linear-gradient(135deg,#e0573f 0%,#bc3524 52%,#8e2318 100%);
     --play-shadow:0 8px 20px rgba(188,53,36,.38);
     --shadow:0 10px 30px rgba(60,45,20,.14);
-    --ring-bg:radial-gradient(ellipse at 50% 42%, #fffdf8 0%, var(--bg2) 62%, var(--bg) 100%);
+    --ring-bg:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--theme) 12%, #fffdf8) 0%, color-mix(in srgb, var(--theme) 7%, var(--bg2)) 62%, color-mix(in srgb, var(--theme) 5%, var(--bg)) 100%);
     /* retro-game pixel chrome: stepped corner cuts + flat offset shadows */
     --hard:#241f16;
     --cut:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
@@ -31,10 +31,31 @@
       --play-grad:linear-gradient(135deg,#f0704f 0%,#e4573d 55%,#b03322 100%);
       --play-shadow:0 8px 20px rgba(228,87,61,.35);
       --shadow:0 10px 30px rgba(0,0,0,.5);
-      --ring-bg:radial-gradient(ellipse at 50% 42%, #26221c 0%, #1a1713 62%, #14120f 100%);
+      --ring-bg:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--theme) 15%, #26221c) 0%, color-mix(in srgb, var(--theme) 9%, #1a1713) 62%, color-mix(in srgb, var(--theme) 6%, #14120f) 100%);
       --hard:#000000;
     }
   }
+  /* ---------- theme colour linkage (テーマカラー連動) ---------- */
+  /* --theme / --theme-accent are set from JS (applyTheme) out of the
+     selected song's jacket colour (the same s.c used for the disc
+     tint), darkened into a readable range. Registering them as
+     <color> makes the custom properties themselves animatable, so
+     every gradient and accent that reads them cross-fades smoothly
+     instead of snapping. Browsers without @property simply snap. */
+  @property --theme{syntax:"<color>";inherits:true;initial-value:#bc3524}
+  @property --theme-accent{syntax:"<color>";inherits:true;initial-value:#bc3524}
+  html{transition:--theme .8s ease,--theme-accent .8s ease}
+  /* Once JS has set a theme, the accent follows the song; before that
+     (first paint only) the scheme defaults above apply. */
+  html[data-theme-on]{--accent:var(--theme-accent)}
+  /* Fixed ambient wash behind everything: a soft radial glow of the
+     theme colour across the top, settling into a gentle vertical
+     blend. The base colours are mixed in at every stop, so body text
+     keeps its contrast in both colour schemes. */
+  .theme-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(120% 62% at 50% -12%, color-mix(in srgb, var(--theme) 30%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--theme) 15%, var(--bg)) 0%, color-mix(in srgb, var(--theme) 6%, var(--bg)) 52%, var(--bg) 100%)}
   *{box-sizing:border-box}
   /* the hidden attribute must always win, even over author display rules
      like .grid{display:grid} — view switching relies on it */
@@ -46,7 +67,7 @@
   button,[role="button"],select,input{min-height:2.25rem}
   a{color:inherit}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 210px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 210px;position:relative;z-index:1}
 
   /* ---------- header ---------- */
   header{padding:44px 0 8px;text-align:center}
@@ -61,7 +82,7 @@
   .stat b{color:var(--accent);font-size:14px}
 
   /* ---------- controls ---------- */
-  .controls{position:sticky;top:0;z-index:40;background:var(--bg);
+  .controls{position:sticky;top:0;z-index:40;background:color-mix(in srgb, var(--theme) 7%, var(--bg));
     padding:14px 0 10px;margin-top:18px;border-bottom:2px dashed var(--line)}
   .controls-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--surface);
@@ -146,7 +167,7 @@
   .nav-btns button:active{transform:translate(2px,2px)}
 
   /* ---------- player ---------- */
-  .player{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);
+  .player{position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb, var(--theme) 6%, var(--surface));
     border-top:3px solid var(--ink)}
   .player-in{max-width:1120px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
     display:flex;align-items:center;gap:12px}
@@ -440,6 +461,7 @@
   footer{margin-top:56px;border-top:2px dashed var(--line);padding-top:18px;color:var(--ink2);
     font-size:11.5px;line-height:1.9}
   @media (prefers-reduced-motion: reduce){
+    html{transition:none}
     .fx-zap,.fx-boot{display:none}
     body.fx-zapping .wrap,body.fx-zapping .player{animation:none}
     .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
@@ -454,6 +476,7 @@
 </style>
 </head>
 <body class="crt-on">
+<div class="theme-bg" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div class="kicker">Kenshi Yonezu — Complete Songs</div>
@@ -1041,6 +1064,47 @@ function syncFrontToPlayer(){
 /* ---------- player (single unified playback path for every control) ---------- */
 function currentSong(){ return SONGS.find(s=>s.t===state.selected) || null; }
 
+/* ---------- theme colour linkage (テーマカラー連動) ---------- */
+/* Every selection change re-dyes the page: the song's jacket colour
+   (s.c, the same value used for the disc tint) is adjusted into a
+   readable range and published as --theme (the ambient background
+   wash and stage tint) and --theme-accent (buttons, outlines, the
+   progress bar, accent text). Both are registered <color>
+   properties, so the change cross-fades over .8s instead of
+   snapping. Dark mode lifts the accent instead of darkening it, so
+   it stays legible on the dark background; if the OS scheme flips
+   while the page is open, the current song's theme is recomputed. */
+const themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+function hexToHsl(hex){
+  const n = parseInt(String(hex).replace("#",""), 16);
+  if(isNaN(n)) return [8, .68, .44];
+  const r = (n>>16 & 255)/255, g = (n>>8 & 255)/255, b = (n & 255)/255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2;
+  if(mx === mn) return [220, .15, l];
+  const d = mx-mn, s = l > .5 ? d/(2-mx-mn) : d/(mx+mn);
+  let h = 0;
+  if(mx === r) h = (g-b)/d + (g < b ? 6 : 0);
+  else if(mx === g) h = (b-r)/d + 2;
+  else h = (r-g)/d + 4;
+  return [h*60, s, l];
+}
+function clampNum(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+function applyTheme(s){
+  if(!s) return;
+  const hsl = hexToHsl(s.c || "#bc3524");
+  const h = Math.round(hsl[0]), sat = hsl[1], lig = hsl[2];
+  const dark = themeMq.matches;
+  const accSat = clampNum(sat, .38, .78);
+  const accLig = dark ? clampNum(lig, .52, .60) : clampNum(lig, .29, .37);
+  const washSat = clampNum(sat, .30, .70);
+  const washLig = dark ? clampNum(lig, .36, .48) : clampNum(lig, .34, .46);
+  const root = document.documentElement;
+  root.style.setProperty("--theme-accent", "hsl(" + h + " " + Math.round(accSat*100) + "% " + Math.round(accLig*100) + "%)");
+  root.style.setProperty("--theme", "hsl(" + h + " " + Math.round(washSat*100) + "% " + Math.round(washLig*100) + "%)");
+  root.setAttribute("data-theme-on", "");
+}
+if(themeMq.addEventListener) themeMq.addEventListener("change", ()=>{ applyTheme(currentSong()); });
+
 /* ---------- Apple Music embed (full playback for subscribers) ---------- */
 function embedUrl(s){ return s.apple.replace("https://music.apple.com","https://embed.music.apple.com").replace(/&uo=4/,""); }
 let fullOpen = false;
@@ -1160,6 +1224,7 @@ function selectSong(title, autoplay){
   const pdb = $("#pDetail");
   if(pdb) pdb.addEventListener("click", ()=>openDetail(s));
   $("#player").style.setProperty("--tint", s.c || "#3a3a40");
+  applyTheme(s);
   if(fullOpen){ $("#fullFrame").src = embedUrl(s); }
   if(autoplay){ playPreview(); }
   renderList(filtered());
