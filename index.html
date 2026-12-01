@@ -182,6 +182,29 @@
   .p-sub{color:var(--ink2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .p-bar{height:8px;background:var(--surface2);border:1px solid var(--line);border-radius:0;margin-top:6px;overflow:hidden}
   .p-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:0}
+
+  /* ---------- pseudo waveform (疑似波形バー) ---------- */
+  /* Deterministic per-song bars generated in JS from the title —
+     not audio analysis. Played bars take the theme accent (which
+     follows the selected song via テーマカラー連動), unplayed bars
+     stay muted; while playing, a stepped pulse flows along the row
+     (per-bar animation delay set in JS). Squared-off bars with no
+     radius keep the dot/pixel look. */
+  .wave{display:flex;align-items:center;gap:2px;height:22px;margin-top:7px;cursor:pointer}
+  .wave-bar{flex:1 1 0;min-width:2px;background:color-mix(in srgb, var(--ink2) 38%, transparent);
+    border-radius:0;transform-origin:50% 50%}
+  .wave-bar.on{background:var(--accent)}
+  .wave-bar.now{background:var(--accent);
+    box-shadow:0 0 8px color-mix(in srgb, var(--accent) 65%, transparent)}
+  .wave.is-playing .wave-bar{animation:waveFlow .72s steps(2,end) infinite alternate}
+  @keyframes waveFlow{from{transform:scaleY(.86)}to{transform:scaleY(1.07)}}
+  /* Immersive variant: pale bars on the dark backdrop; played bars
+     are washed with the song's own tint (--tint on #immersive). */
+  .imm-wave{height:34px;max-width:340px;margin:14px auto 0}
+  .imm-wave .wave-bar{background:rgba(246,239,221,.24)}
+  .imm-wave .wave-bar.on{background:color-mix(in srgb, var(--tint,#e4573d) 62%, #f6efdd)}
+  .imm-wave .wave-bar.now{background:#f6efdd;
+    box-shadow:0 0 10px color-mix(in srgb, var(--tint,#e4573d) 70%, transparent)}
   .p-error{color:var(--accent);font-size:11.5px;font-weight:700;line-height:1.55;margin-top:5px;white-space:normal}
   .p-play{width:50px;height:50px;flex:none;border-radius:0;clip-path:var(--cut-s);border:2px solid var(--ink);position:relative;
     background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;
@@ -466,6 +489,7 @@
     body.fx-zapping .wrap,body.fx-zapping .player{animation:none}
     .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
     .imm-inner{animation:none}
+    .wave.is-playing .wave-bar{animation:none}
     .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
     .p-play.is-playing{animation:none}
     .p-play:hover{transform:none}
@@ -603,6 +627,7 @@
     <p class="imm-title" id="immTitle">—</p>
     <p class="imm-meta" id="immMeta"></p>
     <div class="imm-bar"><i id="immBarFill"></i></div>
+    <div class="wave imm-wave" id="immWave" aria-hidden="true" title="タップした位置から再生"></div>
     <div class="imm-ctrls">
       <button type="button" class="imm-nav" id="immPrev" aria-label="前の曲">‹</button>
       <button type="button" class="imm-play" id="immPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
@@ -619,6 +644,7 @@
       <div class="p-title" id="pTitle">曲を選んでください</div>
       <div class="p-sub" id="pSub">円盤やカードをタップすると試聴できます</div>
       <div class="p-bar"><i id="pBarFill"></i></div>
+      <div class="wave" id="pWave" aria-hidden="true" title="タップした位置から再生"></div>
       <div class="p-error" id="pError" role="alert" hidden></div>
     </div>
     <div class="p-links" id="pLinks"></div>
@@ -1225,6 +1251,7 @@ function selectSong(title, autoplay){
   if(pdb) pdb.addEventListener("click", ()=>openDetail(s));
   $("#player").style.setProperty("--tint", s.c || "#3a3a40");
   applyTheme(s);
+  renderWaves(s);
   if(fullOpen){ $("#fullFrame").src = embedUrl(s); }
   if(autoplay){ playPreview(); }
   renderList(filtered());
@@ -1274,6 +1301,9 @@ function syncPlayUI(){
   if(idisc) idisc.classList.toggle("playing", playing);
   const imm = $("#immersive");
   if(imm) imm.classList.toggle("is-playing", playing);
+  /* Waveform flow animation runs only while playing. */
+  const pw = $("#pWave"); if(pw) pw.classList.toggle("is-playing", playing);
+  const iw = $("#immWave"); if(iw) iw.classList.toggle("is-playing", playing);
 }
 audio.addEventListener("play", ()=>{ state.playing=true; syncPlayUI(); });
 audio.addEventListener("playing", ()=>{ state.playing=true; hidePlayError(); syncPlayUI(); });
@@ -1292,6 +1322,7 @@ function playNextInList(){
 }
 audio.addEventListener("ended", ()=>{
   $("#pBarFill").style.width="0%";
+  setWaveProgress(0);
   playNextInList();
 });
 audio.addEventListener("error", ()=>{
@@ -1304,8 +1335,84 @@ audio.addEventListener("timeupdate", ()=>{
     const pct = (audio.currentTime/audio.duration*100)+"%";
     $("#pBarFill").style.width = pct;
     const ib = $("#immBarFill"); if(ib) ib.style.width = pct;
+    setWaveProgress(audio.currentTime/audio.duration);
   }
 });
+/* ---------- pseudo waveform (疑似波形バー) ---------- */
+/* Not audio analysis: each song's bar shape is generated
+   deterministically from its title / release / duration with a
+   seeded PRNG (FNV-1a hash + xorshift), smoothed and shaped by an
+   envelope, so the same song always shows the same waveform.
+   Playback progress colours the bars up to the playhead
+   (setWaveProgress, driven by timeupdate); while playing, a
+   stepped pulse flows along the row via CSS animation whose delay
+   travels bar to bar. Tapping a waveform seeks the preview. */
+const WAVE_N = 48;
+const waveCache = new Map();
+function waveSeed(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function waveHeights(s){
+  if(waveCache.has(s.t)) return waveCache.get(s.t);
+  let seed = waveSeed(s.t + "|" + s.r + "|" + (s.ms || 0)) || 2654435769;
+  const rnd = ()=>{
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+    if(!seed) seed = 2654435769;
+    return seed / 4294967296;
+  };
+  const raw = [];
+  for(let i=0;i<WAVE_N;i++) raw.push(rnd());
+  const ph1 = rnd()*6.283, ph2 = rnd()*6.283;
+  const hs = raw.map((v,i)=>{
+    const env = Math.pow(Math.sin(Math.PI*(i+0.5)/WAVE_N), .32);
+    const swell = .72 + .28*Math.sin(ph1 + i/WAVE_N*5.2)*Math.sin(ph2 + i/WAVE_N*2.3);
+    const sm = (raw[Math.max(0,i-1)] + v*2 + raw[Math.min(WAVE_N-1,i+1)]) / 4;
+    return Math.round(Math.min(100, Math.max(16, (0.25 + sm*0.95) * env * swell * 100)));
+  });
+  waveCache.set(s.t, hs);
+  return hs;
+}
+function renderWave(el, s){
+  if(!el || !s) return;
+  const hs = waveHeights(s);
+  let html = "";
+  for(let i=0;i<WAVE_N;i++){
+    html += '<span class="wave-bar" style="height:' + hs[i] + '%;animation-delay:' + (-(i%8)*90) + 'ms"></span>';
+  }
+  el.innerHTML = html;
+}
+function renderWaves(s){
+  renderWave($("#pWave"), s);
+  renderWave($("#immWave"), s);
+  setWaveProgress(0);
+}
+function setWaveProgress(frac){
+  const f = Math.min(1, Math.max(0, frac || 0));
+  ["#pWave", "#immWave"].forEach(sel=>{
+    const el = $(sel); if(!el) return;
+    const bars = el.children, pos = f * bars.length;
+    for(let i=0;i<bars.length;i++){
+      bars[i].classList.toggle("on", i < pos);
+      bars[i].classList.toggle("now", f > 0 && f < 1 && i === Math.floor(pos));
+    }
+  });
+}
+function waveSeek(e){
+  if(!audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  if(!r.width) return;
+  const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  audio.currentTime = f * audio.duration;
+  setWaveProgress(f);
+  const pct = (f*100) + "%";
+  $("#pBarFill").style.width = pct;
+  const ib = $("#immBarFill"); if(ib) ib.style.width = pct;
+}
+$("#pWave").addEventListener("click", waveSeek);
+$("#immWave").addEventListener("click", waveSeek);
+
 $("#pPlay").addEventListener("click", ()=>{
   if(!state.selected){ const l=filtered(); if(l.length) togglePlay(l[0].t); return; }
   togglePlay(state.selected);
@@ -1405,6 +1512,7 @@ function syncImmersive(){
   $("#immBg").style.backgroundImage = 'url("' + artUrl(s, 600) + '")';
   $("#immersive").style.setProperty("--tint", s.c || "#3a3a40");
   $("#immBarFill").style.width = "0%";
+  setWaveProgress(audio.duration ? audio.currentTime/audio.duration : 0);
 }
 function openImmersive(){
   if(!state.selected){ const l = filtered(); if(l.length) selectSong(l[0].t, false); }
