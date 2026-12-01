@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>米津玄師 全曲サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f6f1e7; --bg2:#efe7d8; --surface:#fffdf8; --surface2:#f1ead9;
+    --ink:#211d16; --ink2:#5c5546; --line:#ddd2bd;
+    --accent:#bc3524; --accent-ink:#ffffff; --gold:#a97e2f;
+    --shadow:0 10px 30px rgba(60,45,20,.14);
+    --ring-bg:radial-gradient(ellipse at 50% 42%, #fffdf8 0%, var(--bg2) 62%, var(--bg) 100%);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14120f; --bg2:#1c1915; --surface:#201d18; --surface2:#2a2620;
+      --ink:#f0e9da; --ink2:#b3a98f; --line:#3a352b;
+      --accent:#e4573d; --accent-ink:#fff7f2; --gold:#c9a24d;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+      --ring-bg:radial-gradient(ellipse at 50% 42%, #26221c 0%, #1a1713 62%, #14120f 100%);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  button,[role="button"],select,input{min-height:2.25rem}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 120px}
+
+  /* ---------- header ---------- */
+  header{padding:44px 0 8px;text-align:center}
+  .kicker{letter-spacing:.42em;font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase}
+  h1{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(34px,7vw,58px);
+     margin:10px 0 6px;letter-spacing:.04em}
+  h1 .accent{color:var(--accent)}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.9;margin:0 auto;max-width:620px}
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:12.5px;font-weight:700}
+  .stat b{color:var(--accent);font-size:14px}
+
+  /* ---------- controls ---------- */
+  .controls{position:sticky;top:0;z-index:40;background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:14px 0 10px;margin-top:18px;border-bottom:1px solid var(--line)}
+  .controls-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:0 16px}
+  .search svg{flex:none;opacity:.55}
+  .search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;
+    min-height:2.6rem;outline:none;min-width:0}
+  .seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-weight:700;font-size:13.5px;
+    padding:6px 16px;border-radius:999px;cursor:pointer;min-height:2.25rem}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    font:inherit;font-size:13.5px;font-weight:500;padding:6px 12px;max-width:100%}
+  .count-line{font-size:12.5px;color:var(--ink2);margin-top:8px}
+  .count-line b{color:var(--ink)}
+
+  /* ---------- ring carousel ---------- */
+  .stage-sec{margin-top:10px}
+  .stage{background:var(--ring-bg);border:1px solid var(--line);border-radius:28px;
+    padding:26px 10px 20px;overflow:hidden;box-shadow:var(--shadow)}
+  .stage-head{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+  .stage-head h2{font-family:"Shippori Mincho B1",serif;font-size:19px;margin:0;letter-spacing:.06em}
+  .nav-btns{display:flex;gap:8px}
+  .nav-btns button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
+  .ring-viewport{height:300px;perspective:1500px;position:relative;cursor:grab;touch-action:pan-y;
+    user-select:none;-webkit-user-select:none}
+  .ring-viewport:active{cursor:grabbing}
+  .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .disc{--disc:152px;position:absolute;left:calc(var(--disc)/-2);top:calc(var(--disc)/-2);width:var(--disc);height:var(--disc);border-radius:50%;
+    overflow:hidden;border:0;padding:0;background:#222;cursor:pointer;
+    box-shadow:0 14px 28px rgba(0,0,0,.35);transition:filter .25s}
+  @media (max-width:560px){ .disc{--disc:116px} .ring-viewport{height:264px} }
+  .disc img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;display:block}
+  .disc::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, transparent 0 11px, rgba(0,0,0,.28) 11.5px 12.5px, transparent 13px),
+               conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.20) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,.12) 200deg, transparent 224deg);
+    pointer-events:none}
+  .disc .hole{position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;
+    border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:2}
+  .disc.is-front{outline:3px solid var(--accent);outline-offset:3px}
+  .front-info{text-align:center;padding:2px 16px 0}
+  .front-title{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(22px,5vw,30px);margin:0}
+  .front-meta{color:var(--ink2);font-size:13px;margin-top:5px}
+  .front-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .hint{text-align:center;color:var(--ink2);font-size:11.5px;margin-top:12px;letter-spacing:.08em}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;font:inherit;font-weight:700;
+    font-size:13.5px;padding:9px 18px;cursor:pointer;text-decoration:none;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);min-height:2.5rem}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn:active{transform:scale(.97)}
+
+  /* ---------- player ---------- */
+  .player{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.14)}
+  .player-in{max-width:1120px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:12px}
+  .player img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;
+    box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .player img.spin{animation:spin 7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .p-meta{flex:1;min-width:0}
+  .p-title{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-sub{color:var(--ink2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-bar{height:4px;background:var(--surface2);border-radius:99px;margin-top:6px;overflow:hidden}
+  .p-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px}
+  .p-play{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--accent);
+    color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
+  .p-links{display:flex;gap:7px;flex:none}
+  .p-links a{display:inline-flex;align-items:center;min-height:2.25rem;padding:6px 13px;border-radius:999px;
+    border:1px solid var(--line);font-size:12px;font-weight:700;text-decoration:none;background:var(--surface)}
+  .p-links a.yt{background:#ff0033;border-color:#ff0033;color:#fff}
+  @media (max-width:560px){ .p-links a.am{display:none} .p-sub{display:none} }
+
+  /* ---------- grid ---------- */
+  .grid-sec h2{font-family:"Shippori Mincho B1",serif;font-size:22px;margin:34px 0 4px;letter-spacing:.05em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 16px;margin-top:18px}
+  @media (max-width:480px){ .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 12px} }
+  .card{text-align:center}
+  .card .vinyl{position:relative;width:min(150px,80%);aspect-ratio:1;margin:0 auto;border-radius:50%;
+    border:0;padding:0;background:#222;cursor:pointer;display:block;
+    box-shadow:0 10px 22px rgba(0,0,0,.28);transition:transform .25s}
+  .card .vinyl:hover{transform:translateY(-4px) rotate(6deg)}
+  .card .vinyl img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .card .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, transparent 0 10px, rgba(0,0,0,.3) 10.5px 11.5px, transparent 12px),
+               conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.18) 16deg, transparent 40deg);
+    pointer-events:none}
+  .card .vinyl .hole{position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+    border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);z-index:2}
+  .card .vinyl.playing img{animation:spin 6s linear infinite}
+  .card h3{font-size:15px;font-weight:900;margin:11px 0 2px;line-height:1.45}
+  .card .meta{color:var(--ink2);font-size:11.5px;line-height:1.6}
+  .card .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;
+    border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:5px;color:var(--ink2)}
+  .card .acts{display:flex;gap:6px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+  .mini{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:5px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;
+    font-weight:700;cursor:pointer;text-decoration:none}
+  .mini.play{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .mini.yt{background:#ff0033;border-color:#ff0033;color:#fff}
+  .card.selected .vinyl{outline:3px solid var(--accent);outline-offset:3px}
+  .empty{text-align:center;color:var(--ink2);padding:56px 20px;font-size:14px;line-height:2}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--ink2);
+    font-size:11.5px;line-height:1.9}
+  @media (prefers-reduced-motion: reduce){
+    .player img.spin,.card .vinyl.playing img{animation:none}
+    html{scroll-behavior:auto}
+    .card .vinyl:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Kenshi Yonezu — Complete Songs</div>
+    <h1>米津玄師 <span class="accent">全曲</span>サイト</h1>
+    <p class="lead">アルバム6作の全収録曲と、シングルのカップリングまで。円盤をドラッグで回して選んで、その場で試聴できます。</p>
+    <div class="stats">
+      <span class="stat">収録 <b id="statTotal">–</b> 曲</span>
+      <span class="stat">アルバム <b>6</b> 作</span>
+      <span class="stat">公式MV <b id="statMv">–</b> 曲</span>
+      <span class="stat">全曲 <b>30秒試聴</b> 対応</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-row">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="曲名で検索（例：Lemon、感電）" autocomplete="off" />
+      </label>
+      <div class="seg" role="group" aria-label="種別で絞り込み">
+        <button type="button" data-type="all" aria-pressed="true">すべて</button>
+        <button type="button" data-type="album" aria-pressed="false">アルバム</button>
+        <button type="button" data-type="single" aria-pressed="false">シングル</button>
+      </div>
+      <select id="releaseSel" aria-label="作品で絞り込み"></select>
+      <select id="sortSel" aria-label="並び替え">
+        <option value="feat">おすすめ順</option>
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+        <option value="title">曲名順</option>
+      </select>
+    </div>
+    <div class="count-line" id="countLine"></div>
+  </div>
+
+  <section class="stage-sec" aria-label="円形カルーセル">
+    <div class="stage">
+      <div class="stage-head">
+        <h2>円盤セレクター</h2>
+        <div class="nav-btns">
+          <button type="button" id="prevBtn" aria-label="前の曲">‹</button>
+          <button type="button" id="nextBtn" aria-label="次の曲">›</button>
+        </div>
+      </div>
+      <div class="ring-viewport" id="viewport">
+        <div class="ring" id="ring"></div>
+      </div>
+      <div class="front-info">
+        <p class="front-title" id="frontTitle">—</p>
+        <div class="front-meta" id="frontMeta"></div>
+        <div class="front-actions" id="frontActions"></div>
+      </div>
+      <p class="hint">◀ ドラッグ / スワイプで円盤が回ります ▶</p>
+    </div>
+  </section>
+
+  <section class="grid-sec">
+    <h2>曲一覧</h2>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>見つかりませんでした。<br />検索ワードや絞り込みを変えてみてください。</div>
+  </section>
+
+  <footer>
+    試聴は Apple Music の30秒プレビューです。「MV」ボタンがある曲は米津玄師公式 YouTube チャンネルのミュージックビデオへ、ない曲は Apple Music の曲ページへリンクしています。楽曲情報・ジャケット画像は Apple Music（iTunes）の公開データに基づきます。
+  </footer>
+</div>
+
+<div class="player" id="player">
+  <div class="player-in">
+    <img id="pArt" alt="" />
+    <button type="button" class="p-play" id="pPlay" aria-label="再生・停止">▶</button>
+    <div class="p-meta">
+      <div class="p-title" id="pTitle">曲を選んでください</div>
+      <div class="p-sub" id="pSub">円盤やカードをタップすると試聴できます</div>
+      <div class="p-bar"><i id="pBarFill"></i></div>
+    </div>
+    <div class="p-links" id="pLinks"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+"use strict";
+const SONGS = [{"t": "Black Sheep", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/b2/ed/79b2edd1-6154-352c-06f7-0a6b1e766682/mzaf_16077559836878723147.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/black-sheep/1238071672?i=1238071686&uo=4", "ms": 309827}, {"t": "caribou", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/56/f7/9556f7b7-d25f-1662-d0fb-20d963451bcb/mzaf_15690744899500183222.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/caribou/1238071672?i=1238071680&uo=4", "ms": 255480}, {"t": "vivi", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/fe/d4/2ffed4d1-38e4-17ed-b9d1-9efbea327f1c/mzaf_5373818012140700816.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/vivi/1238071672?i=1238071683&uo=4", "ms": 270733}, {"t": "あめふり婦人", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/63/91/15/63911553-d616-9414-b9ab-d27af96c0858/mzaf_16151223681258935384.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%82%E3%82%81%E3%81%B5%E3%82%8A%E5%A9%A6%E4%BA%BA/1238071672?i=1238071681&uo=4", "ms": 179467}, {"t": "ゴーゴー幽霊船", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/91/73/0f9173c4-54ef-7310-bbdb-fa1fab57527f/mzaf_13120781025556353728.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%B4%E3%83%BC%E3%82%B4%E3%83%BC%E5%B9%BD%E9%9C%8A%E8%88%B9/1238071672?i=1238071678&uo=4", "ms": 229640, "yt": "2PqxOytUjz0"}, {"t": "ディスコバルーン", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/be/dc/2cbedc60-8c49-3e72-0229-ec50b42b6d27/mzaf_1291392442974076887.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%87%E3%82%A3%E3%82%B9%E3%82%B3%E3%83%90%E3%83%AB%E3%83%BC%E3%83%B3/1238071672?i=1238071682&uo=4", "ms": 263680}, {"t": "トイパトリオット", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/42/7d/f3427d97-a1d6-ce39-2f1f-2982de3eb47f/mzaf_1730306213147983768.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%88%E3%82%A4%E3%83%91%E3%83%88%E3%83%AA%E3%82%AA%E3%83%83%E3%83%88/1238071672?i=1238071684&uo=4", "ms": 253627}, {"t": "乾涸びたバスひとつ", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/87/57/01/875701b7-378d-3ebe-ee62-c9caf31dc2fa/mzaf_4154107414339567705.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E4%B9%BE%E6%B6%B8%E3%81%B3%E3%81%9F%E3%83%90%E3%82%B9%E3%81%B2%E3%81%A8%E3%81%A4/1238071672?i=1238071687&uo=4", "ms": 308773}, {"t": "心像放映", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/87/43/058743fa-ea84-0572-bb49-17c59264d003/mzaf_7641451393888345026.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E5%BF%83%E5%83%8F%E6%94%BE%E6%98%A0/1238071672?i=1238071689&uo=4", "ms": 244000}, {"t": "恋と病熱", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/ad/0a/fead0a62-af09-f2fd-8713-7d4c8f82f6ca/mzaf_7562918703508603523.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%81%8B%E3%81%A8%E7%97%85%E7%86%B1/1238071672?i=1238071685&uo=4", "ms": 262533}, {"t": "抄本", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/24/4d/e0244ddc-ee46-5584-08ec-9849248df797/mzaf_11188853871591973767.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%8A%84%E6%9C%AC/1238071672?i=1238071690&uo=4", "ms": 244653}, {"t": "街", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/60/57/de/6057de26-1512-91c2-5f16-51f136f1a141/mzaf_9944879577195277105.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E8%A1%97/1238071672?i=1238071673&uo=4", "ms": 340320}, {"t": "首なし閑古鳥", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5a/5a/f8/5a5af827-f862-7f10-d0c3-422ccff68d90/mzaf_5085282116655948382.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%A6%96%E3%81%AA%E3%81%97%E9%96%91%E5%8F%A4%E9%B3%A5/1238071672?i=1238071688&uo=4", "ms": 263707}, {"t": "駄菓子屋商売", "r": "diorama", "rt": "album", "y": 2012, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/60/bf/34/60bf34af-a381-79f9-936a-2ac7d64013db/4571192983229.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6b/db/f3/6bdbf3a8-275a-a232-00a1-0aa784d151c4/mzaf_9330763672529526451.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%A7%84%E8%8F%93%E5%AD%90%E5%B1%8B%E5%95%86%E5%A3%B2/1238071672?i=1238071679&uo=4", "ms": 274533}, {"t": "MAD HEAD LOVE", "r": "YANKEE", "rt": "album", "y": 2013, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/ae/e1/4caee17d-2de1-3cd5-2e4a-feee8d93701e/mzaf_5156920303194983078.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/mad-head-love/1440791809?i=1440792058&uo=4", "ms": 217253}, {"t": "ポッピンアパシー", "r": "MAD HEAD LOVE/ポッピンアパシー", "rt": "single", "y": 2013, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/2a/9a/1d/2a9a1d98-3bb0-069e-a6ea-6abaecee2ba8/00600406356673.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/1d/70/711d7099-47ab-f85d-e49f-49835214e289/mzaf_15780710831619494994.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9D%E3%83%83%E3%83%94%E3%83%B3%E3%82%A2%E3%83%91%E3%82%B7%E3%83%BC/1440648404?i=1440648429&uo=4", "ms": 227440}, {"t": "笛吹けども踊らず", "r": "サンタマリア", "rt": "single", "y": 2013, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/f8/52/c4/f852c418-dd01-8850-c3bd-d2465aa9af4b/00600406308764.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/28/1c/96281c6c-bc5c-9c84-1822-348f622d6fe4/mzaf_12003200056344876087.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%AC%9B%E5%90%B9%E3%81%91%E3%81%A9%E3%82%82%E8%B8%8A%E3%82%89%E3%81%9A/1445023275?i=1445023282&uo=4", "ms": 186613}, {"t": "鳥にでもなりたい", "r": "MAD HEAD LOVE/ポッピンアパシー", "rt": "single", "y": 2013, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/2a/9a/1d/2a9a1d98-3bb0-069e-a6ea-6abaecee2ba8/00600406356673.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/8e/ad/fb8ead77-41f4-acc9-0b47-a3bafb1108e7/mzaf_16518375320273326986.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%B3%A5%E3%81%AB%E3%81%A7%E3%82%82%E3%81%AA%E3%82%8A%E3%81%9F%E3%81%84/1440648404?i=1440648646&uo=4", "ms": 162533}, {"t": "KARMA CITY", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a9/ed/4e/a9ed4e09-4577-d02e-cfa1-a83cccfc0bd2/mzaf_2038370334767653129.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/karma-city/1440791809?i=1440792854&uo=4", "ms": 224707}, {"t": "TOXIC BOY", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/29/a1/85/29a18591-3d8a-00c3-f8ae-55b1dba464ea/mzaf_10801812282391607524.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/toxic-boy/1440791809?i=1440792485&uo=4", "ms": 237093}, {"t": "WOODEN DOLL", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3f/f1/3d/3ff13d32-ef7c-a276-9089-f465f8cfec20/mzaf_6448662387741269099.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/wooden-doll/1440791809?i=1440792109&uo=4", "ms": 247120}, {"t": "しとど晴天大迷惑", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/78/4c/67/784c6720-f332-442a-c0b0-ffa38f69350d/mzaf_11430703786281004326.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%97%E3%81%A8%E3%81%A9%E6%99%B4%E5%A4%A9%E5%A4%A7%E8%BF%B7%E6%83%91/1440791809?i=1440792468&uo=4", "ms": 227973}, {"t": "アイネクライネ", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e3/6a/1f/e36a1f91-be02-7fb8-8746-8d597a9d9d59/mzaf_16933272335344906902.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%A2%E3%82%A4%E3%83%8D%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%8D/1440791809?i=1440792118&uo=4", "ms": 288013, "yt": "-EKxzId_Sj4"}, {"t": "サンタマリア", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/18/6d/e7/186de790-a8c0-abc4-4c66-06ff5ad5cd28/mzaf_2158656021115431881.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%B5%E3%83%B3%E3%82%BF%E3%83%9E%E3%83%AA%E3%82%A2-album-ver/1440791809?i=1440792278&uo=4", "ms": 333907}, {"t": "ドーナツホール (COVER)", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/df/08/43df0806-83a3-bab1-adbe-39487f13940d/mzaf_6049044545553872358.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%89%E3%83%BC%E3%83%8A%E3%83%84%E3%83%9B%E3%83%BC%E3%83%AB-cover/1440791809?i=1440792859&uo=4", "ms": 205093}, {"t": "ホラ吹き猫野郎", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/a9/32/2ea932c9-3c8a-569a-8776-69559ac7485e/mzaf_8146885162348722474.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9B%E3%83%A9%E5%90%B9%E3%81%8D%E7%8C%AB%E9%87%8E%E9%83%8E/1440791809?i=1440792481&uo=4", "ms": 272853}, {"t": "メランコリーキッチン", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/00/6d/2c006d43-d10b-2638-3db1-622d68cdd26c/mzaf_4586595428715769618.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%A1%E3%83%A9%E3%83%B3%E3%82%B3%E3%83%AA%E3%83%BC%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3/1440791809?i=1440792261&uo=4", "ms": 218653}, {"t": "リビングデッド・ユース", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/64/c0/17/64c01731-0b43-29f8-4dc5-a0e82d1771ad/mzaf_6777034380757170965.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%AA%E3%83%93%E3%83%B3%E3%82%B0%E3%83%87%E3%83%83%E3%83%89-%E3%83%A6%E3%83%BC%E3%82%B9/1440791809?i=1440791829&uo=4", "ms": 251573}, {"t": "海と山椒魚", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2b/06/fd/2b06fda4-7e38-5fe5-917f-106ae209c361/mzaf_2250146298892601525.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%B5%B7%E3%81%A8%E5%B1%B1%E6%A4%92%E9%AD%9A/1440791809?i=1440792466&uo=4", "ms": 313507}, {"t": "百鬼夜行", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/15/4a/a6/154aa6ed-ae8b-2e70-dd69-f23f4193efec/mzaf_8697899951817634617.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%99%BE%E9%AC%BC%E5%A4%9C%E8%A1%8C/1440791809?i=1440792490&uo=4", "ms": 276720}, {"t": "眼福", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a7/ec/c2/a7ecc265-bc7b-0084-6b7f-8524dc33d000/mzaf_15222000347682886335.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%9C%BC%E7%A6%8F/1440791809?i=1440792478&uo=4", "ms": 264933}, {"t": "花に嵐", "r": "YANKEE", "rt": "album", "y": 2014, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/9d/1e/4d/9d1e4da0-f56e-5375-a780-7dd04f06479b/00600406441225.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5a/d2/b1/5ad2b1a9-fc7d-e8d6-96ca-9ad31d210629/mzaf_8751862453825646248.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E8%8A%B1%E3%81%AB%E5%B5%90/1440791809?i=1440792463&uo=4", "ms": 284560}, {"t": "Blue Jasmine", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/33/41/8e/33418ee2-466f-8084-e63f-62a7993cf59c/mzaf_952784829535372898.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/blue-jasmine/1440740509?i=1440740525&uo=4", "ms": 279293}, {"t": "Flowerwall", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fd/62/6f/fd626fc2-d376-cfe4-0ffd-ba2b361a2726/mzaf_5164906620081509752.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/flowerwall/1440740509?i=1440740513&uo=4", "ms": 298360, "yt": "Y4_vXzyOJHE"}, {"t": "Neon Sign", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9f/d4/66/9fd4665b-e945-48a9-fa52-62c3e2fef00e/mzaf_13823042512737944470.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/neon-sign/1440740509?i=1440740518&uo=4", "ms": 246640}, {"t": "Undercover", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dc/b6/fb/dcb6fb5c-e6b6-9ec0-c05c-b78a7faf542c/mzaf_1235155038679937231.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/undercover/1440740509?i=1440740517&uo=4", "ms": 238293}, {"t": "あたしはゆうれい", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/04/64/13046460-d863-7eeb-74ad-2ce85bedaa5e/mzaf_511163000384875907.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%82%E3%81%9F%E3%81%97%E3%81%AF%E3%82%86%E3%81%86%E3%82%8C%E3%81%84/1440740509?i=1440740514&uo=4", "ms": 243507}, {"t": "こころにくだもの", "r": "アンビリーバーズ", "rt": "single", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/cf/13/4f/cf134f3c-5839-4172-915e-b946302091ed/00600406621948.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/49/0b/8d490b39-2b7e-b180-c7d0-d9521978d8a7/mzaf_4603338946271011322.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%93%E3%81%93%E3%82%8D%E3%81%AB%E3%81%8F%E3%81%A0%E3%82%82%E3%81%AE/1445057246?i=1445057253&uo=4", "ms": 246840}, {"t": "アンビリーバーズ", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/7d/86/817d86d7-eba6-d00f-df4d-79d422210790/mzaf_6209196431802447425.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%A2%E3%83%B3%E3%83%93%E3%83%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%82%BA/1440740509?i=1440740510&uo=4", "ms": 282880, "yt": "naJcqMBbAn4"}, {"t": "ウィルオウィスプ", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/03/16/7c/03167cd0-6f25-a699-feac-d50aa4535617/mzaf_17901112970334332532.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%A6%E3%82%A3%E3%83%AB%E3%82%AA%E3%82%A6%E3%82%A3%E3%82%B9%E3%83%97/1440740509?i=1440740516&uo=4", "ms": 307493}, {"t": "シンデレラグレイ", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8c/f9/58/8cf9581a-5aa7-095e-f2d2-d6b5bbcbdf64/mzaf_11105303990261700263.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%B7%E3%83%B3%E3%83%87%E3%83%AC%E3%83%A9%E3%82%B0%E3%83%AC%E3%82%A4/1440740509?i=1440740521&uo=4", "ms": 251120}, {"t": "フローライト", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8d/3a/b5/8d3ab54c-0658-796a-b429-530a8d2f145c/mzaf_5221899885934267763.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%95%E3%83%AD%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%88/1440740509?i=1440740511&uo=4", "ms": 282360}, {"t": "ペトリコール", "r": "Flowerwall", "rt": "single", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/50/35/88/5035881c-7707-e972-6b5a-924c9ee18dd6/00600406546081.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/e6/cd/91e6cd85-8872-bbf2-49ab-e7e8c607be95/mzaf_9108043016270348175.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9A%E3%83%88%E3%83%AA%E3%82%B3%E3%83%BC%E3%83%AB/1445022054?i=1445022066&uo=4", "ms": 259920}, {"t": "ホープランド", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/fb/65/43fb6586-66d9-d911-0da8-6bdd8f8f5138/mzaf_6410679054895471301.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9B%E3%83%BC%E3%83%97%E3%83%A9%E3%83%B3%E3%83%89/1440740509?i=1440740524&uo=4", "ms": 301240}, {"t": "ミラージュソング", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/7d/a1/167da106-3676-0644-664c-017eed92a40e/mzaf_7642653643332109243.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9F%E3%83%A9%E3%83%BC%E3%82%B8%E3%83%A5%E3%82%BD%E3%83%B3%E3%82%B0/1440740509?i=1440740522&uo=4", "ms": 293560}, {"t": "メトロノーム", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/2a/a7/af2aa7e8-d7d8-2b3a-5de9-ed0b654bde83/mzaf_6060739022481517016.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%A1%E3%83%88%E3%83%AD%E3%83%8E%E3%83%BC%E3%83%A0/1440740509?i=1440740519&uo=4", "ms": 259893}, {"t": "再上映", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/dd/a1/ba/dda1ba69-b783-d835-70d2-b6c9634e80f3/mzaf_16705179550405284248.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E5%86%8D%E4%B8%8A%E6%98%A0/1440740509?i=1440740512&uo=4", "ms": 212173}, {"t": "懺悔の街", "r": "Flowerwall", "rt": "single", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/50/35/88/5035881c-7707-e972-6b5a-924c9ee18dd6/00600406546081.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/37/c0/06/37c00619-3723-6fa3-abf1-0e328e3f5b0c/mzaf_8372815227438931574.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%87%BA%E6%82%94%E3%81%AE%E8%A1%97/1445022054?i=1445022063&uo=4", "ms": 257547}, {"t": "旅人電燈", "r": "アンビリーバーズ", "rt": "single", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/cf/13/4f/cf134f3c-5839-4172-915e-b946302091ed/00600406621948.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/13/49/481349f8-3727-15fe-6cc4-42edde3df0ec/mzaf_1254495292440056909.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%97%85%E4%BA%BA%E9%9B%BB%E7%87%88/1445057246?i=1445057252&uo=4", "ms": 259387}, {"t": "雨の街路に夜光蟲", "r": "Bremen", "rt": "album", "y": 2015, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7e/7e/da/7e7eda2a-9a22-6557-472c-3d57cdbd6d96/00600406634559.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/de/72/b9de72bf-69e7-8f50-93e7-73e6ffcf8534/mzaf_7405218436132804704.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%9B%A8%E3%81%AE%E8%A1%97%E8%B7%AF%E3%81%AB%E5%A4%9C%E5%85%89%E8%9F%B2/1440740509?i=1440740520&uo=4", "ms": 229560}, {"t": "LOSER", "r": "BOOTLEG", "rt": "album", "y": 2016, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c6/d9/2a/c6d92a27-e5e5-7b96-55bd-69c57206ba9e/mzaf_718874132971187979.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/loser/1538275115?i=1538275659&uo=4", "ms": 243819, "yt": "Dx_fKPBPYUI"}, {"t": "amen", "r": "LOSER / ナンバーナイン", "rt": "single", "y": 2016, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/aa/bc/03/aabc0399-bc01-16b5-05cf-199921c04079/jacket_SEXX01946B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/4c/b0/944cb09c-3eb3-0705-edbd-1959142ee08e/mzaf_4118186334920124527.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/amen/1537279544?i=1537279547&uo=4", "ms": 274200}, {"t": "Moonlight", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cb/ef/14/cbef148e-0479-c26f-ac93-c0e6f8adc682/mzaf_10017130787473983196.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/moonlight/1538275115?i=1538275664&uo=4", "ms": 224701}, {"t": "Neighbourhood", "r": "ピースサイン - Peace Sign", "rt": "single", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/a2/60/65/a260650f-8967-2697-ff52-ef65589ab38f/jacket_SRCL09458B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4f/cd/55/4fcd55b4-9517-c11a-9781-1b9cd514f40d/mzaf_9991907542818543279.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/neighbourhood/1537458309?i=1537458311&uo=4", "ms": 237589}, {"t": "Nighthawks", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/d3/fc/d9d3fc9f-a537-b75c-670e-2808b289bc44/mzaf_2886275440960995956.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/nighthawks/1538275115?i=1538275669&uo=4", "ms": 260405}, {"t": "fogbound ( + 池田エライザ )", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/2f/80/702f8092-1da8-62e2-b6c6-e634c218bd1b/mzaf_15912268555037741204.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/fogbound-%E6%B1%A0%E7%94%B0%E3%82%A8%E3%83%A9%E3%82%A4%E3%82%B6/1538275115?i=1538275666&uo=4", "ms": 255250}, {"t": "orion", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/ef/60/e2ef60a3-ce15-9866-2e78-58620a8c6794/mzaf_1014086141098984460.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/orion/1538275115?i=1538275662&uo=4", "ms": 281904, "yt": "lzAyrgSqeeE"}, {"t": "かいじゅうのマーチ", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/6a/8d/3d6a8df2-41b4-b988-8b64-fc610af51fed/mzaf_15224722324482547039.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%8B%E3%81%84%E3%81%98%E3%82%85%E3%81%86%E3%81%AE%E3%83%9E%E3%83%BC%E3%83%81/1538275115?i=1538275663&uo=4", "ms": 295730}, {"t": "ゆめくいしょうじょ", "r": "ピースサイン - Peace Sign", "rt": "single", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/a2/60/65/a260650f-8967-2697-ff52-ef65589ab38f/jacket_SRCL09458B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/df/23/62/df236200-bc1b-2ff5-d726-9ca4ab1f4e7a/mzaf_15078327488356706358.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%86%E3%82%81%E3%81%8F%E3%81%84%E3%81%97%E3%82%87%E3%81%86%E3%81%98%E3%82%87/1537458309?i=1537458312&uo=4", "ms": 283420}, {"t": "ナンバーナイン", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/44/80/174480d8-45ba-422c-232f-7ac3882860a2/mzaf_10940462816217616162.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%8A%E3%83%B3%E3%83%90%E3%83%BC%E3%83%8A%E3%82%A4%E3%83%B3/1538275115?i=1538275667&uo=4", "ms": 261942}, {"t": "ピースサイン", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/55/c0/aa/55c0aaf3-d74d-9b62-4126-63d9c0345561/mzaf_6612008514607888435.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%94%E3%83%BC%E3%82%B9%E3%82%B5%E3%82%A4%E3%83%B3-peace-sign/1538275115?i=1538275660&uo=4", "ms": 238525, "yt": "9aJVr5tTTWk"}, {"t": "ララバイさよなら", "r": "orion", "rt": "single", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/99/a0/8c/99a08c86-6971-9580-7a5a-79cc9b5a7578/4547366443981.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/bd/0f/94bd0f81-4547-697e-a3fa-a06b46940b1c/mzaf_2476601692007892529.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%A9%E3%83%A9%E3%83%90%E3%82%A4%E3%81%95%E3%82%88%E3%81%AA%E3%82%89/1537279276?i=1537279278&uo=4", "ms": 228707}, {"t": "打上花火", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/fb/f1/e1fbf133-dbaa-e9e2-906f-379fe9d8ae7a/mzaf_7470945555199788596.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%89%93%E4%B8%8A%E8%8A%B1%E7%81%AB/1538275115?i=1538275670&uo=4", "ms": 259394}, {"t": "春雷", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/eb/74/2feb7426-be2c-821e-1564-5071c60908a3/mzaf_2565949032972736858.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%98%A5%E9%9B%B7/1538275115?i=1538275665&uo=4", "ms": 288888, "yt": "zkNzxsaCunU"}, {"t": "灰色と青 ( + 菅田将暉 )", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/b0/c6/6bb0c60b-58c7-334a-bcb1-433a7cfe8738/mzaf_13589590510101005825.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%81%B0%E8%89%B2%E3%81%A8%E9%9D%92-%E8%8F%85%E7%94%B0%E5%B0%86%E6%9A%89/1538275115?i=1538275671&uo=4", "ms": 332132, "yt": "gJX2iy6nhHc"}, {"t": "爱丽丝", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/b8/d6/68b8d65a-7d48-82a6-35e2-e4aff53f42ca/mzaf_7067520358508058539.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%88%B1%E4%B8%BD%E4%B8%9D/1538275115?i=1538275668&uo=4", "ms": 189765}, {"t": "砂の惑星 ( + 初音ミク )", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/46/24/b946241a-efa8-e500-3d2d-66bbbea5410f/mzaf_17167093904270199288.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%A0%82%E3%81%AE%E6%83%91%E6%98%9F-%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF/1538275115?i=1538275661&uo=4", "ms": 240030, "yt": "AS4q9yaWJkI"}, {"t": "翡翠の狼", "r": "orion", "rt": "single", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/99/a0/8c/99a08c86-6971-9580-7a5a-79cc9b5a7578/4547366443981.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/30/31/3f/30313f0e-f10c-6cb8-1966-4f58c24bea65/mzaf_7807497232704620102.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%BF%A1%E7%BF%A0%E3%81%AE%E7%8B%BC/1537279276?i=1537279279&uo=4", "ms": 230547}, {"t": "飛燕", "r": "BOOTLEG", "rt": "album", "y": 2017, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1b/7a/5e/1b7a5e77-b0c4-6e32-f3ee-c09c70f8378e/jacket_SRCL09571B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5a/f5/10/5af51011-03cc-41fe-bba7-d16d63da52cd/mzaf_7081394394805227924.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%A3%9B%E7%87%95/1538275115?i=1538275658&uo=4", "ms": 243336}, {"t": "Flamingo", "r": "STRAY SHEEP", "rt": "album", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/1e/3c/f41e3c61-6942-0d94-aef1-feb0d8e14691/mzaf_14983646134432847325.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/flamingo/1538265733?i=1538265735&uo=4", "ms": 196384, "yt": "Uh6dkL1M9DM"}, {"t": "Lemon", "r": "STRAY SHEEP", "rt": "album", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/7f/13/657f135e-5a19-b5d3-d2fe-5fe8fb6d7ce9/mzaf_14260489868462530323.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/lemon/1538265733?i=1538265741&uo=4", "ms": 255826, "yt": "SX_ViT4Ra7k"}, {"t": "Paper Flower", "r": "Lemon", "rt": "single", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/86/b0/9d/86b09d63-367a-563a-1e24-d5d62c220ac8/jacket_SRCL09749B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0d/95/1a/0d951a52-b1fb-68ef-82d7-730969ff0127/mzaf_7101537990557216440.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/paper-flower/1537460610?i=1537460614&uo=4", "ms": 275341}, {"t": "TEENAGE RIOT", "r": "STRAY SHEEP", "rt": "album", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f8/b5/03/f8b503ff-07aa-281f-43bb-846c1d0d11e4/mzaf_13922024516218691304.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/teenage-riot/1538265733?i=1538265746&uo=4", "ms": 225201, "yt": "lwolyOIcCQg"}, {"t": "ごめんね", "r": "Flamingo / TEENAGE RIOT", "rt": "single", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/bd/4c/05/bd4c0558-11fa-eeab-7882-d5485020015e/jacket_SRXX02886B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/76/0d/cd760dd0-fe6b-87e3-513c-44e47f66e0eb/mzaf_4211728049295752667.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%94%E3%82%81%E3%82%93%E3%81%AD/1537766932?i=1537766935&uo=4", "ms": 211667}, {"t": "クランベリーとパンケーキ", "r": "Lemon", "rt": "single", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/86/b0/9d/86b09d63-367a-563a-1e24-d5d62c220ac8/jacket_SRCL09749B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a6/70/d9/a670d94e-0a64-b4c2-c541-d3a0bee3288c/mzaf_763760632395149594.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%99%E3%83%AA%E3%83%BC%E3%81%A8%E3%83%91%E3%83%B3%E3%82%B1%E3%83%BC%E3%82%AD/1537460610?i=1537460613&uo=4", "ms": 210545}, {"t": "パプリカ", "r": "STRAY SHEEP", "rt": "album", "y": 2018, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/15/86/f3/1586f35a-9ca8-cce7-e02c-508cfbd9e654/mzaf_15074691165763677068.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%91%E3%83%97%E3%83%AA%E3%82%AB/1538265733?i=1538265738&uo=4", "ms": 202810, "yt": "s582L3gujnw"}, {"t": "でしょましょ", "r": "馬と鹿", "rt": "single", "y": 2019, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5f/8b/86/5f8b86ec-5ee5-fe35-5691-6a63951039a5/jacket_SECL02497B00Z_550.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1d/29/25/1d2925de-d489-50c8-cf32-89991a5af1b9/mzaf_8713601476852766213.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%A7%E3%81%97%E3%82%87%E3%81%BE%E3%81%97%E3%82%87/1537258547?i=1537258550&uo=4", "ms": 172520}, {"t": "まちがいさがし", "r": "STRAY SHEEP", "rt": "album", "y": 2019, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/a5/0c/5ba50c9e-d726-e6c0-2f6a-82d68980e004/mzaf_6323591299026793560.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%BE%E3%81%A1%E3%81%8C%E3%81%84%E3%81%95%E3%81%8C%E3%81%97/1538265733?i=1538265742&uo=4", "ms": 267448}, {"t": "海の幽霊", "r": "STRAY SHEEP", "rt": "album", "y": 2019, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a6/07/48/a607484f-f18e-7a0a-0f43-0aca780c96c7/mzaf_14043499628828254750.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%B5%B7%E3%81%AE%E5%B9%BD%E9%9C%8A/1538265733?i=1538265747&uo=4", "ms": 234470, "yt": "1s84rIhPuhk"}, {"t": "馬と鹿", "r": "STRAY SHEEP", "rt": "album", "y": 2019, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6a/34/14/6a341455-bbe6-3ac4-c13f-3d58f4f82200/mzaf_1578332723660375377.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E9%A6%AC%E3%81%A8%E9%B9%BF/1538265733?i=1538265739&uo=4", "ms": 265178, "yt": "ptnYBctoexk"}, {"t": "Décolleté", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/2d/8f/3b2d8f3a-7d94-2eae-d64e-756bd1fd244b/mzaf_17502719960199462127.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/d%C3%A9collet%C3%A9/1538265733?i=1538265745&uo=4", "ms": 209585}, {"t": "PLACEBO + 野田洋次郎", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5c/98/d5/5c98d5a1-de91-31d2-108e-eda8ff53a34f/mzaf_10235069395882135874.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/placebo-%E9%87%8E%E7%94%B0%E6%B4%8B%E6%AC%A1%E9%83%8E/1538265733?i=1538265737&uo=4", "ms": 240254}, {"t": "ひまわり", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/32/0a/50/320a50c7-865a-f190-a307-9fcac2847f3a/mzaf_3255546261252867551.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%B2%E3%81%BE%E3%82%8F%E3%82%8A/1538265733?i=1538265743&uo=4", "ms": 242036}, {"t": "カナリヤ", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/9e/95/529e95d1-2f8e-9be2-cd9b-de3ca3129b6d/mzaf_2329503938333523453.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%AB%E3%83%8A%E3%83%AA%E3%83%A4/1538265733?i=1538265748&uo=4", "ms": 298363, "yt": "JAMNqRBL_CY"}, {"t": "カムパネルラ", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8f/38/83/8f388347-722e-b433-e247-527f5010093f/mzaf_4507334825482221814.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%AB%E3%83%A0%E3%83%91%E3%83%8D%E3%83%AB%E3%83%A9/1538265733?i=1538265734&uo=4", "ms": 235723}, {"t": "優しい人", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/27/6d/bc/276dbcf8-a596-f6b7-396d-dd2e03c5fb74/mzaf_12032172152101648034.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E5%84%AA%E3%81%97%E3%81%84%E4%BA%BA/1538265733?i=1538265740&uo=4", "ms": 208860}, {"t": "感電", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/e2/a2/0be2a241-e96a-70dc-9b30-4a8c6f117d6d/mzaf_15493764385041817945.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%84%9F%E9%9B%BB/1538265733?i=1538265736&uo=4", "ms": 264545, "yt": "UFQEttrn6CQ"}, {"t": "迷える羊", "r": "STRAY SHEEP", "rt": "album", "y": 2020, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/0f/0b/6b0f0b3d-e842-5ee1-83a8-1b12142a9dfd/dj.bpfbtyiy.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cb/e2/d4/cbe2d428-3ec1-cedc-c13e-8704a5d4c79a/mzaf_11993059329706191563.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E8%BF%B7%E3%81%88%E3%82%8B%E7%BE%8A/1538265733?i=1538265744&uo=4", "ms": 226723}, {"t": "Pale Blue", "r": "LOST CORNER", "rt": "album", "y": 2021, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/7f/5d/a87f5d12-9f83-d7e4-5615-608eb659371e/mzaf_5218114599522822277.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/pale-blue/1759899363?i=1759899377&uo=4", "ms": 297213, "yt": "7WZ1Kt3zraY"}, {"t": "ゆめうつつ", "r": "LOST CORNER", "rt": "album", "y": 2021, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/c2/8b/0fc28b4e-e856-92e1-da63-f10334856f32/mzaf_12473825753764933964.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%82%86%E3%82%81%E3%81%86%E3%81%A4%E3%81%A4-daydream/1759899363?i=1759899371&uo=4", "ms": 305107, "yt": "N6LqRJxAaDo"}, {"t": "死神", "r": "LOST CORNER", "rt": "album", "y": 2021, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/41/32/27413216-3151-149f-0e7c-8038b1a3bbe8/mzaf_11520319536023034998.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%AD%BB%E7%A5%9E/1759899363?i=1759899368&uo=4", "ms": 180973}, {"t": "ETA", "r": "M八七", "rt": "single", "y": 2022, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/dc/13/5d/dc135dc3-b52d-0dd5-5f14-01be88758245/4547366564693.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/41/4e/64/414e64ec-8e5a-6b69-9ec4-e857966dca4c/mzaf_4866898109614047988.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/eta/1621463789?i=1621463794&uo=4", "ms": 287787}, {"t": "KICK BACK", "r": "LOST CORNER", "rt": "album", "y": 2022, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/41/97/4f/41974f2c-066b-ef70-ba27-670aa6dd8c8b/mzaf_3555347199160811275.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/kick-back/1759899363?i=1759899365&uo=4", "ms": 194293, "yt": "M2cckDmNLMI"}, {"t": "M八七", "r": "LOST CORNER", "rt": "album", "y": 2022, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/ad/a1/14ada16e-c022-ed6a-8e12-62a74f2f2ecf/mzaf_3910753144720924034.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/m%E5%85%AB%E4%B8%83/1759899363?i=1759899376&uo=4", "ms": 263160, "yt": "Zhx1n6uvgUE"}, {"t": "POP SONG", "r": "LOST CORNER", "rt": "album", "y": 2022, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/94/61/2d946116-e30b-f8fe-41bf-00a98831329e/mzaf_5720441817264574401.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/pop-song/1759899363?i=1759899367&uo=4", "ms": 199160, "yt": "mHP6-D-yBEw"}, {"t": "恥ずかしくってしょうがねえ", "r": "KICK BACK", "rt": "single", "y": 2022, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/15/32/da/1532da94-cc8b-6653-38c0-f537d34b6016/4547366595604.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/77/7b/7e777bd1-1e26-3219-98e3-27a2da7f138b/mzaf_13298719829884026159.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%81%A5%E3%81%9A%E3%81%8B%E3%81%97%E3%81%8F%E3%81%A3%E3%81%A6%E3%81%97%E3%82%87%E3%81%86%E3%81%8C%E3%81%AD%E3%81%88/1653922186?i=1653922189&uo=4", "ms": 221781}, {"t": "LADY", "r": "LOST CORNER", "rt": "album", "y": 2023, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fa/88/4b/fa884b9c-9af6-b46b-8010-5e8c055caea4/mzaf_1281333032788380247.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/lady/1759899363?i=1759899370&uo=4", "ms": 208107}, {"t": "地球儀", "r": "LOST CORNER", "rt": "album", "y": 2023, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/89/e6/5b89e603-760d-3ea3-d640-10c3a2d5f88d/mzaf_17601759301432113374.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E5%9C%B0%E7%90%83%E5%84%80-spinning-globe/1759899363?i=1759899441&uo=4", "ms": 274600, "yt": "VUsURj_OYdA"}, {"t": "月を見ていた", "r": "LOST CORNER", "rt": "album", "y": 2023, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e0/d7/14/e0d714f0-4f0e-d168-43f9-ed400a9bab81/mzaf_15965414295045217257.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%9C%88%E3%82%92%E8%A6%8B%E3%81%A6%E3%81%84%E3%81%9F-moongazing/1759899363?i=1759899375&uo=4", "ms": 253280, "yt": "_tq1qEsp81w"}, {"t": "Azalea", "r": "Azalea", "rt": "single", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c3/28/23/c3282346-916d-9e07-7c73-5a52d731d242/4547366717532.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2d/05/1e/2d051e74-c948-91af-9366-8e2229233621/mzaf_5690843007139597457.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/azalea/1776984409?i=1776984411&uo=4", "ms": 208294, "yt": "FqWBQv7h_3I"}, {"t": "LENS FLARE", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a1/c3/72/a1c372f4-60f1-0f04-93d9-fc5961b2b478/mzaf_12392860288528074810.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/lens-flare/1759899363?i=1759899374&uo=4", "ms": 174907}, {"t": "LOST CORNER", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9a/35/d6/9a35d69b-100d-b604-8df4-9e361574c587/mzaf_10174034607257305889.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/lost-corner/1759899363?i=1759899442&uo=4", "ms": 223213}, {"t": "POST HUMAN", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/33/87/0f/33870f78-07da-68a3-8d3a-9f8c59fdefad/mzaf_7726253240825299660.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/post-human/1759899363?i=1759899440&uo=4", "ms": 244773}, {"t": "RED OUT", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/03/c2/1c/03c21c72-ff58-122b-03a8-d5b423ac5147/mzaf_14689360318245542423.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/red-out/1759899363?i=1759899364&uo=4", "ms": 151627, "yt": "mKYpA1-5NNs"}, {"t": "YELLOW GHOST", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/53/23/c25323ec-169a-bac8-7fc0-b0c36201aff2/mzaf_9506421927239703266.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/yellow-ghost/1759899363?i=1759899439&uo=4", "ms": 172520}, {"t": "おはよう", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/d3/8d/d3d38db7-4d3e-f1b4-6986-974d6c12d13f/mzaf_10968423635507074363.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%8A%E3%81%AF%E3%82%88%E3%81%86/1759899363?i=1759899443&uo=4", "ms": 140360}, {"t": "がらくた", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/97/86/ff/9786ffe0-4d41-6b75-9cae-740d309821b9/mzaf_12691685362962680957.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%8C%E3%82%89%E3%81%8F%E3%81%9F-junk/1759899363?i=1759899378&uo=4", "ms": 237600}, {"t": "さよーならまたいつか!", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8f/a3/f0/8fa3f011-9281-1bc5-03cc-3bb49cf39210/mzaf_17552085548652482081.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%95%E3%82%88%E3%83%BC%E3%81%AA%E3%82%89%E3%81%BE%E3%81%9F%E3%81%84%E3%81%A4%E3%81%8B-sayonara/1759899363?i=1759899372&uo=4", "ms": 201280, "yt": "-wb2PAx6aEs"}, {"t": "とまれみよ", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fa/95/85/fa9585d7-9865-fd61-963d-1db2fad585d2/mzaf_863906623746801660.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%81%A8%E3%81%BE%E3%82%8C%E3%81%BF%E3%82%88-stop-look-both-ways/1759899363?i=1759899373&uo=4", "ms": 170640}, {"t": "マルゲリータ + アイナ・ジ・エンド", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/09/3a/5d/093a5d9e-8317-d2e1-479a-b5517f03383c/mzaf_3199796677909489014.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%9E%E3%83%AB%E3%82%B2%E3%83%AA%E3%83%BC%E3%82%BF-%E3%82%A2%E3%82%A4%E3%83%8A-%E3%82%B8-%E3%82%A8%E3%83%B3%E3%83%89/1759899363?i=1759899366&uo=4", "ms": 183120}, {"t": "毎日", "r": "LOST CORNER", "rt": "album", "y": 2024, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/b2/13/3eb21367-be26-2634-d90f-bc8182d3d0b2/4547366699760.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/eb/e6/b1ebe63c-8f5a-1e9e-7c37-960c1c217448/mzaf_254865203568273460.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E6%AF%8E%E6%97%A5-every-day/1759899363?i=1759899369&uo=4", "ms": 182253, "yt": "BYGo5t6rdA8"}, {"t": "1991", "r": "1991", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b1/32/91/b132915f-7e8b-4729-f9b1-3b4734d87269/4547366782493.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/32/91/dd/3291dd13-6b32-e0ba-7d11-1f427249069e/mzaf_18361477939632910025.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/1991/1844274882?i=1844275014&uo=4", "ms": 227392, "yt": "1cnndBdzCAk"}, {"t": "BOW AND ARROW", "r": "BOW AND ARROW", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/f9/ff/93f9ff5a-a2d1-6804-8efc-772adde30067/4547366731170.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/ec/1f/94ec1fc7-1c11-4533-26f6-8ef4a850c8de/mzaf_16063990749607158601.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/bow-and-arrow/1790607805?i=1790607807&uo=4", "ms": 175727, "yt": "M-Eyhjkepy0"}, {"t": "IRIS OUT", "r": "IRIS OUT", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e0/f9/f1/e0f9f1f3-a088-b28d-6760-a28accabc705/4547366775181.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/85/cb/9085cb94-33c8-78bc-b8a6-4750232a210d/mzaf_5526054165895597852.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/iris-out/1837658528?i=1837658529&uo=4", "ms": 151573, "yt": "LmZD-TU96q4"}, {"t": "JANE DOE", "r": "JANE DOE", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/91/aa/7391aabc-81d8-2bcb-3b0f-8e24bc855745/4547366775211.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/62/c4/e562c413-da81-e035-012b-4b66a15905f3/mzaf_11070624371709155420.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/jane-doe/1840081735?i=1840081736&uo=4", "ms": 235947, "yt": "E8N8CAihLT0"}, {"t": "Plazma", "r": "Plazma", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c4/c7/15/c4c7150a-c72d-c6ba-f07f-c9c4342ec764/4547366728958.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/af/15/e5af153c-f2c4-6d71-5f00-8b3859fa9f5b/mzaf_5366638015237275202.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/plazma/1789465886?i=1789465887&uo=4", "ms": 180833}, {"t": "トレモロ", "r": "Dear Jubilee -RADWIMPS TRIBUTE-", "rt": "single", "y": 2025, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ad/4b/b8/ad4bb84d-85f9-8902-6876-c7dd2f93c24a/25UM1IM78298.rgb.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e8/0d/18/e80d18c2-e5a0-90bc-2fee-fdc2ca84df11/mzaf_3117990360199610548.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E3%83%88%E3%83%AC%E3%83%A2%E3%83%AD/1852929105?i=1852929108&uo=4", "ms": 199800}, {"t": "夜鷹", "r": "夜鷹 - Yodaka", "rt": "single", "y": 2026, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ef/41/20/ef41201c-8d3b-5110-b198-c978c281b288/4547366836165.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/43/a6/43/43a64357-bd32-27df-82c9-6cfa3cd2b458/mzaf_6484176859060895757.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E5%A4%9C%E9%B7%B9-yodaka/6785367850?i=6785367852&uo=4", "ms": 198051}, {"t": "烏", "r": "烏 - Raven", "rt": "single", "y": 2026, "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/89/10/668910f4-2f09-12c7-200a-104eee77cb48/4547366827767.jpg/600x600bb.jpg", "prev": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/1a/8e/1e1a8e3d-5249-1e67-6a45-1a8520756653/mzaf_16789981099640879663.plus.aac.p.m4a", "apple": "https://music.apple.com/jp/album/%E7%83%8F-raven/6774039193?i=6774039202&uo=4", "ms": 248495}];
+const FEATURED = ["Lemon","KICK BACK","IRIS OUT","ピースサイン","アイネクライネ","馬と鹿","灰色と青","感電","LADY","Plazma","BOW AND ARROW","地球儀","M八七","Pale Blue","LOSER","orion","Flamingo","海の幽霊","POP SONG","カムパネルラ","春雷","砂の惑星","アンビリーバーズ","Flowerwall","パプリカ","月を見ていた","さよーならまたいつか！","毎日","JANE DOE","TEENAGE RIOT","カナリヤ","ゆめうつつ","死神","ゴーゴー幽霊船","MAD HEAD LOVE","1991","Azalea","RED OUT","がらくた"];
+const featRank = new Map(FEATURED.map((t,i)=>[t,i]));
+const $ = s => document.querySelector(s);
+const grid = $("#grid"), ring = $("#ring"), viewport = $("#viewport");
+const audio = $("#audio");
+const state = { q:"", type:"all", release:"all", sort:"feat", selected:null, playing:false };
+
+function fmtDur(ms){ if(!ms) return ""; const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function ytUrl(s){ return s.yt ? "https://www.youtube.com/watch?v="+s.yt : null; }
+
+function filtered(){
+  let list = SONGS.filter(s=>{
+    if(state.type!=="all" && s.rt!==state.type) return false;
+    if(state.release!=="all" && s.r!==state.release) return false;
+    if(state.q && s.t.toLowerCase().indexOf(state.q.toLowerCase())===-1 && s.r.toLowerCase().indexOf(state.q.toLowerCase())===-1) return false;
+    return true;
+  });
+  if(state.sort==="new") list.sort((a,b)=>b.y-a.y || a.t.localeCompare(b.t,"ja"));
+  else if(state.sort==="old") list.sort((a,b)=>a.y-b.y || a.t.localeCompare(b.t,"ja"));
+  else if(state.sort==="title") list.sort((a,b)=>a.t.localeCompare(b.t,"ja"));
+  else list.sort((a,b)=>{
+    const ra = featRank.has(a.t)?featRank.get(a.t):999, rb = featRank.has(b.t)?featRank.get(b.t):999;
+    return ra-rb || b.y-a.y;
+  });
+  return list;
+}
+
+/* ---------- release select ---------- */
+(function(){
+  const sel = $("#releaseSel");
+  const albums = ["diorama","YANKEE","Bremen","BOOTLEG","STRAY SHEEP","LOST CORNER"];
+  const singles = [...new Set(SONGS.filter(s=>s.rt==="single").map(s=>s.r))].sort();
+  let html = '<option value="all">すべての作品</option>';
+  html += '<optgroup label="アルバム">' + albums.filter(a=>SONGS.some(s=>s.r===a)).map(a=>'<option value="'+a+'">'+a+'</option>').join("") + '</optgroup>';
+  html += '<optgroup label="シングル">' + singles.map(a=>'<option value="'+a+'">'+a+'</option>').join("") + '</optgroup>';
+  sel.innerHTML = html;
+})();
+
+/* ---------- grid ---------- */
+function renderGrid(list){
+  grid.innerHTML = list.map(s=>{
+    const sel = state.selected===s.t ? " selected":"";
+    const playing = state.selected===s.t && state.playing ? " playing":"";
+    const yt = ytUrl(s);
+    return '<article class="card'+sel+'">' +
+      '<button type="button" class="vinyl'+playing+'" data-select="'+escapeHtml(s.t)+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
+        '<img loading="lazy" src="'+s.art+'" alt="'+escapeHtml(s.r)+' のジャケット" /><span class="hole"></span></button>' +
+      '<h3>'+escapeHtml(s.t)+'</h3>' +
+      '<div class="meta">'+escapeHtml(s.r)+' ・ '+s.y+'年<span class="tag">'+(s.rt==="album"?"アルバム":"シングル")+'</span></div>' +
+      '<div class="acts">' +
+        '<button type="button" class="mini play" data-play="'+escapeHtml(s.t)+'">'+(state.selected===s.t&&state.playing?"⏸ 停止":"▶ 試聴")+'</button>' +
+        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">▶ MV</a>' : '') +
+        '<a class="mini" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' +
+      '</div></article>';
+  }).join("");
+  $("#empty").hidden = list.length>0;
+  $("#countLine").innerHTML = "<b>"+list.length+"</b> 曲を表示中（全"+SONGS.length+"曲）";
+}
+function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- ring carousel ---------- */
+let ringList = [], rotation = 0, stepAngle = 0;
+function calcRadius(n){
+  if(n<2) return 200;
+  const half = (window.innerWidth<=560 ? 58 : 76) + 8;
+  const base = half/Math.tan(Math.PI/n);
+  const cap = Math.max(130, viewport.clientWidth*0.40);
+  return Math.round(Math.min(base, cap));
+}
+function renderRing(list){
+  ringList = list.slice(0,36);
+  const n = ringList.length;
+  ring.innerHTML = "";
+  if(!n){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
+  stepAngle = 360/n;
+  const radius = calcRadius(n);
+  ringList.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.type="button"; b.className="disc"; b.dataset.idx=i;
+    b.setAttribute("aria-label", s.t);
+    b.innerHTML = '<img src="'+s.art+'" alt="" draggable="false" /><span class="hole"></span>';
+    b.style.transform = "rotateY("+(i*stepAngle)+"deg) translateZ("+radius+"px)";
+    ring.appendChild(b);
+  });
+  // keep selected song in front if present
+  const si = ringList.findIndex(s=>s.t===state.selected);
+  rotation = si>=0 ? -si*stepAngle : 0;
+  applyRotation(false);
+}
+function applyRotation(animate){
+  const n = ringList.length; if(!n) return;
+  const discs = ring.children;
+  const rad = calcRadius(n);
+  for(let i=0;i<n;i++){
+    const ang = ((i*stepAngle + rotation) % 360 + 360) % 360;
+    discs[i].style.transform = "rotateY("+(i*stepAngle+rotation)+"deg) translateZ("+rad+"px)";
+    const facing = Math.cos(ang*Math.PI/180);
+    if(facing < -0.05){ discs[i].style.visibility="hidden"; discs[i].style.pointerEvents="none"; }
+    else { discs[i].style.visibility="visible"; discs[i].style.pointerEvents="auto"; }
+    discs[i].style.opacity = "1";
+    discs[i].style.filter = facing < 0.35 ? "brightness(.6)" : "none";
+    discs[i].style.zIndex = String(Math.round(facing*100)+100);
+  }
+  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
+  const s = ringList[frontIdx];
+  $("#frontTitle").textContent = s.t;
+  $("#frontMeta").textContent = s.r + " ・ " + s.y + "年 ・ " + (s.rt==="album"?"アルバム収録":"シングル") + (fmtDur(s.ms)?" ・ "+fmtDur(s.ms):"");
+  const yt = ytUrl(s);
+  $("#frontActions").innerHTML =
+    '<button type="button" class="btn primary" id="frontPlay">'+(state.selected===s.t&&state.playing?"⏸ 試聴を止める":"▶ 試聴する")+'</button>' +
+    (yt ? '<a class="btn" href="'+yt+'" target="_blank" rel="noopener">YouTubeでMVを見る</a>'
+        : '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">Apple Musicで聴く</a>') +
+    (yt ? '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' : '');
+  const fp = $("#frontPlay");
+  if(fp) fp.addEventListener("click", ()=>togglePlay(s.t));
+  ring.querySelectorAll(".disc").forEach(d=>d.classList.toggle("is-front", ringList[+d.dataset.idx]===s));
+}
+/* drag */
+(function(){
+  let dragging=false, startX=0, startRot=0, moved=0, vel=0, lastX=0, lastT=0, raf=null;
+  viewport.addEventListener("pointerdown", e=>{
+    dragging=true; moved=0; startX=e.clientX; lastX=e.clientX; lastT=Date.now(); startRot=rotation; vel=0;
+    viewport.setPointerCapture(e.pointerId);
+    if(raf) cancelAnimationFrame(raf);
+  });
+  viewport.addEventListener("pointermove", e=>{
+    if(!dragging) return;
+    const dx = e.clientX - startX; moved = Math.max(moved, Math.abs(dx));
+    const now = Date.now(); const dt = Math.max(1, now-lastT);
+    vel = (e.clientX-lastX)/dt; lastX=e.clientX; lastT=now;
+    rotation = startRot + dx*0.28;
+    applyRotation(false);
+  });
+  function end(){
+    if(!dragging) return; dragging=false;
+    // inertia + snap
+    let v = vel*16*0.28;
+    function tick(){
+      rotation += v; v *= 0.93;
+      if(Math.abs(v) > 0.4){ applyRotation(false); raf=requestAnimationFrame(tick); }
+      else { snap(); }
+    }
+    function snap(){
+      if(stepAngle){ rotation = Math.round(rotation/stepAngle)*stepAngle; }
+      applyRotation(true);
+    }
+    if(Math.abs(v)>0.6) tick(); else snap();
+  }
+  viewport.addEventListener("pointerup", end);
+  viewport.addEventListener("pointercancel", end);
+  viewport.addEventListener("click", e=>{
+    if(moved>8) return;
+    const d = e.target.closest(".disc"); if(!d) return;
+    const i = +d.dataset.idx; const n = ringList.length; if(!n) return;
+    const target = -i*stepAngle;
+    let diff = ((target - rotation) % 360 + 540) % 360 - 180;
+    rotation += diff;
+    applyRotation(true);
+    selectSong(ringList[i].t, false);
+  });
+  $("#prevBtn").addEventListener("click", ()=>{ rotation += stepAngle; applyRotation(true); syncFrontToPlayer(); });
+  $("#nextBtn").addEventListener("click", ()=>{ rotation -= stepAngle; applyRotation(true); syncFrontToPlayer(); });
+})();
+function syncFrontToPlayer(){
+  const n = ringList.length; if(!n) return;
+  const frontIdx = ((Math.round(-rotation/stepAngle) % n) + n) % n;
+  selectSong(ringList[frontIdx].t, false);
+}
+
+/* ---------- player ---------- */
+function currentSong(){ return SONGS.find(s=>s.t===state.selected) || null; }
+function selectSong(title, autoplay){
+  const s = SONGS.find(x=>x.t===title); if(!s) return;
+  const changed = state.selected !== title;
+  state.selected = title;
+  if(changed){ audio.src = s.prev; }
+  $("#pArt").src = s.art; $("#pArt").alt = s.r+" のジャケット";
+  $("#pTitle").textContent = s.t;
+  $("#pSub").textContent = s.r + " ・ " + s.y + "年" + (fmtDur(s.ms)?" ・ "+fmtDur(s.ms):"") + " ・ 30秒プレビュー";
+  const yt = ytUrl(s);
+  $("#pLinks").innerHTML =
+    (yt ? '<a class="yt" href="'+yt+'" target="_blank" rel="noopener">▶ MV</a>' : '') +
+    '<a class="am" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>';
+  if(autoplay){ audio.play().catch(()=>{}); }
+  refreshPlayUI();
+}
+function togglePlay(title){
+  if(state.selected !== title){ selectSong(title, true); return; }
+  if(audio.paused){ audio.play().catch(()=>{}); } else { audio.pause(); }
+}
+function refreshPlayUI(){
+  $("#pPlay").textContent = state.playing ? "⏸" : "▶";
+  $("#pArt").classList.toggle("spin", state.playing);
+  renderGrid(filtered());
+  applyRotation(false);
+}
+audio.addEventListener("play", ()=>{ state.playing=true; refreshPlayUI(); });
+audio.addEventListener("pause", ()=>{ state.playing=false; refreshPlayUI(); });
+audio.addEventListener("ended", ()=>{ state.playing=false; refreshPlayUI(); });
+audio.addEventListener("timeupdate", ()=>{
+  if(audio.duration){ $("#pBarFill").style.width = (audio.currentTime/audio.duration*100)+"%"; }
+});
+$("#pPlay").addEventListener("click", ()=>{
+  if(!state.selected){ const l=filtered(); if(l.length) togglePlay(l[0].t); return; }
+  togglePlay(state.selected);
+});
+
+/* ---------- events ---------- */
+document.addEventListener("click", e=>{
+  const sel = e.target.closest("[data-select]"); if(sel){ selectSong(sel.dataset.select, true); return; }
+  const pl = e.target.closest("[data-play]"); if(pl){ togglePlay(pl.dataset.play); return; }
+});
+$("#q").addEventListener("input", e=>{ state.q = e.target.value.trim(); refresh(); });
+document.querySelectorAll(".seg button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true"); state.type = b.dataset.type; refresh();
+  });
+});
+$("#releaseSel").addEventListener("change", e=>{ state.release = e.target.value; refresh(); });
+$("#sortSel").addEventListener("change", e=>{ state.sort = e.target.value; refresh(); });
+
+function refresh(){
+  const list = filtered();
+  renderGrid(list);
+  renderRing(list);
+}
+
+window.addEventListener("resize", ()=>{ applyRotation(false); });
+
+/* ---------- init ---------- */
+$("#statTotal").textContent = SONGS.length;
+$("#statMv").textContent = SONGS.filter(s=>s.yt).length;
+state.selected = "Lemon";
+refresh();
+selectSong("Lemon", false);
+</script>
+</body>
+</html>
