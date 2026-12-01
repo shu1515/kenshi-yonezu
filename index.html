@@ -376,12 +376,75 @@
     0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
     0 0 48px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent)}
 
+  /* ---------- immersive listening mode (鑑賞モード) ---------- */
+  /* Full-screen view: the selected song's jacket blurred across the
+     whole backdrop, one big record in the centre, and only the title
+     plus play / prev / next / close. Sits below the CRT overlay
+     (z 200) so the scanlines and vignette stay over it, keeping the
+     retro-screen world intact. Colours here are fixed dark-room tones
+     in both colour schemes, like dimming the lights to listen. */
+  .p-imm{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:6px 13px;border-radius:0;
+    clip-path:var(--cut-s);border:2px solid var(--ink);font:inherit;font-size:12px;font-weight:700;
+    background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--hard);flex:none}
+  .p-imm svg{width:13px;height:13px;display:block;flex:none}
+  .p-imm:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+  @media (max-width:560px){ .p-imm span{display:none} .p-imm{padding:6px 9px} }
+  body.imm-open{overflow:hidden}
+  .immersive{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;background:#0d0b09}
+  .imm-bg{position:absolute;inset:-48px;background-size:cover;background-position:center;
+    filter:blur(42px) saturate(1.25) brightness(.7);transform:scale(1.12)}
+  .imm-shade{position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 42%, rgba(8,6,4,.16) 0%, rgba(8,6,4,.6) 78%, rgba(8,6,4,.82) 100%)}
+  .imm-inner{position:relative;text-align:center;width:100%;max-width:520px;
+    padding:24px 18px calc(24px + env(safe-area-inset-bottom));animation:immIn .45s ease both}
+  @keyframes immIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .imm-disc{position:relative;width:min(66vw,320px);aspect-ratio:1;margin:0 auto;border-radius:50%;
+    overflow:hidden;background:#0b0b0d;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 45%, transparent),
+      0 0 34px color-mix(in srgb, var(--tint,#3a3a40) 32%, transparent);
+    transition:box-shadow .4s}
+  .imm-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.16) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,.09) 200deg, transparent 224deg);
+    pointer-events:none}
+  .imm-disc.playing .rec-in{animation:spin 12s linear infinite}
+  /* phosphor glow, stronger here: the playing record lights the room */
+  .immersive.is-playing .imm-disc{box-shadow:0 24px 60px rgba(0,0,0,.55),
+    0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 65%, transparent),
+    0 0 52px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+    0 0 110px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent)}
+  .imm-title{color:#f6efdd;font-weight:400;font-size:clamp(24px,6vw,34px);margin:26px 0 0;
+    letter-spacing:.03em;line-height:1.4}
+  .immersive.is-playing .imm-title{
+    text-shadow:0 0 12px color-mix(in srgb, var(--tint,#e4573d) 60%, transparent),
+      0 0 30px color-mix(in srgb, var(--tint,#e4573d) 32%, transparent)}
+  .imm-meta{color:rgba(246,239,221,.72);font-size:13px;margin:8px 0 0}
+  .imm-bar{height:6px;background:rgba(246,239,221,.16);margin:22px auto 0;max-width:340px;overflow:hidden}
+  .imm-bar i{display:block;height:100%;width:0;background:#f6efdd}
+  .imm-ctrls{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:24px}
+  .imm-nav{width:52px;height:52px;border-radius:0;clip-path:var(--cut-s);border:2px solid #f6efdd;
+    background:rgba(18,14,10,.55);color:#f6efdd;font-size:24px;line-height:1;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+  .imm-play{width:68px;height:68px;border-radius:0;clip-path:var(--cut-s);border:2px solid #14100c;
+    background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;
+    filter:drop-shadow(4px 4px 0 rgba(0,0,0,.55))}
+  .imm-play svg{width:30px;height:30px;display:block}
+  .imm-nav:active,.imm-play:active{transform:translate(2px,2px)}
+  .imm-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;
+    width:44px;height:44px;border-radius:0;clip-path:var(--cut-s);border:2px solid #f6efdd;
+    background:rgba(18,14,10,.55);color:#f6efdd;font-size:22px;line-height:1;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+  .imm-close:active{transform:translate(2px,2px)}
+
   footer{margin-top:56px;border-top:2px dashed var(--line);padding-top:18px;color:var(--ink2);
     font-size:11.5px;line-height:1.9}
   @media (prefers-reduced-motion: reduce){
     .fx-zap,.fx-boot{display:none}
     body.fx-zapping .wrap,body.fx-zapping .player{animation:none}
-    .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.disc.playing .rec-in{animation:none}
+    .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
+    .imm-inner{animation:none}
+    .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
     .p-play.is-playing{animation:none}
     .p-play:hover{transform:none}
     html{scroll-behavior:auto}
@@ -506,6 +569,25 @@
 <div class="fx-zap" id="fxZap" aria-hidden="true"></div>
 <div class="fx-boot" id="fxBoot" aria-hidden="true"><div class="fx-boot-top"></div><div class="fx-boot-line"></div><div class="fx-boot-bottom"></div></div>
 
+<div class="immersive" id="immersive" hidden role="dialog" aria-modal="true" aria-label="鑑賞モード">
+  <div class="imm-bg" id="immBg" aria-hidden="true"></div>
+  <div class="imm-shade" aria-hidden="true"></div>
+  <button type="button" class="imm-close" id="immClose" aria-label="鑑賞モードを閉じる">×</button>
+  <div class="imm-inner">
+    <div class="imm-disc" id="immDisc">
+      <span class="rec-in"><img class="rec-label" id="immArt" data-hi="1" alt="" /><span class="hole"></span></span>
+    </div>
+    <p class="imm-title" id="immTitle">—</p>
+    <p class="imm-meta" id="immMeta"></p>
+    <div class="imm-bar"><i id="immBarFill"></i></div>
+    <div class="imm-ctrls">
+      <button type="button" class="imm-nav" id="immPrev" aria-label="前の曲">‹</button>
+      <button type="button" class="imm-play" id="immPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <button type="button" class="imm-nav" id="immNext" aria-label="次の曲">›</button>
+    </div>
+  </div>
+</div>
+
 <div class="player" id="player">
   <div class="player-in">
     <img id="pArt" alt="" />
@@ -517,6 +599,7 @@
       <div class="p-error" id="pError" role="alert" hidden></div>
     </div>
     <div class="p-links" id="pLinks"></div>
+    <button type="button" class="p-imm" id="pImmersive" aria-label="鑑賞モードを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>鑑賞</span></button>
   </div>
 </div>
 
@@ -1014,7 +1097,7 @@ $("#dPlay").addEventListener("click", ()=>{
   closeDetail();
   if(t) togglePlay(t);
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); closeImmersive(); } });
 let loadedTitle = null;
 let playAttempted = false;
 function showPlayError(msg){
@@ -1081,6 +1164,7 @@ function selectSong(title, autoplay){
   if(autoplay){ playPreview(); }
   renderList(filtered());
   bringSelectedToFront();
+  syncImmersive();
   syncPlayUI();
 }
 function togglePlay(title){
@@ -1115,6 +1199,16 @@ function syncPlayUI(){
   document.querySelectorAll(".disc").forEach(d=>{
     d.classList.toggle("playing", playing && d.dataset.title === state.selected);
   });
+  /* Immersive view follows the same play state. */
+  const ip = $("#immPlay");
+  if(ip){
+    ip.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    ip.setAttribute("aria-label", playing ? "一時停止" : "再生");
+  }
+  const idisc = $("#immDisc");
+  if(idisc) idisc.classList.toggle("playing", playing);
+  const imm = $("#immersive");
+  if(imm) imm.classList.toggle("is-playing", playing);
 }
 audio.addEventListener("play", ()=>{ state.playing=true; syncPlayUI(); });
 audio.addEventListener("playing", ()=>{ state.playing=true; hidePlayError(); syncPlayUI(); });
@@ -1141,7 +1235,11 @@ audio.addEventListener("error", ()=>{
   showPlayError("試聴データの読み込みに失敗しました。通信環境を確認して、もう一度タップしてみてください。");
 });
 audio.addEventListener("timeupdate", ()=>{
-  if(audio.duration){ $("#pBarFill").style.width = (audio.currentTime/audio.duration*100)+"%"; }
+  if(audio.duration){
+    const pct = (audio.currentTime/audio.duration*100)+"%";
+    $("#pBarFill").style.width = pct;
+    const ib = $("#immBarFill"); if(ib) ib.style.width = pct;
+  }
 });
 $("#pPlay").addEventListener("click", ()=>{
   if(!state.selected){ const l=filtered(); if(l.length) togglePlay(l[0].t); return; }
@@ -1223,6 +1321,59 @@ window.addEventListener("resize", ()=>{
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 });
+
+/* ---------- immersive listening mode (鑑賞モード) ---------- */
+/* A full-screen listening view over the same single audio element:
+   opening/closing it never touches playback, and selectSong /
+   syncPlayUI / timeupdate keep its title, record, glow and progress
+   in step with the normal screen (including continuous playback
+   advancing to the next song while it is open). */
+let immOpen = false;
+function syncImmersive(){
+  const s = currentSong(); if(!s) return;
+  $("#immTitle").textContent = s.t;
+  $("#immMeta").textContent = s.r + " ・ " + s.y + "年" + (fmtDur(s.ms) ? " ・ " + fmtDur(s.ms) : "") + " ・ 30秒プレビュー";
+  const art = $("#immArt");
+  art.dataset.hi = "1"; delete art.dataset.fb;
+  art.src = artUrl(s, 1200);
+  art.alt = s.r + " のジャケット";
+  $("#immBg").style.backgroundImage = 'url("' + artUrl(s, 600) + '")';
+  $("#immersive").style.setProperty("--tint", s.c || "#3a3a40");
+  $("#immBarFill").style.width = "0%";
+}
+function openImmersive(){
+  if(!state.selected){ const l = filtered(); if(l.length) selectSong(l[0].t, false); }
+  if(!state.selected) return;
+  syncImmersive();
+  syncPlayUI();
+  immOpen = true;
+  $("#immersive").hidden = false;
+  document.body.classList.add("imm-open");
+  const c = $("#immClose"); if(c) c.focus();
+}
+function closeImmersive(){
+  if(!immOpen) return;
+  immOpen = false;
+  $("#immersive").hidden = true;
+  document.body.classList.remove("imm-open");
+  const b = $("#pImmersive"); if(b) b.focus();
+}
+/* Prev/next step through the currently displayed (filtered/sorted)
+   list, like continuous playback does; a paused selection just moves
+   without starting playback. */
+function stepSong(dir){
+  const list = filtered(); if(!list.length) return;
+  const i = list.findIndex(s=>s.t===state.selected);
+  const n = list[(((i + dir) % list.length) + list.length) % list.length];
+  selectSong(n.t, state.playing);
+  const ri = ringSongs.findIndex(s=>s.t===n.t);
+  if(ri>=0 && stepAngle){ rotation = -ri*stepAngle; applyRotation(false); syncPlayUI(); }
+}
+$("#pImmersive").addEventListener("click", openImmersive);
+$("#immClose").addEventListener("click", closeImmersive);
+$("#immPlay").addEventListener("click", ()=>{ if(state.selected) togglePlay(state.selected); });
+$("#immPrev").addEventListener("click", ()=>stepSong(-1));
+$("#immNext").addEventListener("click", ()=>stepSong(1));
 
 /* ---------- init ---------- */
 $("#statTotal").textContent = SONGS.length;
