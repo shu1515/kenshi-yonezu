@@ -370,6 +370,17 @@
   .d-src{font-size:11.5px;color:var(--ink2);margin:14px 0 0}
   .d-src a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 
+  /* ---------- share card modal ---------- */
+  /* The poster itself is drawn on the canvas in JS (see buildShareCard);
+     here it is only previewed at a friendly size. Generation and the
+     PNG download both happen entirely on the device. */
+  .card-modal-card{max-width:440px;max-height:calc(100vh - 36px);overflow-y:auto}
+  #cardCanvas{width:100%;max-width:300px;height:auto;display:block;margin:16px auto 0;
+    border:3px solid var(--ink);background:var(--surface2);box-shadow:5px 5px 0 var(--hard)}
+  .card-status{color:var(--ink2);font-size:12.5px;line-height:1.8;margin:12px 0 0}
+  .card-note{font-size:11.5px;margin-top:12px}
+  .btn.is-disabled{opacity:.45;pointer-events:none}
+
   /* ---------- CRT overlay ---------- */
   /* Static, pointer-transparent overlay: scanlines + a faint RGB fringe
      band + vignette. No animation and no backdrop filter, so it costs
@@ -653,8 +664,25 @@
     <p class="d-src">出典：<a id="dSrc" href="#" target="_blank" rel="noopener"></a></p>
     <div class="modal-links">
       <button type="button" class="btn primary" id="dPlay">試聴する</button>
+      <button type="button" class="btn" id="dCard">シェアカードを作る</button>
       <a class="btn" id="dApple" href="#" target="_blank" rel="noopener">Apple Musicで開く</a>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="modal-bg" data-close-card></div>
+  <div class="modal-card card-modal-card">
+    <button type="button" class="modal-x" data-close-card aria-label="閉じる">×</button>
+    <p class="modal-kicker">シェアカード</p>
+    <h3 id="cardTitle">—</h3>
+    <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+    <p class="card-status" id="cardStatus" role="status">カードを作成しています…</p>
+    <div class="modal-links">
+      <a class="btn primary is-disabled" id="cardDownload" href="#" download>PNGで保存する</a>
+      <button type="button" class="btn" data-close-card>閉じる</button>
+    </div>
+    <p class="modal-text card-note">画像はこの端末の中で作成されます。外部に送信されることはありません。</p>
   </div>
 </div>
 
@@ -1270,7 +1298,153 @@ $("#dPlay").addEventListener("click", ()=>{
   closeDetail();
   if(t) togglePlay(t);
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); closeImmersive(); } });
+$("#dCard").addEventListener("click", ()=>{
+  const s = SONGS.find(x=>x.t===detailTitle);
+  closeDetail();
+  if(s) openShareCard(s);
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); closeShareCard(); closeImmersive(); } });
+
+/* ---------- share card (シェアカード生成) ---------- */
+/* A poster-style card (1080x1350) drawn on a canvas entirely on the
+   device: jacket, title, artist, release date and release name over
+   the song's own jacket colour, in the site's DotGothic16 dot style.
+   The jacket is loaded from the same Apple CDN URL the page already
+   displays, with crossOrigin="anonymous"; if it cannot be drawn
+   (load error, or a tainted canvas that refuses export), the card
+   falls back to a colour + vinyl + text version. Nothing is sent
+   anywhere: the PNG is offered as a local download. */
+function cardRgb(hex){
+  const n = parseInt(String(hex || "#bc3524").replace("#",""), 16);
+  if(isNaN(n)) return [188,53,36];
+  return [n>>16 & 255, n>>8 & 255, n & 255];
+}
+function mixRgb(a, b, f){ return [Math.round(a[0]+(b[0]-a[0])*f), Math.round(a[1]+(b[1]-a[1])*f), Math.round(a[2]+(b[2]-a[2])*f)]; }
+function rgbCss(c, a){ return a == null ? "rgb("+c[0]+","+c[1]+","+c[2]+")" : "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"; }
+const CARD_CREAM = [246,239,221];
+function cardTitleLines(ctx, text, maxW){
+  let size = 92;
+  const setF = ()=>{ ctx.font = size + "px 'DotGothic16', sans-serif"; };
+  setF();
+  while(size > 46 && ctx.measureText(text).width > maxW){ size -= 4; setF(); }
+  if(ctx.measureText(text).width <= maxW) return { lines:[text], size:size };
+  const chars = Array.from(text);
+  let best = null;
+  for(let i = 1; i < chars.length; i++){
+    const a = chars.slice(0, i).join(""), b = chars.slice(i).join("");
+    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
+    if(!best || w < best.w) best = { a:a, b:b, w:w };
+  }
+  while(size > 34 && best && best.w > maxW){
+    size -= 4; setF();
+    best.w = Math.max(ctx.measureText(best.a).width, ctx.measureText(best.b).width);
+  }
+  return { lines: best ? [best.a, best.b] : [text], size:size };
+}
+function drawShareCard(ctx, s, img){
+  const W = 1080, H = 1350;
+  const base = cardRgb(s.c);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, rgbCss(mixRgb(base, [10,8,6], .58)));
+  g.addColorStop(1, rgbCss(mixRgb(base, [6,5,4], .8)));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  /* pixel dot texture */
+  ctx.fillStyle = rgbCss(mixRgb(base, CARD_CREAM, .25), .15);
+  for(let y = 40; y < H - 20; y += 54) for(let x = 40; x < W - 20; x += 54) ctx.fillRect(x, y, 7, 7);
+  /* frame + corner squares, echoing the site's stepped pixel chrome */
+  ctx.strokeStyle = rgbCss(CARD_CREAM); ctx.lineWidth = 6;
+  ctx.strokeRect(34, 34, W - 68, H - 68);
+  ctx.fillStyle = rgbCss(mixRgb(base, CARD_CREAM, .2));
+  [[34,34],[W-34,34],[34,H-34],[W-34,H-34]].forEach(p=>{ ctx.fillRect(p[0]-13, p[1]-13, 26, 26); });
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = rgbCss(mixRgb(base, CARD_CREAM, .55));
+  ctx.font = "700 34px 'DotGothic16', sans-serif";
+  ctx.fillText("K E N S H I   Y O N E Z U", W/2, 116);
+  /* jacket (or the colour + vinyl fallback) */
+  const jx = 220, jy = 158, js = 640;
+  ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(jx + 16, jy + 16, js, js);
+  if(img){
+    ctx.drawImage(img, jx, jy, js, js);
+  } else {
+    ctx.fillStyle = rgbCss(mixRgb(base, [0,0,0], .18)); ctx.fillRect(jx, jy, js, js);
+    const cx = jx + js/2, cy = jy + js/2;
+    ctx.beginPath(); ctx.arc(cx, cy, 252, 0, 6.284); ctx.fillStyle = "#0b0b0d"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,239,221,.16)";
+    [208, 168, 128].forEach(r=>{ ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(cx, cy, 92, 0, 6.284); ctx.fillStyle = rgbCss(base); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 6.284); ctx.fillStyle = rgbCss(CARD_CREAM); ctx.fill();
+  }
+  ctx.lineWidth = 6; ctx.strokeStyle = rgbCss(CARD_CREAM); ctx.strokeRect(jx, jy, js, js);
+  /* title, fitted or wrapped to two lines */
+  const tl = cardTitleLines(ctx, s.t, 880);
+  ctx.fillStyle = rgbCss(CARD_CREAM);
+  let ty = 892;
+  tl.lines.forEach((ln, i)=>{ ctx.fillText(ln, W/2, ty + i * tl.size * 1.28); });
+  ty += (tl.lines.length - 1) * tl.size * 1.28 + 80;
+  ctx.font = "46px 'DotGothic16', sans-serif";
+  ctx.fillStyle = rgbCss(mixRgb(base, CARD_CREAM, .68));
+  ctx.fillText("米津玄師", W/2, ty);
+  ty += 56;
+  ctx.fillStyle = rgbCss(mixRgb(base, CARD_CREAM, .3));
+  for(let i = -2; i <= 2; i++) ctx.fillRect(W/2 + i * 38 - 6, ty - 12, 12, 12);
+  ty += 50;
+  ctx.font = "38px 'DotGothic16', sans-serif";
+  ctx.fillStyle = rgbCss(CARD_CREAM, .92);
+  ctx.fillText((RELEASE_DATE[s.r] || (s.y + "年")) + " リリース", W/2, ty);
+  ty += 54;
+  ctx.fillText("収録： " + s.r + "（" + (s.rt === "album" ? "アルバム" : "シングル") + "）", W/2, ty);
+  ctx.font = "30px 'DotGothic16', sans-serif";
+  ctx.fillStyle = rgbCss(CARD_CREAM, .55);
+  ctx.fillText("米津玄師 全曲サイト", W/2, H - 64);
+}
+function loadCardImage(s){
+  return new Promise(res=>{
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    const to = setTimeout(()=>res(null), 8000);
+    im.onload = ()=>{ clearTimeout(to); res(im); };
+    im.onerror = ()=>{ clearTimeout(to); res(null); };
+    im.src = artUrl(s, 600);
+  });
+}
+function canvasBlob(cv){
+  return new Promise(res=>{ try { cv.toBlob(b=>res(b), "image/png"); } catch(e){ res(null); } });
+}
+let cardUrl = null;
+async function buildShareCard(s){
+  const status = $("#cardStatus"), dl = $("#cardDownload"), cv = $("#cardCanvas");
+  status.hidden = false;
+  status.textContent = "カードを作成しています…";
+  dl.removeAttribute("href"); dl.classList.add("is-disabled");
+  if(cardUrl){ URL.revokeObjectURL(cardUrl); cardUrl = null; }
+  try { await document.fonts.load("92px 'DotGothic16'"); await document.fonts.load("46px 'DotGothic16'"); await document.fonts.load("38px 'DotGothic16'"); } catch(e){}
+  const img = await loadCardImage(s);
+  const ctx = cv.getContext("2d");
+  drawShareCard(ctx, s, img);
+  let blob = await canvasBlob(cv);
+  if(!blob && img){
+    /* the jacket tainted the canvas: redraw without it and export again */
+    drawShareCard(ctx, s, null);
+    blob = await canvasBlob(cv);
+  }
+  if(!blob){ status.textContent = "カードを作成できませんでした。もう一度お試しください。"; return; }
+  cardUrl = URL.createObjectURL(blob);
+  dl.href = cardUrl;
+  dl.setAttribute("download", "米津玄師_" + String(s.t).replace(/[\\/:*?"<>|]/g, "_") + "_シェアカード.png");
+  dl.classList.remove("is-disabled");
+  if(img) status.hidden = true;
+  else status.textContent = "ジャケット画像を読み込めなかったため、色と文字だけのカードを作成しました。";
+}
+function openShareCard(s){
+  if(!s) s = currentSong();
+  if(!s) return;
+  $("#cardTitle").textContent = s.t;
+  $("#cardModal").hidden = false;
+  buildShareCard(s);
+}
+function closeShareCard(){ const m = $("#cardModal"); if(m) m.hidden = true; }
+document.querySelectorAll("[data-close-card]").forEach(el=>el.addEventListener("click", closeShareCard));
+
 let loadedTitle = null;
 let playAttempted = false;
 function showPlayError(msg){
@@ -1327,11 +1501,14 @@ function selectSong(title, autoplay){
     (yt ? '<a class="yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_PLAY+'<span>MV</span></a>' : '') +
     '<a class="am" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' +
     '<button type="button" id="pLyric">歌詞</button>' +
-    '<button type="button" id="pDetail">詳細</button>';
+    '<button type="button" id="pDetail">詳細</button>' +
+    '<button type="button" id="pCard">カード</button>';
   const plb = $("#pLyric");
   if(plb) plb.addEventListener("click", ()=>openLyrics(s));
   const pdb = $("#pDetail");
   if(pdb) pdb.addEventListener("click", ()=>openDetail(s));
+  const pcb = $("#pCard");
+  if(pcb) pcb.addEventListener("click", ()=>openShareCard(s));
   $("#player").style.setProperty("--tint", s.c || "#3a3a40");
   applyTheme(s);
   renderWaves(s);
