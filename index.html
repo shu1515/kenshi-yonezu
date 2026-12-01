@@ -131,8 +131,8 @@
       0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
       0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent);
     transition:filter .25s, box-shadow .35s}
-  @media (max-width:560px){ .disc{--disc:96px} .ring-viewport{height:244px}
-    header{padding:26px 0 4px} .stage{padding:22px 12px 18px} .controls{margin-top:10px} }
+  @media (max-width:560px){ .disc{--disc:96px} .ring-viewport{height:180px}
+    header{padding:18px 0 2px} .stage{padding:14px 12px 18px} .controls{margin-top:10px} }
   /* vinyl record face: black grooved disc, jacket as the center label,
      the jacket's own color washed faintly over the grooves (--tint) */
   .rec-in{position:absolute;inset:0;border-radius:50%;pointer-events:none;
@@ -227,7 +227,22 @@
   .p-links button{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:6px 13px;border-radius:0;
     border:2px solid var(--ink);font:inherit;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);cursor:pointer;
     box-shadow:2px 2px 0 var(--hard)}
-  @media (max-width:560px){ .p-links a.am{display:none} .p-sub{display:none}
+  /* Narrow screens: one row cannot fit artwork + play + title + the
+     link buttons, so split the player into two rows — artwork, play
+     and the title/meta block share the first row (meta takes all the
+     width left over, so the song title stays readable), and the link
+     buttons plus the immersive button move to a second row. */
+  @media (max-width:720px){
+    .player-in{flex-wrap:wrap;row-gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+    .p-meta{flex:1 0 calc(100% - 130px)}
+    .p-title{line-height:1.35}
+    .p-sub{line-height:1.35}
+    .p-bar{display:none}
+    .wave{height:18px;margin-top:4px}
+    .p-links{order:10;flex-wrap:wrap}
+    .p-imm{order:11;margin-left:auto}
+  }
+  @media (max-width:560px){ .p-links a.am{display:none}
     .p-links{gap:5px} .p-links a,.p-links button{padding:6px 9px} }
 
   /* ---------- full playback panel (official Apple Music embed) ---------- */
