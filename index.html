@@ -300,12 +300,13 @@
       repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px)}
   }
 
-  /* ---------- CRT occasional noise burst ---------- */
-  /* A static-noise band that flashes across the screen for a fraction of a
-     second every few dozen seconds. JS sets its top/height inline and
-     toggles .on; the jitter keyframes give it a slight horizontal slip
-     while visible. Pointer-transparent and purely decorative. */
-  .crt-glitch{position:fixed;left:-3%;right:-3%;top:30%;height:84px;z-index:201;
+  /* ---------- CRT occasional noise sweep ---------- */
+  /* A thin static-noise band that sweeps down the screen from top to
+     bottom every 12 seconds. JS sets its height inline and
+     animates top from above the viewport to past the bottom (0.6–1s);
+     the jitter keyframes give it a slight horizontal slip while visible.
+     Pointer-transparent and purely decorative. */
+  .crt-glitch{position:fixed;left:-3%;right:-3%;top:-60px;height:32px;z-index:201;
     pointer-events:none;opacity:0;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
     background-size:240px 240px;
@@ -1115,23 +1116,29 @@ document.querySelectorAll("#viewSeg button").forEach(b=>{
 /* CRT overlay is always on (the crt-on class is on <body> in the markup);
    there is no toggle anymore. */
 
-/* Occasional CRT noise burst: every few dozen seconds (randomised), a
-   static band flashes across the screen for 0.2–0.4s with a slight
-   horizontal slip. Purely decorative — pointer-events:none — and it never
-   runs for reduced-motion users or while the tab is hidden. */
+/* Occasional CRT noise sweep: every 12 seconds, a thin static band
+   (20–45px) flows down the whole screen in 0.6–1s with a slight
+   horizontal slip. Purely decorative — pointer-events:none — and it
+   never runs for reduced-motion users or while the tab is hidden. */
 (function(){
   const el = document.getElementById("crtGlitch");
   if(!el) return;
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function schedule(){ setTimeout(burst, 18000 + Math.random()*30000); }
+  function schedule(){ setTimeout(burst, 12000); }
   function burst(){
     if(!mq.matches && !document.hidden){
-      el.style.top = (Math.random()*82).toFixed(1) + "%";
-      el.style.height = (50 + Math.random()*90).toFixed(0) + "px";
+      const h = 20 + Math.random()*25;              /* 20–45px: thinner than before */
+      const dur = 600 + Math.random()*400;          /* crosses the screen in 0.6–1s */
+      el.style.height = h.toFixed(0) + "px";
       el.style.backgroundPosition =
         (Math.random()*240).toFixed(0) + "px " + (Math.random()*240).toFixed(0) + "px";
       el.classList.add("on");
-      setTimeout(()=>el.classList.remove("on"), 200 + Math.random()*200);
+      const anim = el.animate(
+        [{ top: (-(h + 12)).toFixed(0) + "px" }, { top: "100vh" }],
+        { duration: dur, easing: "linear" });
+      const done = ()=>el.classList.remove("on");
+      if(anim && anim.finished) anim.finished.then(done).catch(done);
+      else setTimeout(done, dur);
     }
     schedule();
   }
