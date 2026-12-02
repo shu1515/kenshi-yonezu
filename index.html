@@ -542,15 +542,18 @@
   /* ---------- floating title letters (曲名の文字が浮かぶ演出) ---------- */
   /* While a preview plays, the playing song's TITLE characters (song
      titles only — never lyrics) rise out of the playing record one at
-     a time: they appear near the top of the disc, drift upward with a
-     gentle sideways sway, glow faintly in the song's own jacket colour
-     (--tint, the same colour as the phosphor glow), and fade away.
-     The layers are pure decoration: pointer-events:none and stacked
-     above the discs, so they never block the records' rotation, drag
-     or taps. JS (startFloat / floatTick) spawns the characters; the
-     rise distance is passed per character as --rise so it scales with
-     the anchor disc's size. */
-  .float-layer{position:absolute;inset:0;overflow:visible;pointer-events:none}
+     a time: they appear near the top of the disc and keep rising past
+     the ring frame, all the way up the screen, until they slip off
+     the top edge of the viewport and are removed. The layers are
+     fixed and viewport-wide, and purely decorative: pointer-events:
+     none, so the letters never block the records' rotation, drag or
+     taps. JS (startFloat / floatTick) spawns the characters; each one
+     gets its rise distance and duration inline (--rise /
+     animation-duration), sized from its spawn height so it travels
+     from the disc to just above the top of the screen at a steady
+     pace — lit almost the whole way, only thinning out right at the
+     edge instead of fading away mid-screen. */
+  .float-layer{position:fixed;inset:0;overflow:visible;pointer-events:none}
   #ringFloat{z-index:4000}
   #immFloat{z-index:1}
   .float-char{position:absolute;left:0;top:0;font-family:"DotGothic16",sans-serif;font-weight:400;
@@ -559,17 +562,18 @@
     text-shadow:0 0 6px color-mix(in srgb, var(--tint,#e4573d) 85%, transparent),
       0 0 16px color-mix(in srgb, var(--tint,#e4573d) 55%, transparent),
       0 0 30px color-mix(in srgb, var(--tint,#e4573d) 30%, transparent);
-    animation:floatRise 2.7s ease-out forwards}
+    animation:floatRise 3s linear forwards}
   #ringFloat .float-char{font-size:27px}
   #immFloat .float-char{font-size:36px}
-  @media (max-width:560px){ #ringFloat .float-char{font-size:21px} #immFloat .float-char{font-size:30px} }
+  .float-char.fc-list{font-size:19px}
+  @media (max-width:560px){ #ringFloat .float-char{font-size:21px} #immFloat .float-char{font-size:30px} .float-char.fc-list{font-size:16px} }
   @keyframes floatRise{
-    0%{opacity:0;transform:translate(-50%,4px) scale(.82)}
-    10%{opacity:1}
-    32%{transform:translate(calc(-50% + var(--sw,10px)),calc(var(--rise,110px)*-.34)) scale(1)}
-    58%{transform:translate(calc(-50% - var(--sw,10px)),calc(var(--rise,110px)*-.66)) scale(1.03)}
-    82%{opacity:.85}
-    100%{opacity:0;transform:translate(calc(-50% + var(--sw2,6px)),calc(var(--rise,110px)*-1)) scale(1.06)}
+    0%{opacity:0;transform:translate(-50%,6px) scale(.85)}
+    7%{opacity:1}
+    30%{transform:translate(calc(-50% + var(--sw,10px)),calc(var(--rise,300px)*-.32)) scale(1)}
+    58%{transform:translate(calc(-50% - var(--sw,10px)),calc(var(--rise,300px)*-.64)) scale(1.03)}
+    88%{opacity:.92}
+    100%{opacity:0;transform:translate(calc(-50% + var(--sw2,6px)),calc(var(--rise,300px)*-1)) scale(1.05)}
   }
 
   /* ---------- immersive listening mode (鑑賞モード) ---------- */
@@ -1694,30 +1698,49 @@ function syncPlayUI(){
 /* While a preview plays, the current song's title — characters of the
    song name only, never lyric text — floats up out of the playing
    record: one character every 420ms from the top of the disc, rising
-   with a slight sway and fading out, then the title loops after a
-   short pause. Two anchors are fed each tick: the playing ring disc
-   (found live, so the letters follow it even mid-drag) and, while
-   鑑賞モード is open, the big immersive disc. Spawn positions come
-   from getBoundingClientRect against each overlay layer, so the
-   letters sit on the disc whatever its size or place. Disabled
-   entirely under prefers-reduced-motion. */
+   with a slight sway all the way up the screen until it passes the
+   top edge of the viewport and is removed, then the title loops
+   after a short pause. The layers are fixed to the viewport, so
+   spawn positions are plain viewport coordinates taken live from
+   each anchor's getBoundingClientRect: the letters escape the ring
+   frame and cross whatever sits above the disc. Three anchors are
+   fed each tick: the playing ring disc (found live, so the letters
+   follow it even mid-drag), the playing song's own record in the
+   song list (a grid card's vinyl, or the shelf disc while it is
+   slid out of its sleeve — only the one playing song, never every
+   card), and, while 鑑賞モード is open, the big immersive disc.
+   Each character's rise distance and duration are set from its
+   spawn height, so it reaches just past the top of the screen at a
+   steady pace instead of fading out mid-screen. Anchors scrolled
+   out of the viewport are skipped. Disabled entirely under
+   prefers-reduced-motion. */
 const floatMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 let floatTimer = null, floatTitle = null, floatChars = [], floatIdx = 0, floatWait = 0;
-function spawnFloatChar(layer, anchor, ch){
+function spawnFloatChar(layer, anchor, ch, small){
   if(!layer || !anchor) return;
-  const lr = layer.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+  const ar = anchor.getBoundingClientRect();
   if(!ar.width) return;
+  /* Only discs actually on screen shed letters. */
+  if(ar.bottom < 8 || ar.top > window.innerHeight - 8) return;
   const el = document.createElement("span");
-  el.className = "float-char";
+  el.className = "float-char" + (small ? " fc-list" : "");
   el.textContent = ch;
+  layer.appendChild(el);
+  const fs = parseFloat(window.getComputedStyle(el).fontSize) || 24;
+  const spawnY = ar.top + ar.height * .16;
   const jx = (Math.random()*2 - 1) * ar.width * .22;
-  el.style.left = (ar.left - lr.left + ar.width/2 + jx) + "px";
-  el.style.top = (ar.top - lr.top + ar.height * .16) + "px";
+  el.style.left = (ar.left + ar.width/2 + jx) + "px";
+  el.style.top = spawnY + "px";
+  /* Rise far enough that the character fully clears the top edge of
+     the screen, at roughly 105px/s (capped), so a disc low on the
+     page sends its letters on a long climb instead of a quick fade. */
+  const rise = Math.max(60, Math.round(spawnY + fs + 14));
+  const dur = Math.round(Math.min(7000, Math.max(1100, rise / 0.105)));
+  el.style.setProperty("--rise", rise + "px");
+  el.style.animationDuration = dur + "ms";
   el.style.setProperty("--sw", (6 + Math.random()*9).toFixed(1) + "px");
   el.style.setProperty("--sw2", (Math.random()*10 - 5).toFixed(1) + "px");
-  el.style.setProperty("--rise", Math.round(ar.height * .78 + 26) + "px");
-  layer.appendChild(el);
-  setTimeout(()=>{ el.remove(); }, 2900);
+  setTimeout(()=>{ el.remove(); }, dur + 80);
 }
 function floatTick(){
   if(!state.playing){ stopFloat(); return; }
@@ -1733,10 +1756,27 @@ function floatTick(){
   const s = currentSong();
   const tint = (s && s.c) || "#e4573d";
   const rl = $("#ringFloat");
-  if(rl){ rl.style.setProperty("--tint", tint); spawnFloatChar(rl, ring.querySelector(".disc.playing"), ch); }
+  if(rl){
+    rl.style.setProperty("--tint", tint);
+    spawnFloatChar(rl, ring.querySelector(".disc.playing"), ch, false);
+    /* The song list joins in: the playing song's own record — a grid
+       card's vinyl, or the shelf disc while it is slid out of its
+       sleeve — sheds the same character on the same beat. */
+    let listAnchor = null;
+    if(state.view === "grid"){
+      listAnchor = document.querySelector("#grid .card .vinyl.playing");
+    } else if(state.view === "shelf"){
+      const d = document.querySelector("#shelf .shelf-disc.playing");
+      if(d){
+        const item = d.closest(".shelf-item");
+        if(item && (item.classList.contains("selected") || item.matches(":hover") || item.matches(":focus-within"))) listAnchor = d;
+      }
+    }
+    if(listAnchor) spawnFloatChar(rl, listAnchor, ch, true);
+  }
   if(immOpen){
     const il = $("#immFloat");
-    if(il){ il.style.setProperty("--tint", tint); spawnFloatChar(il, $("#immDisc"), ch); }
+    if(il){ il.style.setProperty("--tint", tint); spawnFloatChar(il, $("#immDisc"), ch, false); }
   }
 }
 function startFloat(){
