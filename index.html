@@ -227,6 +227,28 @@
       0 0 14px color-mix(in srgb, var(--tint,#3a3a40) 35%, transparent)}
   .player img.spin{animation:spin 7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  /* The player artwork doubles as a "jump to the playing song"
+     shortcut: pointer cursor + a gentle brighten on hover, so it
+     reads as tappable without touching the neighbouring play button. */
+  #pArt{cursor:pointer}
+  #pArt:hover{filter:brightness(1.08)}
+  /* Brief note floated just above the player bar, shown only when a
+     jump cannot happen because the playing song is filtered out of
+     the current list. Fades in/out via .show; JS hides it again. */
+  .p-jump-note{position:absolute;left:50%;bottom:calc(100% + 10px);z-index:5;pointer-events:none;
+    transform:translate(-50%,6px);opacity:0;max-width:calc(100vw - 24px);text-align:center;
+    background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;line-height:1.5;
+    padding:7px 14px;box-shadow:3px 3px 0 var(--hard);
+    transition:opacity .25s ease,transform .25s ease}
+  .p-jump-note.show{opacity:1;transform:translate(-50%,0)}
+  /* Arrival highlight after a jump: the target card / row / shelf
+     item pulses an accent outline with a soft glow, then settles. */
+  .jump-flash{animation:jumpFlash 1.5s ease-in-out}
+  @keyframes jumpFlash{
+    0%,100%{outline:3px solid transparent;outline-offset:3px}
+    25%,70%{outline:3px solid var(--accent);outline-offset:3px;
+      filter:drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 55%, transparent))}
+  }
   .p-meta{flex:1;min-width:0}
   .p-title{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .p-sub{color:var(--ink2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -653,6 +675,8 @@
     .wave.is-playing .wave-bar{animation:none}
     .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
     .p-play.is-playing{animation:none}
+    .jump-flash{animation:none;outline:3px solid var(--accent);outline-offset:3px}
+    .p-jump-note{transition:none}
     header,.controls-collapsible{transition:none}
     .cord-chain{animation:none}
     .float-char{display:none}
@@ -843,8 +867,9 @@
 </div>
 
 <div class="player" id="player">
+  <div class="p-jump-note" id="pJumpNote" role="status" hidden></div>
   <div class="player-in">
-    <img id="pArt" alt="" />
+    <img id="pArt" alt="" role="button" tabindex="0" title="再生中の曲へ移動" aria-label="再生中の曲へ移動" />
     <button type="button" class="p-play" id="pPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
     <div class="p-meta">
       <div class="p-title" id="pTitle">曲を選んでください</div>
@@ -1913,6 +1938,47 @@ $("#immWave").addEventListener("click", waveSeek);
 $("#pPlay").addEventListener("click", ()=>{
   if(!state.selected){ const l=filtered(); if(l.length) togglePlay(l[0].t); return; }
   togglePlay(state.selected);
+});
+
+/* ---------- jump to the playing song (player artwork click) ---------- */
+/* Clicking the spinning jacket at the left of the player scrolls the
+   song list to the current song's own record: the grid card, the
+   timeline row, or the shelf item, whichever the current view shows.
+   The target is centred, then pulses an accent outline so the eye
+   lands on it. When the song is filtered out of the current list,
+   nothing scrolls and a small note above the player says so instead.
+   With nothing selected the artwork click simply does nothing. */
+const jumpMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+let jumpNoteTimer = null;
+function showJumpNote(msg){
+  const n = $("#pJumpNote"); if(!n) return;
+  n.textContent = msg;
+  n.hidden = false;
+  n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
+  clearTimeout(jumpNoteTimer);
+  jumpNoteTimer = setTimeout(()=>{ n.classList.remove("show"); n.hidden = true; }, 2400);
+}
+function jumpToPlaying(){
+  if(!state.selected) return;
+  const title = state.selected;
+  const root = state.view==="timeline" ? $("#timeline") : state.view==="shelf" ? $("#shelf") : $("#grid");
+  if(!root) return;
+  let vinyl = null;
+  root.querySelectorAll("[data-select]").forEach(el=>{ if(!vinyl && el.dataset.select === title) vinyl = el; });
+  if(!vinyl){ showJumpNote("再生中の曲は、いまの絞り込みでは表示されていません"); return; }
+  const target = vinyl.closest(".card, .tl-row, .shelf-item") || vinyl;
+  target.scrollIntoView({ behavior: jumpMotionMq.matches ? "auto" : "smooth", block:"center", inline:"center" });
+  /* Flash once the smooth scroll has (nearly) arrived; instantly
+     under reduced motion, where the scroll itself is instant too. */
+  setTimeout(()=>{
+    target.classList.remove("jump-flash"); void target.offsetWidth;
+    target.classList.add("jump-flash");
+    setTimeout(()=>target.classList.remove("jump-flash"), 1700);
+  }, jumpMotionMq.matches ? 60 : 480);
+}
+$("#pArt").addEventListener("click", jumpToPlaying);
+$("#pArt").addEventListener("keydown", e=>{
+  if(e.key==="Enter" || e.key===" "){ e.preventDefault(); jumpToPlaying(); }
 });
 
 /* ---------- events ---------- */
