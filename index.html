@@ -129,8 +129,10 @@
      short string, then six little pixel mascots chained nose-to-tail
      so the chain itself reads as the cord, then a とじる/ひらく tag.
      It sways gently, stretches when pulled (tap or downward drag),
-     and is the one control that never folds away. */
-  .pull-cord{position:absolute;top:100%;left:50%;margin-left:-26px;width:52px;min-height:0;
+     and is the one control that never folds away. It hangs at the
+     far right of the bar, just inside the edge, so the right thumb
+     reaches it easily during one-handed phone use. */
+  .pull-cord{position:absolute;top:100%;right:12px;width:52px;min-height:0;
     background:none;border:0;padding:0;cursor:pointer;z-index:45;touch-action:none;
     -webkit-tap-highlight-color:transparent}
   .cord-inner{display:flex;flex-direction:column;align-items:center;will-change:transform}
@@ -159,7 +161,9 @@
     clip-path:var(--cut);z-index:0}
   .stage{position:relative;z-index:1;background:var(--ring-bg);border:3px solid var(--ink);border-radius:0;
     clip-path:var(--cut);padding:30px 16px 24px;overflow:hidden}
-  .stage-head{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+  /* right padding keeps the prev/next buttons clear of the pull
+     cord hanging at the bar's right edge above the stage */
+  .stage-head{display:flex;justify-content:space-between;align-items:center;padding:0 56px 0 14px}
   .stage-head h2{font-family:"DotGothic16",sans-serif;font-size:19px;margin:0;letter-spacing:.06em}
   .stage-head h2::before,.grid-sec h2::before{content:"";display:inline-block;width:11px;height:11px;
     background:var(--accent);margin-right:9px;box-shadow:2px 2px 0 var(--hard);vertical-align:-1px}
