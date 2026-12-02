@@ -552,7 +552,11 @@
      animation-duration), sized from its spawn height so it travels
      from the disc to just above the top of the screen at a steady
      pace — lit almost the whole way, only thinning out right at the
-     edge instead of fading away mid-screen. */
+     edge instead of fading away mid-screen. #ringFloat MUST stay a
+     direct child of <body>: inside .stage, the stage's clip-path
+     clips the layer's whole subtree (fixed positioning does not
+     escape an ancestor's clip-path) and the letters never leave the
+     selector frame. */
   .float-layer{position:fixed;inset:0;overflow:visible;pointer-events:none}
   #ringFloat{z-index:4000}
   #immFloat{z-index:1}
@@ -730,7 +734,6 @@
       </div>
       <div class="ring-viewport" id="viewport">
         <div class="ring" id="ring"></div>
-        <div class="float-layer" id="ringFloat" aria-hidden="true"></div>
       </div>
       <div class="front-info">
         <p class="front-title" id="frontTitle">—</p>
@@ -810,6 +813,11 @@
 </div>
 
 <div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
+<!-- The ring/list float layer lives directly under <body>, NOT inside
+     .stage: .stage's clip-path (and overflow:hidden) clips its whole
+     subtree — fixed descendants included — so letters spawned from
+     inside the stage could never paint outside the selector frame. -->
+<div class="float-layer" id="ringFloat" aria-hidden="true"></div>
 <div class="fx-zap" id="fxZap" aria-hidden="true"></div>
 <div class="fx-boot" id="fxBoot" aria-hidden="true"><div class="fx-boot-top"></div><div class="fx-boot-line"></div><div class="fx-boot-bottom"></div></div>
 
