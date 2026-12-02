@@ -539,6 +539,39 @@
     0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
     0 0 48px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent)}
 
+  /* ---------- floating title letters (曲名の文字が浮かぶ演出) ---------- */
+  /* While a preview plays, the playing song's TITLE characters (song
+     titles only — never lyrics) rise out of the playing record one at
+     a time: they appear near the top of the disc, drift upward with a
+     gentle sideways sway, glow faintly in the song's own jacket colour
+     (--tint, the same colour as the phosphor glow), and fade away.
+     The layers are pure decoration: pointer-events:none and stacked
+     above the discs, so they never block the records' rotation, drag
+     or taps. JS (startFloat / floatTick) spawns the characters; the
+     rise distance is passed per character as --rise so it scales with
+     the anchor disc's size. */
+  .float-layer{position:absolute;inset:0;overflow:visible;pointer-events:none}
+  #ringFloat{z-index:4000}
+  #immFloat{z-index:1}
+  .float-char{position:absolute;left:0;top:0;font-family:"DotGothic16",sans-serif;font-weight:400;
+    line-height:1;pointer-events:none;will-change:transform,opacity;opacity:0;
+    color:color-mix(in srgb, var(--tint,#e4573d) 52%, #ffffff);
+    text-shadow:0 0 6px color-mix(in srgb, var(--tint,#e4573d) 85%, transparent),
+      0 0 16px color-mix(in srgb, var(--tint,#e4573d) 55%, transparent),
+      0 0 30px color-mix(in srgb, var(--tint,#e4573d) 30%, transparent);
+    animation:floatRise 2.7s ease-out forwards}
+  #ringFloat .float-char{font-size:27px}
+  #immFloat .float-char{font-size:36px}
+  @media (max-width:560px){ #ringFloat .float-char{font-size:21px} #immFloat .float-char{font-size:30px} }
+  @keyframes floatRise{
+    0%{opacity:0;transform:translate(-50%,4px) scale(.82)}
+    10%{opacity:1}
+    32%{transform:translate(calc(-50% + var(--sw,10px)),calc(var(--rise,110px)*-.34)) scale(1)}
+    58%{transform:translate(calc(-50% - var(--sw,10px)),calc(var(--rise,110px)*-.66)) scale(1.03)}
+    82%{opacity:.85}
+    100%{opacity:0;transform:translate(calc(-50% + var(--sw2,6px)),calc(var(--rise,110px)*-1)) scale(1.06)}
+  }
+
   /* ---------- immersive listening mode (鑑賞モード) ---------- */
   /* Full-screen view: the selected song's jacket blurred across the
      whole backdrop, one big record in the centre, and only the title
@@ -614,6 +647,7 @@
     .p-play.is-playing{animation:none}
     header,.controls-collapsible{transition:none}
     .cord-chain{animation:none}
+    .float-char{display:none}
     .pull-cord.yank .cord-inner{animation:none}
     .p-play:hover{transform:none}
     html{scroll-behavior:auto}
@@ -692,6 +726,7 @@
       </div>
       <div class="ring-viewport" id="viewport">
         <div class="ring" id="ring"></div>
+        <div class="float-layer" id="ringFloat" aria-hidden="true"></div>
       </div>
       <div class="front-info">
         <p class="front-title" id="frontTitle">—</p>
@@ -792,6 +827,7 @@
       <button type="button" class="imm-nav" id="immNext" aria-label="次の曲">›</button>
     </div>
   </div>
+  <div class="float-layer" id="immFloat" aria-hidden="true"></div>
 </div>
 
 <div class="player" id="player">
@@ -1648,6 +1684,75 @@ function syncPlayUI(){
   /* Waveform flow animation runs only while playing. */
   const pw = $("#pWave"); if(pw) pw.classList.toggle("is-playing", playing);
   const iw = $("#immWave"); if(iw) iw.classList.toggle("is-playing", playing);
+  /* Floating title letters run only while playing: pausing stops new
+     characters (ones already afloat fade out on their own), and a song
+     change restarts from the new title's first character. */
+  if(playing) startFloat(); else stopFloat();
+}
+
+/* ---------- floating title letters (曲名の文字が浮かぶ演出) ---------- */
+/* While a preview plays, the current song's title — characters of the
+   song name only, never lyric text — floats up out of the playing
+   record: one character every 420ms from the top of the disc, rising
+   with a slight sway and fading out, then the title loops after a
+   short pause. Two anchors are fed each tick: the playing ring disc
+   (found live, so the letters follow it even mid-drag) and, while
+   鑑賞モード is open, the big immersive disc. Spawn positions come
+   from getBoundingClientRect against each overlay layer, so the
+   letters sit on the disc whatever its size or place. Disabled
+   entirely under prefers-reduced-motion. */
+const floatMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+let floatTimer = null, floatTitle = null, floatChars = [], floatIdx = 0, floatWait = 0;
+function spawnFloatChar(layer, anchor, ch){
+  if(!layer || !anchor) return;
+  const lr = layer.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+  if(!ar.width) return;
+  const el = document.createElement("span");
+  el.className = "float-char";
+  el.textContent = ch;
+  const jx = (Math.random()*2 - 1) * ar.width * .22;
+  el.style.left = (ar.left - lr.left + ar.width/2 + jx) + "px";
+  el.style.top = (ar.top - lr.top + ar.height * .16) + "px";
+  el.style.setProperty("--sw", (6 + Math.random()*9).toFixed(1) + "px");
+  el.style.setProperty("--sw2", (Math.random()*10 - 5).toFixed(1) + "px");
+  el.style.setProperty("--rise", Math.round(ar.height * .78 + 26) + "px");
+  layer.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 2900);
+}
+function floatTick(){
+  if(!state.playing){ stopFloat(); return; }
+  if(floatIdx >= floatChars.length){
+    /* Title finished: hold a short pause, then loop from the top. */
+    floatWait++;
+    if(floatWait >= 3){ floatIdx = 0; floatWait = 0; }
+    return;
+  }
+  const ch = floatChars[floatIdx];
+  floatIdx++;
+  if(ch === " " || ch === "　") return;
+  const s = currentSong();
+  const tint = (s && s.c) || "#e4573d";
+  const rl = $("#ringFloat");
+  if(rl){ rl.style.setProperty("--tint", tint); spawnFloatChar(rl, ring.querySelector(".disc.playing"), ch); }
+  if(immOpen){
+    const il = $("#immFloat");
+    if(il){ il.style.setProperty("--tint", tint); spawnFloatChar(il, $("#immDisc"), ch); }
+  }
+}
+function startFloat(){
+  if(floatMq.matches) return;
+  const s = currentSong(); if(!s) return;
+  if(floatTimer && floatTitle === s.t) return;
+  stopFloat();
+  document.querySelectorAll(".float-char").forEach(el=>el.remove());
+  floatTitle = s.t;
+  floatChars = Array.from(s.t);
+  floatIdx = 0; floatWait = 0;
+  floatTick();
+  floatTimer = setInterval(floatTick, 420);
+}
+function stopFloat(){
+  if(floatTimer){ clearInterval(floatTimer); floatTimer = null; }
 }
 audio.addEventListener("play", ()=>{ state.playing=true; syncPlayUI(); });
 audio.addEventListener("playing", ()=>{ state.playing=true; hidePlayError(); syncPlayUI(); });
