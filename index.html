@@ -107,6 +107,52 @@
   .count-line{font-size:12.5px;color:var(--ink2);margin-top:8px}
   .count-line b{color:var(--ink)}
 
+  /* ---------- collapsible top area + pull cord (開閉プル紐) ---------- */
+  /* Everything above the count line — the title header and the
+     search / filter / view-switch row — folds away so the records
+     below get the screen back, above all on phones where the sticky
+     controls used to eat most of the viewport. The sticky bar itself
+     (count line + the hanging cord) always stays. Folding is a grid
+     rows 1fr→0fr transition on the controls row and a max-height
+     transition on the header; visibility flips at the end of the
+     close so collapsed controls leave the tab order. */
+  header{max-height:340px;overflow:hidden;
+    transition:max-height .45s cubic-bezier(.4,0,.2,1),padding .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s}
+  body.top-collapsed header{max-height:0;padding-top:0;padding-bottom:0;opacity:0;visibility:hidden;
+    transition:max-height .45s cubic-bezier(.4,0,.2,1),padding .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s .45s}
+  .controls-collapsible{display:grid;grid-template-rows:1fr;
+    transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s}
+  .controls-collapsible>.controls-row{min-height:0;overflow:hidden}
+  body.top-collapsed .controls-collapsible{grid-template-rows:0fr;opacity:0;visibility:hidden;
+    transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s .45s}
+  /* The pull cord: hangs from the bottom edge of the sticky bar, a
+     short string, then six little pixel mascots chained nose-to-tail
+     so the chain itself reads as the cord, then a とじる/ひらく tag.
+     It sways gently, stretches when pulled (tap or downward drag),
+     and is the one control that never folds away. */
+  .pull-cord{position:absolute;top:100%;left:50%;margin-left:-26px;width:52px;min-height:0;
+    background:none;border:0;padding:0;cursor:pointer;z-index:45;touch-action:none;
+    -webkit-tap-highlight-color:transparent}
+  .cord-inner{display:flex;flex-direction:column;align-items:center;will-change:transform}
+  .pull-cord.yank .cord-inner{animation:cordYank .48s cubic-bezier(.3,1.6,.4,1) both}
+  @keyframes cordYank{0%{transform:translateY(0)}35%{transform:translateY(17px)}65%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+  .cord-line{width:2px;height:11px;flex:none;
+    background:repeating-linear-gradient(180deg,var(--ink2) 0 3px,transparent 3px 6px);opacity:.75}
+  .cord-chain{position:relative;display:flex;flex-direction:column;align-items:center;
+    transform-origin:50% -11px;animation:cordSway 3.8s ease-in-out infinite alternate}
+  @keyframes cordSway{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
+  .cord-chain::before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;
+    background:repeating-linear-gradient(180deg,var(--ink2) 0 3px,transparent 3px 6px);opacity:.55}
+  .mascot{position:relative;z-index:1;display:block;width:23px;height:23px;margin-top:-5px;
+    filter:drop-shadow(1px 2px 0 rgba(20,14,6,.28))}
+  .mascot:first-child{margin-top:0}
+  .mascot svg{display:block;width:100%;height:100%}
+  .mascot-6{width:29px;height:29px;margin-top:-4px}
+  .cord-tag{margin-top:5px;background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:700;
+    letter-spacing:.14em;line-height:1;padding:4px 9px 4px 11px;white-space:nowrap;
+    box-shadow:2px 2px 0 var(--hard)}
+  .pull-cord:active .cord-tag{background:var(--accent);color:#fff}
+
   /* ---------- ring carousel ---------- */
   .stage-sec{margin-top:10px;position:relative}
   .stage-sec::before{content:"";position:absolute;inset:8px -8px -8px 8px;background:var(--hard);
@@ -562,6 +608,9 @@
     .wave.is-playing .wave-bar{animation:none}
     .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
     .p-play.is-playing{animation:none}
+    header,.controls-collapsible{transition:none}
+    .cord-chain{animation:none}
+    .pull-cord.yank .cord-inner{animation:none}
     .p-play:hover{transform:none}
     html{scroll-behavior:auto}
     .card .vinyl:hover{transform:none}
@@ -572,7 +621,7 @@
 <body class="crt-on">
 <div class="theme-bg" aria-hidden="true"></div>
 <div class="wrap">
-  <header>
+  <header id="siteHeader">
     <div class="kicker">Kenshi Yonezu — Complete Songs</div>
     <h1>米津玄師 <span class="accent">全曲</span>サイト</h1>
     <p class="lead">アルバム6作の全収録曲と、シングルのカップリングまで。円盤をドラッグで回して選んで、その場で試聴できます。</p>
@@ -585,6 +634,7 @@
   </header>
 
   <div class="controls">
+    <div class="controls-collapsible" id="controlsCollapsible">
     <div class="controls-row">
       <label class="search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -609,7 +659,22 @@
         <button type="button" data-view="shelf" aria-pressed="false">棚</button>
       </div>
     </div>
+    </div>
     <div class="count-line" id="countLine"></div>
+    <button type="button" class="pull-cord" id="pullCord" aria-expanded="true" aria-controls="controlsCollapsible siteHeader" aria-label="上のメニューを閉じる">
+      <span class="cord-inner">
+        <span class="cord-line" aria-hidden="true"></span>
+        <span class="cord-chain" aria-hidden="true">
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="13" y="0" width="7" height="3" fill="#3f9e4d"/><rect x="14" y="1" width="4" height="1" fill="#8be09a"/><rect x="11" y="2" width="2" height="3" fill="#6b4a2b"/><rect x="9" y="5" width="6" height="2" fill="#ffd83d"/><rect x="6" y="7" width="12" height="2" fill="#ffd83d"/><rect x="4" y="9" width="16" height="6" fill="#ffd83d"/><rect x="2" y="11" width="2" height="2" fill="#f5c518"/><rect x="20" y="11" width="2" height="2" fill="#f5c518"/><rect x="7" y="9" width="3" height="4" fill="#ffec8a"/><rect x="6" y="15" width="12" height="2" fill="#f5c518"/><rect x="9" y="17" width="6" height="2" fill="#f5c518"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="5" width="14" height="12" fill="#e23b2e"/><rect x="6" y="17" width="3" height="2" fill="#e23b2e"/><rect x="10" y="17" width="4" height="2" fill="#e23b2e"/><rect x="15" y="17" width="3" height="2" fill="#e23b2e"/><rect x="9" y="8" width="2" height="8" fill="#c22a1f"/><rect x="13" y="8" width="2" height="8" fill="#c22a1f"/><rect x="7" y="7" width="2" height="6" fill="#ff8a75"/><rect x="11" y="0" width="2" height="3" fill="#2f7a3e"/><rect x="7" y="3" width="10" height="3" fill="#3f9e4d"/><rect x="6" y="5" width="2" height="2" fill="#3f9e4d"/><rect x="16" y="5" width="2" height="2" fill="#3f9e4d"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="17" width="2" height="3" fill="#4a4038"/><rect x="16" y="17" width="2" height="3" fill="#4a4038"/><rect x="4" y="6" width="16" height="11" fill="#f7f4ec"/><rect x="6" y="3" width="4" height="4" fill="#f7f4ec"/><rect x="10" y="2" width="5" height="5" fill="#f7f4ec"/><rect x="15" y="3" width="4" height="4" fill="#f7f4ec"/><rect x="4" y="15" width="16" height="2" fill="#ddd6c4"/><rect x="5" y="9" width="3" height="2" fill="#4a4038"/><rect x="16" y="9" width="3" height="2" fill="#4a4038"/><rect x="8" y="8" width="8" height="8" fill="#e8c39a"/><rect x="10" y="11" width="2" height="2" fill="#241f16"/><rect x="13" y="11" width="2" height="2" fill="#241f16"/><rect x="11" y="14" width="2" height="1" fill="#b3814d"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="8" width="4" height="10" fill="#57493c"/><rect x="17" y="8" width="4" height="10" fill="#57493c"/><rect x="3" y="12" width="4" height="1" fill="#3f342a"/><rect x="17" y="12" width="4" height="1" fill="#3f342a"/><rect x="3" y="15" width="4" height="1" fill="#3f342a"/><rect x="17" y="15" width="4" height="1" fill="#3f342a"/><rect x="7" y="9" width="10" height="9" fill="#7d6a58"/><rect x="9" y="11" width="6" height="6" fill="#cbb59a"/><rect x="9" y="18" width="6" height="3" fill="#57493c"/><rect x="9" y="19" width="6" height="1" fill="#3f342a"/><rect x="8" y="2" width="8" height="7" fill="#6b5a4a"/><rect x="8" y="4" width="3" height="1" fill="#f7f4ec"/><rect x="13" y="4" width="3" height="1" fill="#f7f4ec"/><rect x="9" y="5" width="2" height="2" fill="#ffd94d"/><rect x="13" y="5" width="2" height="2" fill="#ffd94d"/><rect x="10" y="6" width="1" height="1" fill="#241f16"/><rect x="13" y="6" width="1" height="1" fill="#241f16"/><rect x="10" y="8" width="4" height="2" fill="#f2b234"/><rect x="11" y="10" width="2" height="2" fill="#d98a1f"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="9" width="12" height="4" fill="#d7dde3"/><rect x="11" y="12" width="12" height="1" fill="#aab4bc"/><rect x="12" y="13" width="1" height="1" fill="#5d666e"/><rect x="14" y="13" width="1" height="1" fill="#5d666e"/><rect x="16" y="13" width="1" height="1" fill="#5d666e"/><rect x="18" y="13" width="1" height="1" fill="#5d666e"/><rect x="20" y="13" width="1" height="1" fill="#5d666e"/><rect x="22" y="13" width="1" height="1" fill="#5d666e"/><rect x="1" y="8" width="10" height="9" fill="#8a939c"/><rect x="3" y="10" width="5" height="4" fill="#5d666e"/><rect x="8" y="10" width="2" height="2" fill="#33383d"/><rect x="3" y="15" width="7" height="1" fill="#5d666e"/><rect x="2" y="4" width="7" height="2" fill="#33383d"/><rect x="2" y="6" width="2" height="2" fill="#33383d"/><rect x="7" y="6" width="2" height="2" fill="#33383d"/><rect x="10" y="5" width="2" height="3" fill="#33383d"/></svg></span>
+          <span class="mascot mascot-6"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="16" y="0" width="2" height="2" fill="#7ec8f2"/><rect x="12" y="1" width="2" height="2" fill="#7ec8f2"/><rect x="20" y="1" width="2" height="2" fill="#7ec8f2"/><rect x="16" y="2" width="2" height="4" fill="#7ec8f2"/><rect x="0" y="3" width="5" height="3" fill="#3f74c9"/><rect x="0" y="11" width="5" height="3" fill="#3f74c9"/><rect x="2" y="6" width="3" height="5" fill="#3f74c9"/><rect x="5" y="6" width="16" height="8" fill="#3f74c9"/><rect x="6" y="14" width="14" height="2" fill="#3f74c9"/><rect x="7" y="13" width="13" height="1" fill="#bcd9f7"/><rect x="7" y="15" width="12" height="1" fill="#bcd9f7"/><rect x="12" y="15" width="4" height="2" fill="#2c5596"/><rect x="17" y="9" width="2" height="2" fill="#16324f"/><rect x="18" y="12" width="3" height="1" fill="#2c5596"/></svg></span>
+        </span>
+        <span class="cord-tag" id="cordTag">とじる</span>
+      </span>
+    </button>
   </div>
 
   <section class="stage-sec" aria-label="円形カルーセル">
@@ -1768,6 +1833,70 @@ window.addEventListener("resize", ()=>{
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 });
+
+/* ---------- collapsible top area + pull cord (開閉プル紐) ---------- */
+/* Pulling the mascot cord folds the header + controls row away so
+   the records get the screen; pulling again brings them back. Only
+   the body class flips — search / filter / selection / playback
+   state all live elsewhere and are untouched. Once the fold has
+   settled, the ring is refitted exactly like on a window resize. */
+const pullCord = $("#pullCord"), cordTag = $("#cordTag"),
+      controlsCollapsible = $("#controlsCollapsible");
+let topCollapsed = false, cordSuppressClick = false;
+function refitRingAfterFold(){
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 11 : 36);
+  if(want && want !== slotCount){ renderRing(ringSongs); return; }
+  applyRotation(false);
+}
+function yankCord(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  pullCord.classList.remove("yank");
+  void pullCord.offsetWidth;
+  pullCord.classList.add("yank");
+  setTimeout(()=>pullCord.classList.remove("yank"), 520);
+}
+function setTopCollapsed(collapsed){
+  topCollapsed = collapsed;
+  document.body.classList.toggle("top-collapsed", collapsed);
+  pullCord.setAttribute("aria-expanded", String(!collapsed));
+  pullCord.setAttribute("aria-label", collapsed ? "上のメニューを開く" : "上のメニューを閉じる");
+  cordTag.textContent = collapsed ? "ひらく" : "とじる";
+  yankCord();
+  setTimeout(refitRingAfterFold, 480);
+}
+if(controlsCollapsible){
+  controlsCollapsible.addEventListener("transitionend", e=>{
+    if(e.propertyName === "grid-template-rows") refitRingAfterFold();
+  });
+}
+pullCord.addEventListener("click", ()=>{
+  if(cordSuppressClick){ cordSuppressClick = false; return; }
+  setTopCollapsed(!topCollapsed);
+});
+/* Dragging the cord down (or flicking it up) pulls it too: the chain
+   follows the finger, and letting go past the threshold toggles. */
+(function(){
+  const inner = pullCord.querySelector(".cord-inner");
+  let startY = null, dy = 0;
+  pullCord.addEventListener("pointerdown", e=>{
+    startY = e.clientY; dy = 0;
+    try{ pullCord.setPointerCapture(e.pointerId); }catch(_){ }
+  });
+  pullCord.addEventListener("pointermove", e=>{
+    if(startY === null) return;
+    dy = Math.max(-12, Math.min(56, e.clientY - startY));
+    inner.style.transform = "translateY(" + dy + "px)";
+  });
+  const end = ()=>{
+    if(startY === null) return;
+    const pulled = Math.abs(dy) > 20;
+    startY = null;
+    inner.style.transform = "";
+    if(pulled){ cordSuppressClick = true; setTopCollapsed(!topCollapsed); }
+  };
+  pullCord.addEventListener("pointerup", end);
+  pullCord.addEventListener("pointercancel", ()=>{ startY = null; inner.style.transform = ""; });
+})();
 
 /* ---------- immersive listening mode (鑑賞モード) ---------- */
 /* A full-screen listening view over the same single audio element:
