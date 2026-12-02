@@ -1056,10 +1056,19 @@ function renderGrid(list){
   $("#countLine").innerHTML = "<b>"+list.length+"</b> 曲を表示中（全"+SONGS.length+"曲）";
 }
 
-/* ---------- timeline view (grouped by release year, newest first) ---------- */
+/* ---------- timeline view (grouped by release year) ---------- */
+/* The year groups follow the active sort, like every other view:
+   古い順 puts the oldest year first, タイトル順 keeps the groups in
+   the order their songs first appear in the sorted list, and
+   新しい順 / おすすめ順 keep the newest year first. Rows inside a
+   year already follow filtered()'s order. (This used to hard-code
+   newest-year-first, so changing the sort in 年表 view did nothing.) */
 function renderTimeline(list){
   const tl = $("#timeline");
-  const years = [...new Set(list.map(s=>s.y))].sort((a,b)=>b-a);
+  let years;
+  if(state.sort==="old") years = [...new Set(list.map(s=>s.y))].sort((a,b)=>a-b);
+  else if(state.sort==="title") years = [...new Set(list.map(s=>s.y))];
+  else years = [...new Set(list.map(s=>s.y))].sort((a,b)=>b-a);
   tl.innerHTML = years.map(y=>{
     const songs = list.filter(s=>s.y===y);
     return '<div class="tl-year"><h3>'+y+'年<span class="tl-count">'+songs.length+'曲</span></h3><div class="tl-rows">' +
