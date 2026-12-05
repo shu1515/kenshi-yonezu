@@ -647,6 +647,56 @@
     .p-dj[aria-pressed="true"] .dj-eq i,.p-dj-tag .dj-eq i{animation:none}
     .p-dj:active{transform:none}
   }
+
+  /* ---------- gacha (推し曲ガチャ) ---------- */
+  /* Button in the player bar beside the DJ button, same pixel
+     chrome. A spin runs in a modal: the disc's jacket swaps faster
+     and faster-slowing (JS-driven timing), tinted by each jacket's
+     own colour like every other record on the page, with a light
+     CRT zap at the start and the stop. The winning song lands with
+     an accent frame and a tint glow, and becomes the selection. */
+  .p-gacha{display:inline-flex;align-items:center;gap:6px;min-height:2.25rem;padding:6px 13px;border-radius:0;
+    clip-path:var(--cut-s);border:2px solid var(--ink);font:inherit;font-size:12px;font-weight:700;
+    background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--hard);flex:none}
+  .p-gacha svg{width:14px;height:14px;display:block;flex:none}
+  .p-gacha:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+  /* On phones the gacha button joins the player's second row; with
+     the link buttons, DJ and 鑑賞 already filling that row, the
+     label gives way to the capsule icon alone (like 鑑賞 at this
+     size) and the row's gaps/padding tighten slightly, so the bar
+     stays two rows tall and never covers the ring discs. */
+  @media (max-width:720px){ .p-gacha{order:10} .p-gacha span{display:none} }
+  @media (max-width:560px){
+    .p-gacha{padding:6px 8px}
+    .player-in{gap:8px}
+    .p-links a,.p-links button{padding:5px 7px}
+  }
+  .gacha-card{max-width:440px}
+  .gacha-disc{position:relative;width:min(216px,58vw);aspect-ratio:1;margin:20px auto 0;border-radius:50%;
+    overflow:hidden;background:#0b0b0d;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
+      0 0 22px color-mix(in srgb, var(--tint,#3a3a40) 26%, transparent)}
+  .gacha-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.16) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,.09) 200deg, transparent 224deg);
+    pointer-events:none}
+  .gacha-disc.spinning .rec-in{animation:spin .5s linear infinite}
+  .gacha-disc.result{outline:4px solid var(--accent);outline-offset:5px;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+      0 0 34px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+      0 0 64px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent);
+    animation:gachaPop .45s ease both}
+  @keyframes gachaPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .gacha-song{font-size:23px;font-weight:900;line-height:1.4;margin:18px 0 0;min-height:1.4em}
+  .gacha-meta{color:var(--ink2);font-size:12.5px;margin:4px 0 0;min-height:1.2em}
+  .gacha-status{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;margin:12px 0 0;min-height:1.2em}
+  .gacha-note{color:var(--accent);font-size:12.5px;font-weight:700;line-height:1.8;margin:14px 0 0}
+  @media (prefers-reduced-motion: reduce){
+    .p-gacha:active{transform:none}
+    .gacha-disc.spinning .rec-in{animation:none}
+    .gacha-disc.result{animation:none}
+  }
   body.imm-open{overflow:hidden}
   .immersive{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
     overflow:hidden;background:#0d0b09}
@@ -868,6 +918,26 @@
   </div>
 </div>
 
+<div class="modal" id="gachaModal" hidden role="dialog" aria-modal="true" aria-labelledby="gachaTitle">
+  <div class="modal-bg" data-close-gacha></div>
+  <div class="modal-card gacha-card">
+    <button type="button" class="modal-x" data-close-gacha aria-label="閉じる">×</button>
+    <p class="modal-kicker">ガチャ</p>
+    <h3 id="gachaTitle">今日の推し曲は？</h3>
+    <div class="gacha-disc" id="gachaDisc">
+      <span class="rec-in"><img class="rec-label" id="gachaArt" data-hi="1" alt="" /><span class="hole"></span></span>
+    </div>
+    <p class="gacha-song" id="gachaSong">—</p>
+    <p class="gacha-meta" id="gachaMeta"></p>
+    <p class="gacha-status" id="gachaStatus" role="status"></p>
+    <p class="gacha-note" id="gachaNote" hidden>いまの絞り込みでは曲が0件なので、ガチャを回せません。<br />検索や絞り込みを変えてから、もう一度開いてください。</p>
+    <div class="modal-links">
+      <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
+      <button type="button" class="btn" id="gachaAgain" hidden>もう一度回す</button>
+    </div>
+  </div>
+</div>
+
 <div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
 <!-- The ring/list float layer lives directly under <body>, NOT inside
      .stage: .stage's clip-path (and overflow:hidden) clips its whole
@@ -913,6 +983,7 @@
     </div>
     <div class="p-links" id="pLinks"></div>
     <button type="button" class="p-dj" id="pDj" aria-pressed="false" aria-label="DJモード（全曲メドレー）"><span class="dj-eq" aria-hidden="true"><i></i><i></i><i></i></span>DJ</button>
+    <button type="button" class="p-gacha" id="pGacha" aria-label="推し曲ガチャを回す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 10.2h16.8"/></svg><span>ガチャ</span></button>
     <button type="button" class="p-imm" id="pImmersive" aria-label="鑑賞モードを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>鑑賞</span></button>
   </div>
 </div>
@@ -1504,7 +1575,7 @@ $("#dCard").addEventListener("click", ()=>{
   closeDetail();
   if(s) openShareCard(s);
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); closeShareCard(); closeImmersive(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLyrics(); closeDetail(); closeShareCard(); closeGacha(); closeImmersive(); } });
 
 /* ---------- share card (シェアカード生成) ---------- */
 /* A poster-style card (1080x1350) drawn on a canvas entirely on the
@@ -2425,6 +2496,101 @@ $("#immClose").addEventListener("click", closeImmersive);
 $("#immPlay").addEventListener("click", ()=>{ if(state.selected) togglePlay(state.selected); });
 $("#immPrev").addEventListener("click", ()=>stepSong(-1));
 $("#immNext").addEventListener("click", ()=>stepSong(1));
+
+/* ---------- gacha (推し曲ガチャ) ---------- */
+/* Draws one song at random from the currently displayed
+   (filtered/sorted) list. The modal's disc swaps jackets on a
+   slowing timer — fast slot-machine flicker easing out to a stop —
+   with a light CRT zap at the start and at the landing; the disc's
+   own rotation slows with the same curve. The winning song becomes
+   the selection via selectSong (no autoplay: browser rules aside,
+   the result panel's 再生する button is the play path, one tap from
+   the result). もう一度 re-rolls from the same snapshot rules.
+   Under prefers-reduced-motion there is no flicker at all: the
+   result appears immediately. An empty filtered list cannot spin
+   and says so in the panel instead. */
+let gachaTimer = null, gachaResult = null;
+function gachaShowSong(s){
+  const disc = $("#gachaDisc"), art = $("#gachaArt");
+  disc.style.setProperty("--tint", s.c || "#3a3a40");
+  art.dataset.hi = "1"; delete art.dataset.fb;
+  art.src = artUrl(s, 1200);
+  art.alt = s.r + " のジャケット";
+  $("#gachaSong").textContent = s.t;
+  $("#gachaMeta").textContent = s.r + " ・ " + s.y + "年 ・ " + (s.rt==="album" ? "アルバム収録" : "シングル");
+}
+function gachaStopSpin(){
+  if(gachaTimer){ clearTimeout(gachaTimer); gachaTimer = null; }
+  const disc = $("#gachaDisc");
+  if(disc) disc.classList.remove("spinning");
+}
+function gachaFinish(target){
+  gachaStopSpin();
+  gachaResult = target;
+  gachaShowSong(target);
+  selectSong(target.t, false);
+  zap();
+  $("#gachaDisc").classList.add("result");
+  $("#gachaStatus").textContent = "この曲に決まり！";
+  $("#gachaPlay").hidden = false;
+  $("#gachaAgain").hidden = false;
+}
+function startGacha(){
+  gachaStopSpin();
+  gachaResult = null;
+  const disc = $("#gachaDisc");
+  disc.classList.remove("result");
+  $("#gachaPlay").hidden = true;
+  $("#gachaAgain").hidden = true;
+  $("#gachaStatus").textContent = "";
+  const list = filtered();
+  if(!list.length){
+    $("#gachaNote").hidden = false;
+    $("#gachaSong").textContent = "—";
+    $("#gachaMeta").textContent = "";
+    $("#gachaArt").removeAttribute("src");
+    return;
+  }
+  $("#gachaNote").hidden = true;
+  const target = list[Math.floor(Math.random()*list.length)];
+  if(reduceMotionMq.matches){ gachaFinish(target); return; }
+  disc.classList.add("spinning");
+  $("#gachaStatus").textContent = "ガチャ回転中…";
+  zap();
+  let step = 0;
+  const totalSteps = 26 + Math.floor(Math.random()*8);
+  const recIn = disc.querySelector(".rec-in");
+  const tick = ()=>{
+    step++;
+    const f = step/totalSteps;
+    gachaShowSong(step >= totalSteps ? target : list[Math.floor(Math.random()*list.length)]);
+    /* The disc's spin period stretches with the swap interval, so
+       the rotation eases out together with the flicker. */
+    const delay = Math.round(45 + Math.pow(f, 2.2)*330);
+    if(recIn) recIn.style.animationDuration = Math.max(140, delay*7) + "ms";
+    if(step >= totalSteps){ gachaFinish(target); return; }
+    gachaTimer = setTimeout(tick, delay);
+  };
+  tick();
+}
+function openGacha(){
+  $("#gachaModal").hidden = false;
+  startGacha();
+}
+function closeGacha(){
+  const m = $("#gachaModal");
+  if(!m || m.hidden) return;
+  gachaStopSpin();
+  m.hidden = true;
+}
+document.querySelectorAll("[data-close-gacha]").forEach(el=>el.addEventListener("click", closeGacha));
+$("#pGacha").addEventListener("click", openGacha);
+$("#gachaAgain").addEventListener("click", startGacha);
+$("#gachaPlay").addEventListener("click", ()=>{
+  const t = gachaResult && gachaResult.t;
+  closeGacha();
+  if(t) togglePlay(t);
+});
 
 /* ---------- init ---------- */
 $("#statTotal").textContent = SONGS.length;
