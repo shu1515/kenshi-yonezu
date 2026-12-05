@@ -537,6 +537,7 @@
   .card-status{color:var(--ink2);font-size:12.5px;line-height:1.8;margin:12px 0 0}
   .card-note{font-size:11.5px;margin-top:12px}
   .btn.is-disabled{opacity:.45;pointer-events:none}
+  .btn:disabled{opacity:.45;cursor:default}
 
   /* ---------- CRT overlay ---------- */
   /* Static, pointer-transparent overlay: scanlines + a faint RGB fringe
@@ -1106,12 +1107,11 @@
   </div>
 </div>
 
-<div class="modal" id="gachaModal" hidden role="dialog" aria-modal="true" aria-labelledby="gachaTitle">
+<div class="modal" id="gachaModal" hidden role="dialog" aria-modal="true" aria-label="推し曲ガチャ">
   <div class="modal-bg" data-close-gacha></div>
   <div class="modal-card gacha-card">
     <button type="button" class="modal-x" data-close-gacha aria-label="閉じる">×</button>
     <p class="modal-kicker">ガチャ</p>
-    <h3 id="gachaTitle">今日の推し曲は？</h3>
     <div class="gacha-disc" id="gachaDisc">
       <span class="rec-in"><img class="rec-label" id="gachaArt" data-hi="1" alt="" /><span class="hole"></span></span>
       <span class="gacha-fx" aria-hidden="true"></span>
@@ -1130,6 +1130,7 @@
     <div class="modal-links">
       <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
       <button type="button" class="btn" id="gachaAgain" hidden>もう一度回す</button>
+      <button type="button" class="btn" id="gachaCollection">コレクションを見る</button>
     </div>
   </div>
 </div>
@@ -2867,6 +2868,7 @@ function gachaFinish(target){
   if(rarity === "epic") flashScreen();
   $("#gachaPlay").hidden = false;
   $("#gachaAgain").hidden = false;
+  $("#gachaCollection").disabled = false;
 }
 function startGacha(){
   gachaStopSpin();
@@ -2876,6 +2878,7 @@ function startGacha(){
   disc.classList.remove("result", "rar-normal", "rar-rare", "rar-epic");
   $("#gachaPlay").hidden = true;
   $("#gachaAgain").hidden = true;
+  $("#gachaCollection").disabled = false;
   $("#gachaBadges").hidden = true;
   $("#gachaStatus").textContent = "";
   updateGachaPoints();
@@ -2891,6 +2894,7 @@ function startGacha(){
   const target = list[Math.floor(Math.random()*list.length)];
   gachaRarity = rollRarity();
   if(reduceMotionMq.matches){ gachaFinish(target); return; }
+  $("#gachaCollection").disabled = true;
   disc.classList.add("spinning");
   $("#gachaStatus").textContent = "ガチャ回転中…";
   zap();
@@ -2928,6 +2932,11 @@ $("#gachaPlay").addEventListener("click", ()=>{
   const t = gachaResult && gachaResult.t;
   closeGacha();
   if(t) togglePlay(t);
+});
+$("#gachaCollection").addEventListener("click", ()=>{
+  closeGacha();
+  const b = document.querySelector('#viewSeg button[data-view="collection"]');
+  if(b) b.click();
 });
 
 /* ---------- init ---------- */
