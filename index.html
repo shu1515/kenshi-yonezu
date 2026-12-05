@@ -1551,15 +1551,17 @@ function calcRadius(n){
 function renderRing(list){
   /* Fewer, wider-spaced slots on phones: with 20 discs at phone width the
      neighbours overlap so much that each disc's centre is covered by the
-     next one and cannot be tapped. 9 slots at 96px space the discs
-     wide enough that every visible disc's centre stays clear of its
-     neighbours while the ring still fits the stage. The slots
+     next one and cannot be tapped. 9 slots still left the outermost
+     visible disc (±80°) as a thin sliver whose centre sat under its
+     ±40° neighbour, so phones now use 7 slots at 96px: the side discs
+     sit at ±51°, their centres clear of the front disc, and the next
+     slots (±103°) fall behind the ring and are hidden. The slots
      are virtualised (see applyRotation), so every song in the list is
      still reachable by turning the ring — the discs are recycled, the
      songs are not limited to the slot count. */
   ringSongs = list;
   const len = ringSongs.length;
-  slotCount = Math.min(len, window.innerWidth<=560 ? 9 : 36);
+  slotCount = Math.min(len, window.innerWidth<=560 ? 7 : 36);
   slotSong = [];
   ring.innerHTML = "";
   if(!len){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
@@ -2773,12 +2775,12 @@ $("#immNext").addEventListener("click", ()=>stepSong(1));
    song is saved into the collection as its best-held rank
    (1 ノーマル / 2 レア / 3 エピック); a draw at or below the rank
    already held is a duplicate and pays dup points instead
-   (ノーマル 1pt / レア 10pt / エピック 100pt — banked only, there
+   (ノーマル 1pt / レア 50pt / エピック 200pt — banked only, there
    is nothing to spend them on yet). Both the collection and the
    point balance persist in this browser's localStorage only. */
 const RARITY_RANK = { normal:1, rare:2, epic:3 };
 const RARITY_LABEL = { normal:"ノーマル", rare:"レア", epic:"エピック" };
-const DUP_PT = { normal:1, rare:10, epic:100 };
+const DUP_PT = { normal:1, rare:50, epic:200 };
 const LS_COL_KEY = "ky-gacha-collection-v1", LS_PT_KEY = "ky-gacha-duppoints-v1";
 let collection = {}, dupPoints = 0;
 try{
