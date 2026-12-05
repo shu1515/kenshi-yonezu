@@ -825,6 +825,56 @@
   .gacha-points{color:var(--ink2);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:10px 0 0}
   .gacha-points b{color:var(--gold);font-size:14px}
   .gacha-odds{color:var(--ink2);font-size:11px;letter-spacing:.06em;margin:4px 0 0}
+  /* ---------- multi gacha (10連 / 100連) ---------- */
+  .gacha-multi{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
+  .gacha-multi-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink2);margin:0 0 9px;text-align:center}
+  .gacha-multi-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .gacha-multi-btns .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+  .gacha-multi-btns .btn:disabled:active{transform:none}
+  .gacha-shortage{color:var(--accent);font-size:12px;font-weight:700;line-height:1.7;margin:9px 0 0;text-align:center}
+  .gacha-multi-results{margin-top:14px;text-align:left}
+  .gacha-multi-summary{background:var(--surface2);border:2px solid var(--ink);padding:10px 12px;
+    font-size:12.5px;font-weight:700;line-height:1.95;letter-spacing:.03em;box-shadow:2px 2px 0 var(--hard)}
+  .gacha-multi-summary b{color:var(--gold);font-size:14px}
+  .gacha-multi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+    max-height:46vh;overflow-y:auto;padding:4px 2px 6px;margin-top:10px;-webkit-overflow-scrolling:touch}
+  .gm-item{background:var(--surface);border:2px solid var(--ink);padding:7px 4px 6px;cursor:pointer;
+    font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;
+    box-shadow:2px 2px 0 var(--hard);color:var(--ink)}
+  .gm-item:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--hard)}
+  .gm-art{position:relative;width:82%;aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;
+    background:#0b0b0d;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+  .gm-art img{width:100%;height:100%;object-fit:cover;display:block}
+  .gm-title{font-size:10.5px;font-weight:700;line-height:1.35;text-align:center;width:100%;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+  .gm-tags{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:18px}
+  .gm-tag{font-size:9px;font-weight:900;letter-spacing:.06em;line-height:1;padding:3px 5px;border:1.5px solid var(--ink)}
+  .gm-tag.r-normal{background:var(--surface2);color:var(--ink2)}
+  .gm-tag.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 55%,#c9931b 100%);color:#3d2c00}
+  .gm-tag.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff);color:#241433}
+  .gm-tag.t-new{background:var(--accent);color:#fff}
+  .gm-tag.t-dup{background:var(--surface);color:var(--ink2)}
+  .gm-item.rar-rare{border-color:#c9931b;background:color-mix(in srgb, #e9bc45 12%, var(--surface));
+    box-shadow:2px 2px 0 var(--hard),0 0 14px rgba(240,199,74,.55)}
+  .gm-item.rar-rare .gm-art{box-shadow:0 0 0 2px rgba(227,185,60,.85),0 0 12px rgba(240,199,74,.7)}
+  .gm-item.rar-epic{border-color:#9d8cff;background:color-mix(in srgb, #b9a8ff 14%, var(--surface));
+    box-shadow:2px 2px 0 var(--hard),0 0 16px rgba(150,200,255,.6),0 0 26px rgba(255,150,220,.35)}
+  .gm-item.rar-epic .gm-art{box-shadow:0 0 0 2px rgba(190,170,255,.9),0 0 14px rgba(150,200,255,.7)}
+  .gm-item.rar-epic .gm-art::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    opacity:.5;mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;animation:holoFlow 2.8s linear infinite}
+  .gacha-multi-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .gacha-multi-actions .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+  .gacha-multi-actions .btn:disabled:active{transform:none}
+  .gacha-multi-hint{color:var(--ink2);font-size:11px;text-align:center;margin:8px 0 0;letter-spacing:.05em}
+  @media (max-width:560px){
+    .gacha-multi-grid{grid-template-columns:repeat(4,1fr);max-height:44vh;gap:6px}
+    .gacha-multi-btns .btn{flex:1 1 140px;padding:9px 8px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .gm-item.rar-epic .gm-art::after{animation:none}
+  }
   /* full-screen prism flash when an Epic lands */
   .fx-flash{position:fixed;inset:0;z-index:220;pointer-events:none;opacity:0;
     background:
@@ -1044,7 +1094,7 @@
       <div class="col-head">
         <div class="col-progress" id="colProgress"></div>
         <div class="col-points">ダブりポイント <b id="colPoints">0</b> pt</div>
-        <p class="col-note">ガチャで出た曲がここに貯まります。上のレアリティが出ると、下のレアリティも所持したことになります。コレクションとダブりポイントは、この端末のブラウザ（localStorage）にだけ保存され、他の端末とは同期されません。確率：エピック 1/100 ・ レア 1/50</p>
+        <p class="col-note">ガチャで出た曲がここに貯まります。上のレアリティが出ると、下のレアリティも所持したことになります。ダブりポイントは、ガチャの10連（10pt）・100連（100pt）を回すのに使えます。コレクションとダブりポイントは、この端末のブラウザ（localStorage）にだけ保存され、他の端末とは同期されません。確率：エピック 1/100 ・ レア 1/50</p>
       </div>
       <div class="grid col-grid" id="colGrid"></div>
     </div>
@@ -1131,6 +1181,23 @@
       <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
       <button type="button" class="btn" id="gachaAgain" hidden>もう一度回す</button>
       <button type="button" class="btn" id="gachaCollection">コレクションを見る</button>
+    </div>
+    <div class="gacha-multi" id="gachaMulti">
+      <p class="gacha-multi-label">多連ガチャ ― ダブりポイントを消費</p>
+      <div class="gacha-multi-btns">
+        <button type="button" class="btn" id="gacha10">10連ガチャ（10pt）</button>
+        <button type="button" class="btn" id="gacha100">100連ガチャ（100pt）</button>
+      </div>
+      <p class="gacha-shortage" id="gachaShortage" hidden></p>
+    </div>
+    <div class="gacha-multi-results" id="gachaMultiResults" hidden>
+      <div class="gacha-multi-summary" id="gachaMultiSummary"></div>
+      <div class="gacha-multi-grid" id="gachaMultiGrid"></div>
+      <div class="gacha-multi-actions">
+        <button type="button" class="btn primary" id="gachaMultiAgain">もう一度</button>
+        <button type="button" class="btn" id="gachaMultiClose">閉じる</button>
+      </div>
+      <p class="gacha-multi-hint">曲をタップすると、その曲を選択して閉じます</p>
     </div>
   </div>
 </div>
@@ -2787,9 +2854,10 @@ $("#immNext").addEventListener("click", ()=>stepSong(1));
    song is saved into the collection as its best-held rank
    (1 ノーマル / 2 レア / 3 エピック); a draw at or below the rank
    already held is a duplicate and pays dup points instead
-   (ノーマル 1pt / レア 50pt / エピック 200pt — banked only, there
-   is nothing to spend them on yet). Both the collection and the
-   point balance persist in this browser's localStorage only. */
+   (ノーマル 1pt / レア 50pt / エピック 200pt). Points are spent
+   on the multi gacha below (10連 = 10pt / 100連 = 100pt). Both the
+   collection and the point balance persist in this browser's
+   localStorage only. */
 const RARITY_RANK = { normal:1, rare:2, epic:3 };
 const RARITY_LABEL = { normal:"ノーマル", rare:"レア", epic:"エピック" };
 const DUP_PT = { normal:1, rare:50, epic:200 };
@@ -2808,9 +2876,38 @@ function rollRarity(){
   if(Math.random() < 1/50) return "rare";
   return "normal";
 }
+let gachaMultiCount = 0, gachaMultiSpinning = false, gachaBusy = false;
 function updateGachaPoints(){
   const el = $("#gachaPoints");
   if(el) el.innerHTML = "ダブりポイント： <b>" + dupPoints + "</b> pt";
+  updateMultiButtons();
+}
+function updateMultiButtons(){
+  const b10 = $("#gacha10"), b100 = $("#gacha100"), sh = $("#gachaShortage");
+  if(!b10 || !b100) return;
+  const empty = !filtered().length;
+  const busy = gachaBusy || gachaMultiSpinning;
+  b10.disabled = busy || empty || dupPoints < 10;
+  b100.disabled = busy || empty || dupPoints < 100;
+  const again = $("#gachaMultiAgain");
+  if(again && gachaMultiCount){
+    again.textContent = "もう一度 " + gachaMultiCount + "連を回す（" + gachaMultiCount + "pt）";
+    again.disabled = busy || empty || dupPoints < gachaMultiCount;
+  }
+  if(!sh) return;
+  if(empty){
+    sh.hidden = false;
+    sh.textContent = "絞り込みが0件のため、多連ガチャも回せません。";
+  } else if(dupPoints < 10){
+    sh.hidden = false;
+    sh.textContent = "ポイントが不足しています（10連まであと " + (10 - dupPoints) + "pt）";
+  } else if(dupPoints < 100){
+    sh.hidden = false;
+    sh.textContent = "100連にはあと " + (100 - dupPoints) + "pt 必要です";
+  } else {
+    sh.hidden = true;
+    sh.textContent = "";
+  }
 }
 let flashTimer = 0;
 function flashScreen(){
@@ -2840,6 +2937,7 @@ function gachaStopSpin(){
 }
 function gachaFinish(target){
   gachaStopSpin();
+  gachaBusy = false;
   gachaResult = target;
   const rarity = gachaRarity || "normal";
   const rank = RARITY_RANK[rarity];
@@ -2881,8 +2979,132 @@ function gachaFinish(target){
   $("#gachaAgain").hidden = false;
   $("#gachaCollection").disabled = false;
 }
+/* ---------- multi gacha (10連 / 100連) ---------- */
+/* Same per-draw rules as the single gacha, applied one by one in
+   order: pick from the currently filtered list, roll rarity
+   (エピック 1/100 → レア 1/50 → ノーマル), settle collection /
+   dup points immediately, so a song drawn twice inside one multi
+   sees the rank the earlier draw just earned. The cost (10pt for
+   10連, 100pt for 100連) is deducted from the dup-point balance
+   up front; dup points earned inside the multi are added back as
+   each draw settles. The spin is one short bulk flicker, then the
+   full result grid — rare / epic framed, NEW vs dup tagged. */
+function setSingleGachaVisible(v){
+  const disp = v ? "" : "none";
+  const disc = $("#gachaDisc"); if(disc) disc.style.display = disp;
+  const song = $("#gachaSong"); if(song) song.style.display = disp;
+  const meta = $("#gachaMeta"); if(meta) meta.style.display = disp;
+  const st = $("#gachaStatus"); if(st && !v) st.style.display = "none"; else if(st) st.style.display = "";
+  const bd = $("#gachaBadges"); if(bd && !v) bd.hidden = true;
+}
+function hideMultiResults(){
+  const w = $("#gachaMultiResults"); if(w) w.hidden = true;
+  setSingleGachaVisible(true);
+}
+function applyOneDraw(target, rarity){
+  const rank = RARITY_RANK[rarity];
+  const prev = collection[target.t] || 0;
+  if(rank > prev){
+    collection[target.t] = rank;
+    return { song:target, rarity:rarity, rank:rank, prev:prev, isNew:true, gain:0 };
+  }
+  const gain = DUP_PT[rarity];
+  dupPoints += gain;
+  return { song:target, rarity:rarity, rank:rank, prev:prev, isNew:false, gain:gain };
+}
+function showMultiResults(count, cost, results, totalGain, newCounts){
+  gachaMultiSpinning = false;
+  gachaBusy = false;
+  setSingleGachaVisible(false);
+  $("#gachaPlay").hidden = true;
+  $("#gachaAgain").hidden = true;
+  $("#gachaCollection").disabled = false;
+  const w = $("#gachaMultiResults");
+  w.hidden = false;
+  $("#gachaMultiSummary").innerHTML =
+    count + "連ガチャ結果<br>" +
+    "消費： <b>" + cost + "</b> pt　／　ダブりで獲得： <b>+" + totalGain + "</b> pt<br>" +
+    "新規入手： ノーマル " + newCounts.normal + "曲 ・ レア " + newCounts.rare + "曲 ・ エピック " + newCounts.epic + "曲<br>" +
+    "残高： <b>" + dupPoints + "</b> pt";
+  $("#gachaMultiGrid").innerHTML = results.map(function(r){
+    const s = r.song;
+    const rarCls = r.rarity === "epic" ? " rar-epic" : r.rarity === "rare" ? " rar-rare" : "";
+    const rarTag = '<span class="gm-tag r-' + r.rarity + '">' + RARITY_LABEL[r.rarity] + '</span>';
+    const ndTag = r.isNew ? '<span class="gm-tag t-new">NEW!</span>' : '<span class="gm-tag t-dup">ダブり +' + r.gain + 'pt</span>';
+    return '<button type="button" class="gm-item' + rarCls + '" data-multi-title="' + escapeHtml(s.t) + '" aria-label="' + escapeHtml(s.t) + ' を選択">' +
+      '<span class="gm-art"><img loading="lazy" data-hi="1" src="' + artUrl(s, 600) + '" alt="" /></span>' +
+      '<span class="gm-title">' + escapeHtml(s.t) + '</span>' +
+      '<span class="gm-tags">' + rarTag + ndTag + '</span></button>';
+  }).join("");
+  const grid = $("#gachaMultiGrid");
+  if(grid) grid.scrollTop = 0;
+  updateGachaPoints();
+  zap();
+  if(results.some(function(r){ return r.rarity === "epic"; })) flashScreen();
+  w.scrollIntoView({ block:"nearest", behavior: reduceMotionMq.matches ? "auto" : "smooth" });
+}
+function startMultiGacha(count){
+  const cost = count;
+  const list = filtered();
+  if(!list.length || dupPoints < cost || gachaBusy || gachaMultiSpinning) { updateMultiButtons(); return; }
+  gachaStopSpin();
+  hideMultiResults();
+  gachaResult = null;
+  gachaMultiCount = count;
+  /* Deduct up front, then settle each draw in order. */
+  dupPoints -= cost;
+  savePoints();
+  const results = [];
+  let totalGain = 0;
+  const newCounts = { normal:0, rare:0, epic:0 };
+  for(let i = 0; i < count; i++){
+    const target = list[Math.floor(Math.random() * list.length)];
+    const rarity = rollRarity();
+    const settled = applyOneDraw(target, rarity);
+    if(settled.isNew) newCounts[rarity]++;
+    totalGain += settled.gain;
+    results.push(settled);
+  }
+  saveCollection();
+  savePoints();
+  updateGachaPoints();
+  if(state.view === "collection") renderCollection();
+  if(reduceMotionMq.matches){ showMultiResults(count, cost, results, totalGain, newCounts); return; }
+  /* Short bulk spin: one fast flicker of jackets on the disc,
+     regardless of 10 or 100 draws. */
+  gachaMultiSpinning = true;
+  gachaBusy = true;
+  updateMultiButtons();
+  $("#gachaNote").hidden = true;
+  $("#gachaBadges").hidden = true;
+  $("#gachaPlay").hidden = true;
+  $("#gachaAgain").hidden = true;
+  $("#gachaCollection").disabled = true;
+  const disc = $("#gachaDisc");
+  disc.classList.remove("result", "rar-normal", "rar-rare", "rar-epic");
+  disc.classList.add("spinning");
+  const st = $("#gachaStatus"); if(st){ st.style.display = ""; st.textContent = count + "連ガチャ回転中…"; }
+  zap();
+  let step = 0;
+  const totalSteps = 14;
+  const recIn = disc.querySelector(".rec-in");
+  const tick = function(){
+    step++;
+    gachaShowSong(list[Math.floor(Math.random() * list.length)]);
+    if(recIn) recIn.style.animationDuration = "140ms";
+    if(step >= totalSteps){
+      gachaStopSpin();
+      showMultiResults(count, cost, results, totalGain, newCounts);
+      return;
+    }
+    gachaTimer = setTimeout(tick, 55);
+  };
+  tick();
+}
 function startGacha(){
   gachaStopSpin();
+  hideMultiResults();
+  gachaBusy = true;
   gachaResult = null;
   gachaRarity = "normal";
   const disc = $("#gachaDisc");
@@ -2895,6 +3117,8 @@ function startGacha(){
   updateGachaPoints();
   const list = filtered();
   if(!list.length){
+    gachaBusy = false;
+    updateGachaPoints();
     $("#gachaNote").hidden = false;
     $("#gachaSong").textContent = "—";
     $("#gachaMeta").textContent = "";
@@ -2934,6 +3158,8 @@ function closeGacha(){
   const m = $("#gachaModal");
   if(!m || m.hidden) return;
   gachaStopSpin();
+  gachaBusy = false;
+  gachaMultiSpinning = false;
   m.hidden = true;
 }
 document.querySelectorAll("[data-close-gacha]").forEach(el=>el.addEventListener("click", closeGacha));
@@ -2948,6 +3174,17 @@ $("#gachaCollection").addEventListener("click", ()=>{
   closeGacha();
   const b = document.querySelector('#viewSeg button[data-view="collection"]');
   if(b) b.click();
+});
+$("#gacha10").addEventListener("click", ()=>startMultiGacha(10));
+$("#gacha100").addEventListener("click", ()=>startMultiGacha(100));
+$("#gachaMultiAgain").addEventListener("click", ()=>{ if(gachaMultiCount) startMultiGacha(gachaMultiCount); });
+$("#gachaMultiClose").addEventListener("click", closeGacha);
+$("#gachaMultiGrid").addEventListener("click", (e)=>{
+  const btn = e.target.closest("[data-multi-title]");
+  if(!btn) return;
+  const t = btn.getAttribute("data-multi-title");
+  closeGacha();
+  if(t) selectSong(t, false);
 });
 
 /* ---------- init ---------- */
