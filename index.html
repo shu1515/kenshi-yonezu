@@ -761,11 +761,18 @@
   .gacha-song{font-size:23px;font-weight:900;line-height:1.4;margin:18px 0 0;min-height:1.4em}
   .gacha-meta{color:var(--ink2);font-size:12.5px;margin:4px 0 0;min-height:1.2em}
   .gacha-status{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;margin:12px 0 0;min-height:1.2em}
+  .gacha-skip-hint{color:var(--ink2);font-size:11px;font-weight:700;letter-spacing:.14em;margin:8px 0 0;min-height:1.2em;
+    animation:gachaSkipBlink 1.1s steps(2,end) infinite}
+  .gacha-skip-hint[hidden]{display:none}
+  @keyframes gachaSkipBlink{0%{opacity:.95}50%{opacity:.45}100%{opacity:.95}}
+  .gacha-card.is-spinning{cursor:pointer}
+  .gacha-card.is-spinning .gacha-disc{cursor:pointer}
   .gacha-note{color:var(--accent);font-size:12.5px;font-weight:700;line-height:1.8;margin:14px 0 0}
   @media (prefers-reduced-motion: reduce){
     .p-gacha:active{transform:none}
     .gacha-disc.spinning .rec-in{animation:none}
     .gacha-disc.result{animation:none}
+    .gacha-skip-hint{animation:none}
   }
 
   /* ---------- gacha rarity (レア / エピック) + collection ---------- */
@@ -1174,6 +1181,7 @@
       <span class="rar-badge b-dup" id="gachaDupBadge" hidden>ダブり</span>
     </div>
     <p class="gacha-status" id="gachaStatus" role="status"></p>
+    <p class="gacha-skip-hint" id="gachaSkipHint" hidden>▶ タップでスキップ</p>
     <p class="gacha-points" id="gachaPoints"></p>
     <p class="gacha-odds">確率：エピック 1/100 ・ レア 1/50</p>
     <p class="gacha-note" id="gachaNote" hidden>いまの絞り込みでは曲が0件なので、ガチャを回せません。<br />検索や絞り込みを変えてから、もう一度開いてください。</p>
@@ -2921,6 +2929,38 @@ function flashScreen(){
 }
 
 let gachaTimer = null, gachaResult = null, gachaRarity = "normal";
+/* Skip support: the outcome of a spin is fixed before its animation
+   starts (single: gachaPendingTarget + gachaRarity; multi: the fully
+   settled gachaMultiPending). A click / tap / Enter / Space during
+   the spin jumps INSTANTLY to that final state — no fast-forward.
+   The pending slot is cleared before the finish runs, so the timer
+   and a skip can never both settle the same draw twice. */
+let gachaPendingTarget = null, gachaMultiPending = null;
+function gachaSetSpinningUI(on){
+  const hint = $("#gachaSkipHint");
+  if(hint) hint.hidden = !on;
+  const card = document.querySelector(".gacha-card");
+  if(card) card.classList.toggle("is-spinning", !!on);
+}
+function gachaSkip(){
+  if(gachaMultiSpinning && gachaMultiPending){
+    const p = gachaMultiPending;
+    gachaMultiPending = null;
+    gachaPendingTarget = null;
+    gachaSetSpinningUI(false);
+    gachaStopSpin();
+    showMultiResults(p.count, p.cost, p.results, p.totalGain, p.newCounts);
+    return true;
+  }
+  if(gachaBusy && !gachaMultiSpinning && gachaPendingTarget){
+    const t = gachaPendingTarget;
+    gachaPendingTarget = null;
+    gachaSetSpinningUI(false);
+    gachaFinish(t);
+    return true;
+  }
+  return false;
+}
 function gachaShowSong(s){
   const disc = $("#gachaDisc"), art = $("#gachaArt");
   disc.style.setProperty("--tint", s.c || "#3a3a40");
@@ -2936,6 +2976,8 @@ function gachaStopSpin(){
   if(disc) disc.classList.remove("spinning");
 }
 function gachaFinish(target){
+  gachaPendingTarget = null;
+  gachaSetSpinningUI(false);
   gachaStopSpin();
   gachaBusy = false;
   gachaResult = target;
@@ -3013,6 +3055,9 @@ function applyOneDraw(target, rarity){
   return { song:target, rarity:rarity, rank:rank, prev:prev, isNew:false, gain:gain };
 }
 function showMultiResults(count, cost, results, totalGain, newCounts){
+  gachaMultiPending = null;
+  gachaPendingTarget = null;
+  gachaSetSpinningUI(false);
   gachaMultiSpinning = false;
   gachaBusy = false;
   setSingleGachaVisible(false);
@@ -3048,6 +3093,9 @@ function startMultiGacha(count){
   const list = filtered();
   if(!list.length || dupPoints < cost || gachaBusy || gachaMultiSpinning) { updateMultiButtons(); return; }
   gachaStopSpin();
+  gachaPendingTarget = null;
+  gachaMultiPending = null;
+  gachaSetSpinningUI(false);
   hideMultiResults();
   gachaResult = null;
   gachaMultiCount = count;
@@ -3072,8 +3120,10 @@ function startMultiGacha(count){
   if(reduceMotionMq.matches){ showMultiResults(count, cost, results, totalGain, newCounts); return; }
   /* Short bulk spin: one fast flicker of jackets on the disc,
      regardless of 10 or 100 draws. */
+  gachaMultiPending = { count:count, cost:cost, results:results, totalGain:totalGain, newCounts:newCounts };
   gachaMultiSpinning = true;
   gachaBusy = true;
+  gachaSetSpinningUI(true);
   updateMultiButtons();
   $("#gachaNote").hidden = true;
   $("#gachaBadges").hidden = true;
@@ -3103,6 +3153,9 @@ function startMultiGacha(count){
 }
 function startGacha(){
   gachaStopSpin();
+  gachaPendingTarget = null;
+  gachaMultiPending = null;
+  gachaSetSpinningUI(false);
   hideMultiResults();
   gachaBusy = true;
   gachaResult = null;
@@ -3129,8 +3182,10 @@ function startGacha(){
   const target = list[Math.floor(Math.random()*list.length)];
   gachaRarity = rollRarity();
   if(reduceMotionMq.matches){ gachaFinish(target); return; }
+  gachaPendingTarget = target;
   $("#gachaCollection").disabled = true;
   disc.classList.add("spinning");
+  gachaSetSpinningUI(true);
   $("#gachaStatus").textContent = "ガチャ回転中…";
   zap();
   let step = 0;
@@ -3158,11 +3213,39 @@ function closeGacha(){
   const m = $("#gachaModal");
   if(!m || m.hidden) return;
   gachaStopSpin();
+  gachaPendingTarget = null;
+  gachaMultiPending = null;
+  gachaSetSpinningUI(false);
   gachaBusy = false;
   gachaMultiSpinning = false;
   m.hidden = true;
 }
 document.querySelectorAll("[data-close-gacha]").forEach(el=>el.addEventListener("click", closeGacha));
+/* Instant skip: a click / tap anywhere on the gacha card that is
+   NOT on a button or link (the close ×, 再生する, もう一度, the
+   multi-draw buttons, result items…) cuts the spin short and
+   lands on the already-decided result. After the result is shown
+   gachaSkip() is a no-op, so ordinary clicks stay ordinary. */
+(function(){
+  const card = document.querySelector(".gacha-card");
+  if(card){
+    card.addEventListener("click", (e)=>{
+      if(!(gachaBusy || gachaMultiSpinning)) return;
+      if(e.target.closest("button, a, input, select, textarea, [role='button']")) return;
+      if(e.target.closest("[data-close-gacha]")) return;
+      gachaSkip();
+    });
+  }
+  document.addEventListener("keydown", (e)=>{
+    if(e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+    const m = $("#gachaModal");
+    if(!m || m.hidden) return;
+    if(!(gachaBusy || gachaMultiSpinning)) return;
+    const t = e.target;
+    if(t && t.closest && t.closest("button, a, input, select, textarea, [role='button'], [contenteditable]")) return;
+    if(gachaSkip()) e.preventDefault();
+  });
+})();
 $("#pGacha").addEventListener("click", openGacha);
 $("#gachaAgain").addEventListener("click", startGacha);
 $("#gachaPlay").addEventListener("click", ()=>{
