@@ -105,6 +105,18 @@
   select{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:0;
     font:inherit;font-size:13.5px;font-weight:500;padding:6px 12px;max-width:100%;
     box-shadow:3px 3px 0 var(--hard)}
+  /* Phone widths: the 4-button view seg (コレクション added) no
+     longer fits beside the sort select, so it takes a row of its
+     own; the release and sort selects merge onto one row instead,
+     keeping the controls at their old height — otherwise the whole
+     ring stage sinks by one row and its lower discs slide behind
+     the fixed player bar. */
+  @media (max-width:720px){
+    #releaseSel{flex:1 1 150px;min-width:0}
+    #sortSel{flex:0 0 118px;min-width:0;padding:6px 8px}
+    #viewSeg{max-width:100%}
+    #viewSeg button{padding:6px 10px}
+  }
   .count-line{font-size:12.5px;color:var(--ink2);margin-top:8px}
   .count-line b{color:var(--ink)}
 
@@ -728,7 +740,7 @@
     .player-in{gap:8px}
     .p-links a,.p-links button{padding:5px 7px}
   }
-  .gacha-card{max-width:440px}
+  .gacha-card{max-width:440px;max-height:calc(100vh - 36px);overflow-y:auto}
   .gacha-disc{position:relative;width:min(216px,58vw);aspect-ratio:1;margin:20px auto 0;border-radius:50%;
     overflow:hidden;background:#0b0b0d;
     box-shadow:0 14px 30px rgba(0,0,0,.32),
@@ -753,6 +765,116 @@
     .p-gacha:active{transform:none}
     .gacha-disc.spinning .rec-in{animation:none}
     .gacha-disc.result{animation:none}
+  }
+
+  /* ---------- gacha rarity (レア / エピック) + collection ---------- */
+  /* Rarity is rolled per draw (エピック 1/100, then レア 1/50, else
+     ノーマル). Rare wraps the winning disc in a gold glow with
+     twinkling sparkle glints; Epic adds a holographic film — a
+     rainbow band flowing across the jacket — plus a full-screen
+     flash at the landing (see .fx-flash and flashScreen in JS).
+     The same two treatments dress the collection cards. Gold and
+     prism tones are fixed (not theme-linked): rarity has to read
+     the same whatever song is selected. */
+  .gacha-fx{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;opacity:0}
+  .gacha-disc.rar-rare{outline-color:#e3b93c;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 2px rgba(227,185,60,.7),
+      0 0 34px rgba(240,199,74,.8),
+      0 0 72px rgba(240,199,74,.42)}
+  .gacha-disc.rar-rare .gacha-fx{opacity:1;
+    background:
+      radial-gradient(circle at 24% 26%, rgba(255,246,200,.95) 0 2px, transparent 4px),
+      radial-gradient(circle at 72% 18%, rgba(255,246,200,.9) 0 2px, transparent 4px),
+      radial-gradient(circle at 84% 58%, rgba(255,240,180,.9) 0 2.5px, transparent 5px),
+      radial-gradient(circle at 16% 66%, rgba(255,240,180,.85) 0 2px, transparent 4px),
+      radial-gradient(circle at 52% 84%, rgba(255,246,200,.9) 0 2px, transparent 4px),
+      radial-gradient(circle at 40% 44%, rgba(255,255,255,.85) 0 1.5px, transparent 3px);
+    animation:sparkleTwinkle 1.15s steps(2,end) infinite alternate}
+  @keyframes sparkleTwinkle{from{opacity:.4}to{opacity:1}}
+  .gacha-disc.rar-epic{outline-color:#cfc4ff;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 2px rgba(210,190,255,.75),
+      0 0 36px rgba(150,200,255,.7),
+      0 0 74px rgba(255,150,220,.5)}
+  .gacha-disc.rar-epic .gacha-fx{opacity:.55;mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 2.8s linear infinite}
+  @keyframes holoFlow{
+    0%{background-position:130% 0;filter:hue-rotate(0deg)}
+    50%{filter:hue-rotate(55deg)}
+    100%{background-position:-130% 0;filter:hue-rotate(0deg)}
+  }
+  /* rarity / NEW / dup badges, shared by the gacha result and the
+     collection cards */
+  .rar-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:900;letter-spacing:.14em;
+    line-height:1;padding:5px 13px;border:2px solid var(--ink);border-radius:0;
+    box-shadow:2px 2px 0 var(--hard);background:var(--surface2);color:var(--ink)}
+  .rar-badge.r-normal{background:var(--surface2);color:var(--ink2)}
+  .rar-badge.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 55%,#c9931b 100%);color:#3d2c00}
+  .rar-badge.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff,#ffb3e6);
+    background-size:200% 100%;color:#241433;animation:holoBadge 3s linear infinite}
+  @keyframes holoBadge{to{background-position:200% 0}}
+  .rar-badge.b-new{background:var(--accent);color:#fff}
+  .rar-badge.b-dup{background:var(--surface);color:var(--ink2)}
+  .rar-badge.sm{font-size:10.5px;padding:3px 9px}
+  .gacha-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .gacha-badges[hidden]{display:none}
+  .gacha-points{color:var(--ink2);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:10px 0 0}
+  .gacha-points b{color:var(--gold);font-size:14px}
+  .gacha-odds{color:var(--ink2);font-size:11px;letter-spacing:.06em;margin:4px 0 0}
+  /* full-screen prism flash when an Epic lands */
+  .fx-flash{position:fixed;inset:0;z-index:220;pointer-events:none;opacity:0;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 34%, transparent 62%),
+      linear-gradient(115deg, rgba(255,80,180,.5), rgba(255,200,60,.5), rgba(80,255,190,.5), rgba(80,160,255,.5), rgba(190,120,255,.5))}
+  .fx-flash.on{animation:fxFlashAnim .9s ease-out both}
+  @keyframes fxFlashAnim{0%{opacity:0}10%{opacity:.9}55%{opacity:.45}100%{opacity:0}}
+
+  /* ---------- collection view (コレクション) ---------- */
+  /* The fourth list view: every song in the catalogue, dressed by
+     the best rarity the gacha has awarded it. A higher rarity also
+     counts as owning every lower one (progress chips below), and
+     unowned songs sit greyed-out with their titles hidden. */
+  .col-head{margin-top:18px;background:var(--surface);border:2px solid var(--ink);border-radius:0;
+    clip-path:var(--cut-s);padding:14px 16px;filter:drop-shadow(3px 3px 0 var(--hard))}
+  .col-progress{display:flex;gap:8px;flex-wrap:wrap}
+  .col-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;
+    background:var(--surface2);border:2px solid var(--ink);padding:5px 12px;box-shadow:2px 2px 0 var(--hard)}
+  .col-chip b{font-size:14px}
+  .col-chip.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 60%,#d9a92c 100%);color:#3d2c00}
+  .col-chip.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff);color:#241433}
+  .col-points{margin-top:11px;font-size:13px;font-weight:700;letter-spacing:.05em}
+  .col-points b{color:var(--gold);font-size:17px}
+  .col-note{color:var(--ink2);font-size:11.5px;line-height:1.85;margin:8px 0 0}
+  .col-grid{margin-top:18px}
+  .card-rar{margin-top:7px;min-height:1px}
+  .card.rar-rare{border-color:#c9931b}
+  .card.rar-rare .vinyl{box-shadow:0 10px 22px rgba(0,0,0,.28),
+    0 0 0 2px rgba(227,185,60,.75),
+    0 0 26px rgba(240,199,74,.65),
+    0 0 52px rgba(240,199,74,.3)}
+  .card.rar-epic{border-color:#9d8cff}
+  .card.rar-epic .vinyl{box-shadow:0 10px 22px rgba(0,0,0,.28),
+    0 0 0 2px rgba(190,170,255,.8),
+    0 0 26px rgba(150,200,255,.6),
+    0 0 52px rgba(255,150,220,.35)}
+  .holo-fx{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;opacity:.5;
+    mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 3.4s linear infinite}
+  .card.unowned .vinyl{cursor:default}
+  .card.unowned .vinyl:hover{transform:none}
+  .card.unowned .rec-label{filter:grayscale(1) brightness(.38) contrast(.92)}
+  .card.unowned h3{color:var(--ink2);letter-spacing:.3em}
+  @media (prefers-reduced-motion: reduce){
+    .gacha-disc.rar-rare .gacha-fx{animation:none;opacity:.7}
+    .gacha-disc.rar-epic .gacha-fx{animation:none}
+    .holo-fx{animation:none}
+    .rar-badge.r-epic{animation:none}
+    .fx-flash.on{animation:none;opacity:0}
   }
   body.imm-open{overflow:hidden}
   .immersive{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
@@ -866,6 +988,7 @@
         <button type="button" data-view="grid" aria-pressed="true">グリッド</button>
         <button type="button" data-view="timeline" aria-pressed="false">年表</button>
         <button type="button" data-view="shelf" aria-pressed="false">棚</button>
+        <button type="button" data-view="collection" aria-pressed="false">コレクション</button>
       </div>
     </div>
     </div>
@@ -916,6 +1039,14 @@
     <div class="grid" id="grid"></div>
     <div class="timeline" id="timeline" hidden></div>
     <div class="shelf" id="shelf" hidden></div>
+    <div class="collection" id="collection" hidden>
+      <div class="col-head">
+        <div class="col-progress" id="colProgress"></div>
+        <div class="col-points">ダブりポイント <b id="colPoints">0</b> pt</div>
+        <p class="col-note">ガチャで出た曲がここに貯まります。上のレアリティが出ると、下のレアリティも所持したことになります。コレクションとダブりポイントは、この端末のブラウザ（localStorage）にだけ保存され、他の端末とは同期されません。確率：エピック 1/100 ・ レア 1/50</p>
+      </div>
+      <div class="grid col-grid" id="colGrid"></div>
+    </div>
     <div class="empty" id="empty" hidden>見つかりませんでした。<br />検索ワードや絞り込みを変えてみてください。</div>
   </section>
 
@@ -983,10 +1114,18 @@
     <h3 id="gachaTitle">今日の推し曲は？</h3>
     <div class="gacha-disc" id="gachaDisc">
       <span class="rec-in"><img class="rec-label" id="gachaArt" data-hi="1" alt="" /><span class="hole"></span></span>
+      <span class="gacha-fx" aria-hidden="true"></span>
     </div>
     <p class="gacha-song" id="gachaSong">—</p>
     <p class="gacha-meta" id="gachaMeta"></p>
+    <div class="gacha-badges" id="gachaBadges" hidden>
+      <span class="rar-badge" id="gachaRarityBadge"></span>
+      <span class="rar-badge b-new" id="gachaNewBadge" hidden>NEW!</span>
+      <span class="rar-badge b-dup" id="gachaDupBadge" hidden>ダブり</span>
+    </div>
     <p class="gacha-status" id="gachaStatus" role="status"></p>
+    <p class="gacha-points" id="gachaPoints"></p>
+    <p class="gacha-odds">確率：エピック 1/100 ・ レア 1/50</p>
     <p class="gacha-note" id="gachaNote" hidden>いまの絞り込みでは曲が0件なので、ガチャを回せません。<br />検索や絞り込みを変えてから、もう一度開いてください。</p>
     <div class="modal-links">
       <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
@@ -1002,6 +1141,7 @@
      inside the stage could never paint outside the selector frame. -->
 <div class="float-layer" id="ringFloat" aria-hidden="true"></div>
 <div class="fx-zap" id="fxZap" aria-hidden="true"></div>
+<div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
 <div class="fx-boot" id="fxBoot" aria-hidden="true"><div class="fx-boot-top"></div><div class="fx-boot-line"></div><div class="fx-boot-bottom"></div></div>
 
 <div class="immersive" id="immersive" hidden role="dialog" aria-modal="true" aria-label="鑑賞モード">
@@ -1168,14 +1308,7 @@ document.addEventListener("error", e=>{
 function fmtDur(ms){ if(!ms) return ""; const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function ytUrl(s){ return s.yt ? "https://www.youtube.com/watch?v="+s.yt : null; }
 
-function filtered(){
-  let list = SONGS.filter(s=>{
-    if(state.mv && !s.yt) return false;
-    if(state.type!=="all" && s.rt!==state.type) return false;
-    if(state.release!=="all" && s.r!==state.release) return false;
-    if(state.q && s.t.toLowerCase().indexOf(state.q.toLowerCase())===-1 && s.r.toLowerCase().indexOf(state.q.toLowerCase())===-1) return false;
-    return true;
-  });
+function sortSongs(list){
   if(state.sort==="new") list.sort((a,b)=>b.y-a.y || a.t.localeCompare(b.t,"ja"));
   else if(state.sort==="old") list.sort((a,b)=>a.y-b.y || a.t.localeCompare(b.t,"ja"));
   else if(state.sort==="title") list.sort((a,b)=>a.t.localeCompare(b.t,"ja"));
@@ -1184,6 +1317,16 @@ function filtered(){
     return ra-rb || b.y-a.y;
   });
   return list;
+}
+function filtered(){
+  let list = SONGS.filter(s=>{
+    if(state.mv && !s.yt) return false;
+    if(state.type!=="all" && s.rt!==state.type) return false;
+    if(state.release!=="all" && s.r!==state.release) return false;
+    if(state.q && s.t.toLowerCase().indexOf(state.q.toLowerCase())===-1 && s.r.toLowerCase().indexOf(state.q.toLowerCase())===-1) return false;
+    return true;
+  });
+  return sortSongs(list);
 }
 
 /* ---------- release select ---------- */
@@ -1287,6 +1430,61 @@ function renderShelf(list){
     }
   }
 }
+/* ---------- collection view (ガチャで出た曲の図鑑) ---------- */
+/* All 119 songs, always — search / filters do not narrow this view.
+   Each card wears the best rarity the gacha has awarded that song
+   (collection[title] = rank 1 ノーマル / 2 レア / 3 エピック, kept in
+   the gacha section below). Progress counts cascade downward: a
+   song held at エピック also counts toward レア and ノーマル.
+   Unowned songs show a greyed, silhouetted jacket with the title
+   hidden, and carry no buttons. Owned cards behave exactly like
+   grid cards (select / play / detail via the shared handlers). */
+function renderCollection(){
+  const total = SONGS.length;
+  const counts = [0,0,0]; /* [ノーマル, レア, エピック] with cascade */
+  SONGS.forEach(s=>{
+    const b = collection[s.t] || 0;
+    for(let r=0;r<3;r++){ if(b >= r+1) counts[r]++; }
+  });
+  $("#colProgress").innerHTML =
+    '<span class="col-chip">ノーマル <b>'+counts[0]+'</b>/'+total+'</span>' +
+    '<span class="col-chip r-rare">レア <b>'+counts[1]+'</b>/'+total+'</span>' +
+    '<span class="col-chip r-epic">エピック <b>'+counts[2]+'</b>/'+total+'</span>';
+  $("#colPoints").textContent = dupPoints;
+  const list = sortSongs(SONGS.slice());
+  $("#colGrid").innerHTML = list.map(s=>{
+    const best = collection[s.t] || 0;
+    if(!best){
+      return '<article class="card unowned">' +
+        '<div class="vinyl" style="--tint:#3a3a40" aria-hidden="true">' +
+          '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="" /><span class="hole"></span></span></div>' +
+        '<h3>？？？</h3>' +
+        '<div class="meta">まだ出ていない曲</div>' +
+        '<div class="card-rar"></div></article>';
+    }
+    const sel = state.selected===s.t ? " selected":"";
+    const playing = state.selected===s.t && state.playing ? " playing":"";
+    const rarCls = best===3 ? " rar-epic" : best===2 ? " rar-rare" : "";
+    const rarBadge = best===3 ? '<span class="rar-badge sm r-epic">エピック</span>'
+                   : best===2 ? '<span class="rar-badge sm r-rare">レア</span>' : '';
+    const yt = ytUrl(s);
+    return '<article class="card'+sel+rarCls+'">' +
+      '<button type="button" class="vinyl'+playing+'" data-select="'+escapeHtml(s.t)+'" style="--tint:'+(s.c||"#3a3a40")+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
+        '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,1200)+'" alt="'+escapeHtml(s.r)+' のジャケット" /><span class="hole"></span></span>' +
+        (best===3 ? '<span class="holo-fx" aria-hidden="true"></span>' : '') +
+      '</button>' +
+      '<h3>'+escapeHtml(s.t)+'</h3>' +
+      '<div class="meta">'+escapeHtml(s.r)+' ・ '+s.y+'年<span class="tag">'+(s.rt==="album"?"アルバム":"シングル")+'</span></div>' +
+      '<div class="card-rar">'+rarBadge+'</div>' +
+      '<div class="acts">' +
+        '<button type="button" class="mini play'+(state.selected===s.t&&state.playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(state.selected===s.t&&state.playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
+        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_PLAY+'<span>MV</span></a>' : '') +
+        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+      '</div></article>';
+  }).join("");
+  $("#empty").hidden = true;
+  $("#countLine").innerHTML = "コレクション <b>"+counts[0]+"</b> / "+total+" 曲所持";
+}
 function renderList(list){
   const view = state.view;
   /* Toggle via the hidden property: the timeline/shelf elements carry
@@ -1297,8 +1495,10 @@ function renderList(list){
   $("#grid").hidden = view!=="grid";
   $("#timeline").hidden = view!=="timeline";
   $("#shelf").hidden = view!=="shelf";
+  $("#collection").hidden = view!=="collection";
   if(view==="timeline") renderTimeline(list);
   else if(view==="shelf") renderShelf(list);
+  else if(view==="collection") renderCollection();
   else renderGrid(list);
 }
 function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -1351,14 +1551,15 @@ function calcRadius(n){
 function renderRing(list){
   /* Fewer, wider-spaced slots on phones: with 20 discs at phone width the
      neighbours overlap so much that each disc's centre is covered by the
-     next one and cannot be tapped. 11 slots at 96px keep every visible
-     disc's centre clear while the ring still fits the stage. The slots
+     next one and cannot be tapped. 9 slots at 96px space the discs
+     wide enough that every visible disc's centre stays clear of its
+     neighbours while the ring still fits the stage. The slots
      are virtualised (see applyRotation), so every song in the list is
      still reachable by turning the ring — the discs are recycled, the
      songs are not limited to the slot count. */
   ringSongs = list;
   const len = ringSongs.length;
-  slotCount = Math.min(len, window.innerWidth<=560 ? 11 : 36);
+  slotCount = Math.min(len, window.innerWidth<=560 ? 9 : 36);
   slotSong = [];
   ring.innerHTML = "";
   if(!len){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
@@ -2340,7 +2541,7 @@ function showJumpNote(msg){
 function jumpToPlaying(){
   if(!state.selected) return;
   const title = state.selected;
-  const root = state.view==="timeline" ? $("#timeline") : state.view==="shelf" ? $("#shelf") : $("#grid");
+  const root = state.view==="timeline" ? $("#timeline") : state.view==="shelf" ? $("#shelf") : state.view==="collection" ? $("#collection") : $("#grid");
   if(!root) return;
   let vinyl = null;
   root.querySelectorAll("[data-select]").forEach(el=>{ if(!vinyl && el.dataset.select === title) vinyl = el; });
@@ -2431,7 +2632,7 @@ function refresh(){
 window.addEventListener("resize", ()=>{
   /* Crossing the phone/desktop breakpoint changes the slot count, so
      rebuild the ring; otherwise just refit the radius. */
-  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 11 : 36);
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 9 : 36);
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 });
@@ -2446,7 +2647,7 @@ const pullCord = $("#pullCord"), cordTag = $("#cordTag"),
       controlsCollapsible = $("#controlsCollapsible");
 let topCollapsed = false, cordSuppressClick = false;
 function refitRingAfterFold(){
-  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 11 : 36);
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 9 : 36);
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 }
@@ -2566,7 +2767,49 @@ $("#immNext").addEventListener("click", ()=>stepSong(1));
    Under prefers-reduced-motion there is no flicker at all: the
    result appears immediately. An empty filtered list cannot spin
    and says so in the panel instead. */
-let gachaTimer = null, gachaResult = null;
+/* ---------- rarity, collection & dup points ---------- */
+/* Every draw also rolls a rarity, in order: エピック 1/100 first,
+   then レア 1/50 if that missed, otherwise ノーマル. The winning
+   song is saved into the collection as its best-held rank
+   (1 ノーマル / 2 レア / 3 エピック); a draw at or below the rank
+   already held is a duplicate and pays dup points instead
+   (ノーマル 1pt / レア 10pt / エピック 100pt — banked only, there
+   is nothing to spend them on yet). Both the collection and the
+   point balance persist in this browser's localStorage only. */
+const RARITY_RANK = { normal:1, rare:2, epic:3 };
+const RARITY_LABEL = { normal:"ノーマル", rare:"レア", epic:"エピック" };
+const DUP_PT = { normal:1, rare:10, epic:100 };
+const LS_COL_KEY = "ky-gacha-collection-v1", LS_PT_KEY = "ky-gacha-duppoints-v1";
+let collection = {}, dupPoints = 0;
+try{
+  const rawC = localStorage.getItem(LS_COL_KEY);
+  if(rawC){ const o = JSON.parse(rawC); if(o && typeof o==="object" && !Array.isArray(o)) collection = o; }
+  const rawP = parseInt(localStorage.getItem(LS_PT_KEY), 10);
+  if(!isNaN(rawP) && rawP >= 0) dupPoints = rawP;
+}catch(e){ /* storage blocked (private mode etc.): play on in-memory */ }
+function saveCollection(){ try{ localStorage.setItem(LS_COL_KEY, JSON.stringify(collection)); }catch(e){} }
+function savePoints(){ try{ localStorage.setItem(LS_PT_KEY, String(dupPoints)); }catch(e){} }
+function rollRarity(){
+  if(Math.random() < 1/100) return "epic";
+  if(Math.random() < 1/50) return "rare";
+  return "normal";
+}
+function updateGachaPoints(){
+  const el = $("#gachaPoints");
+  if(el) el.innerHTML = "ダブりポイント： <b>" + dupPoints + "</b> pt";
+}
+let flashTimer = 0;
+function flashScreen(){
+  if(reduceMotionMq.matches) return;
+  const el = $("#fxFlash"); if(!el) return;
+  el.classList.remove("on");
+  void el.offsetWidth; /* restart the flash animation */
+  el.classList.add("on");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(()=>el.classList.remove("on"), 950);
+}
+
+let gachaTimer = null, gachaResult = null, gachaRarity = "normal";
 function gachaShowSong(s){
   const disc = $("#gachaDisc"), art = $("#gachaArt");
   disc.style.setProperty("--tint", s.c || "#3a3a40");
@@ -2584,22 +2827,56 @@ function gachaStopSpin(){
 function gachaFinish(target){
   gachaStopSpin();
   gachaResult = target;
+  const rarity = gachaRarity || "normal";
+  const rank = RARITY_RANK[rarity];
   gachaShowSong(target);
   selectSong(target.t, false);
+  const disc = $("#gachaDisc");
+  disc.classList.add("result", "rar-" + rarity);
+  /* Collection / dup-point settlement: a draw above the rank
+     already held upgrades the collection (no points); at or below
+     it, the draw is a duplicate and pays points by its own rarity. */
+  const prev = collection[target.t] || 0;
+  const rb = $("#gachaRarityBadge");
+  rb.textContent = RARITY_LABEL[rarity];
+  rb.className = "rar-badge r-" + rarity;
+  $("#gachaBadges").hidden = false;
+  if(rank > prev){
+    collection[target.t] = rank;
+    saveCollection();
+    $("#gachaNewBadge").hidden = false;
+    $("#gachaDupBadge").hidden = true;
+    $("#gachaStatus").textContent = prev ? "レアリティアップ！" : "この曲に決まり！";
+  } else {
+    const gain = DUP_PT[rarity];
+    dupPoints += gain;
+    savePoints();
+    $("#gachaNewBadge").hidden = true;
+    const db = $("#gachaDupBadge");
+    db.textContent = "ダブり +" + gain + "pt";
+    db.hidden = false;
+    $("#gachaStatus").textContent = "ダブり！ +" + gain + "pt ゲット";
+  }
+  updateGachaPoints();
+  if(state.view === "collection") renderCollection();
+  /* Landing effects: the usual channel zap for ノーマル / レア;
+     エピック gets the zap plus a full-screen prism flash. */
   zap();
-  $("#gachaDisc").classList.add("result");
-  $("#gachaStatus").textContent = "この曲に決まり！";
+  if(rarity === "epic") flashScreen();
   $("#gachaPlay").hidden = false;
   $("#gachaAgain").hidden = false;
 }
 function startGacha(){
   gachaStopSpin();
   gachaResult = null;
+  gachaRarity = "normal";
   const disc = $("#gachaDisc");
-  disc.classList.remove("result");
+  disc.classList.remove("result", "rar-normal", "rar-rare", "rar-epic");
   $("#gachaPlay").hidden = true;
   $("#gachaAgain").hidden = true;
+  $("#gachaBadges").hidden = true;
   $("#gachaStatus").textContent = "";
+  updateGachaPoints();
   const list = filtered();
   if(!list.length){
     $("#gachaNote").hidden = false;
@@ -2610,6 +2887,7 @@ function startGacha(){
   }
   $("#gachaNote").hidden = true;
   const target = list[Math.floor(Math.random()*list.length)];
+  gachaRarity = rollRarity();
   if(reduceMotionMq.matches){ gachaFinish(target); return; }
   disc.classList.add("spinning");
   $("#gachaStatus").textContent = "ガチャ回転中…";
@@ -2632,6 +2910,7 @@ function startGacha(){
 }
 function openGacha(){
   $("#gachaModal").hidden = false;
+  updateGachaPoints();
   startGacha();
 }
 function closeGacha(){
