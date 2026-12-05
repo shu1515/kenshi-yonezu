@@ -194,7 +194,7 @@
       0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
       0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent);
     transition:filter .25s, box-shadow .35s}
-  @media (max-width:560px){ .disc{--disc:96px} .ring-viewport{height:180px}
+  @media (max-width:560px){ .disc{--disc:84px} .ring-viewport{height:180px}
     header{padding:18px 0 2px} .stage{padding:14px 12px 18px} .controls{margin-top:10px} }
   /* vinyl record face: black grooved disc, jacket as the center label,
      the jacket's own color washed faintly over the grooves (--tint) */
@@ -1514,7 +1514,7 @@ function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({"&":"&amp;
 let ringSongs = [], slotSong = [], slotCount = 0, rotation = 0, stepAngle = 0;
 function calcRadius(n){
   if(n<2) return 200;
-  const discPx = window.innerWidth<=560 ? 96 : 152;
+  const discPx = window.innerWidth<=560 ? 84 : 152;
   const half = discPx/2 + 8;
   const base = half/Math.tan(Math.PI/n);
   /* Fit the whole ring inside the viewport using the exact formula the
@@ -1550,19 +1550,22 @@ function calcRadius(n){
   return Math.round(r);
 }
 function renderRing(list){
-  /* Fewer, wider-spaced slots on phones: with 20 discs at phone width the
-     neighbours overlap so much that each disc's centre is covered by the
-     next one and cannot be tapped. 9 slots still left the outermost
-     visible disc (±80°) as a thin sliver whose centre sat under its
-     ±40° neighbour, so phones now use 7 slots at 96px: the side discs
-     sit at ±51°, their centres clear of the front disc, and the next
-     slots (±103°) fall behind the ring and are hidden. The slots
-     are virtualised (see applyRotation), so every song in the list is
-     still reachable by turning the ring — the discs are recycled, the
-     songs are not limited to the slot count. */
+  /* Phones now run 14 slots at 84px — double the old 7 — so seven
+     discs show at once (front, ±26°, ±51°, ±77°) instead of three.
+     At phone widths the ±77° discs are thin slivers whose centres
+     would sit under their ±51° neighbours in the usual front-on-top
+     stacking, so on phones the side stacking runs the other way
+     (see applyRotation): each disc paints above the neighbour one
+     step closer to the front, which leaves every visible disc's
+     centre uncovered and tappable at any phone width (verified
+     geometrically for 320–430px viewports; the front disc still
+     paints at ~92px, close to the old 104px). The slots are
+     virtualised (see applyRotation), so every song in the list is
+     still reachable by turning the ring — the discs are recycled,
+     the songs are not limited to the slot count. */
   ringSongs = list;
   const len = ringSongs.length;
-  slotCount = Math.min(len, window.innerWidth<=560 ? 7 : 36);
+  slotCount = Math.min(len, window.innerWidth<=560 ? 14 : 36);
   slotSong = [];
   ring.innerHTML = "";
   if(!len){ $("#frontTitle").textContent="—"; $("#frontMeta").textContent=""; $("#frontActions").innerHTML=""; return; }
@@ -1625,8 +1628,16 @@ function applyRotation(animate){
     /* Stacking follows the rotation: whichever disc is nearest the
        front right now paints above all the others, and the disc sitting
        at the centre gets the topmost z-index of all. The playing record
-       stacks next, below only the centre disc. */
+       stacks next, below only the centre disc.
+       Phones run the side stacking the other way round (front disc and
+       playing record still on top): with 14 slots the outermost discs
+       (±77°) are thin slivers whose centres the ±51° discs would cover
+       under front-on-top stacking, leaving them visible but untappable.
+       Painting each phone disc above the neighbour one step nearer the
+       front keeps every visible disc's centre clear instead — the
+       overlap itself stays, as a carousel's should. */
     let z = Math.round(facing*1000)+1000;
+    if(window.innerWidth<=560 && facing > 0) z = 2000 - Math.round(facing*1000);
     if(state.playing && sng.t === state.selected && i !== frontSlot) z = 2500;
     if(i === frontSlot) z = 3000;
     discs[i].style.zIndex = String(z);
@@ -2635,7 +2646,7 @@ function refresh(){
 window.addEventListener("resize", ()=>{
   /* Crossing the phone/desktop breakpoint changes the slot count, so
      rebuild the ring; otherwise just refit the radius. */
-  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 9 : 36);
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 14 : 36);
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 });
@@ -2650,7 +2661,7 @@ const pullCord = $("#pullCord"), cordTag = $("#cordTag"),
       controlsCollapsible = $("#controlsCollapsible");
 let topCollapsed = false, cordSuppressClick = false;
 function refitRingAfterFold(){
-  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 9 : 36);
+  const want = Math.min(ringSongs.length, window.innerWidth<=560 ? 14 : 36);
   if(want && want !== slotCount){ renderRing(ringSongs); return; }
   applyRotation(false);
 }
