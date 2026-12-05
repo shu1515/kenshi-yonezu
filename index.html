@@ -96,11 +96,15 @@
   .seg{display:flex;background:var(--surface2);border:2px solid var(--ink);border-radius:0;padding:3px;
     box-shadow:3px 3px 0 var(--hard)}
   .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-weight:700;font-size:13.5px;
-    padding:6px 16px;border-radius:0;cursor:pointer;min-height:2.25rem}
+    padding:6px 16px;border-radius:0;cursor:pointer;min-height:2.25rem;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .seg button svg{width:14px;height:14px;display:block;flex:none}
   .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .mv-toggle{border:2px solid var(--ink);background:var(--surface);color:var(--ink2);font:inherit;
     font-weight:700;font-size:13.5px;padding:6px 16px;border-radius:0;cursor:pointer;min-height:2.25rem;
-    box-shadow:3px 3px 0 var(--hard)}
+    box-shadow:3px 3px 0 var(--hard);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .mv-toggle svg{width:15px;height:15px;display:block;flex:none}
   .mv-toggle[aria-pressed="true"]{background:#ff0033;border-color:#ff0033;color:#fff}
   select{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:0;
     font:inherit;font-size:13.5px;font-weight:500;padding:6px 12px;max-width:100%;
@@ -116,6 +120,14 @@
     #sortSel{flex:0 0 118px;min-width:0;padding:6px 8px}
     #viewSeg{max-width:100%}
     #viewSeg button{padding:6px 10px}
+  }
+  /* Smallest phones: the four view tabs keep their icons and drop
+     their text labels (aria-label still names each tab), so the
+     icon-ified seg stays on one row and the controls keep their
+     height. */
+  @media (max-width:560px){
+    #viewSeg button{padding:6px 9px}
+    #viewSeg button .seg-label{display:none}
   }
   .count-line{font-size:12.5px;color:var(--ink2);margin-top:8px}
   .count-line b{color:var(--ink)}
@@ -183,7 +195,8 @@
   .nav-btns{display:flex;gap:8px}
   .nav-btns button{width:40px;height:40px;border-radius:0;clip-path:var(--cut-s);border:2px solid var(--ink);
     background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer;line-height:1;
-    filter:drop-shadow(2px 2px 0 var(--hard))}
+    filter:drop-shadow(2px 2px 0 var(--hard));display:grid;place-items:center}
+  .nav-btns button svg{width:18px;height:18px;display:block}
   .ring-viewport{height:336px;position:relative;cursor:grab;touch-action:pan-y;overflow:visible;
     user-select:none;-webkit-user-select:none}
   .ring-viewport:active{cursor:grabbing}
@@ -312,6 +325,7 @@
   .p-links button{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:6px 13px;border-radius:0;
     border:2px solid var(--ink);font:inherit;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);cursor:pointer;
     box-shadow:2px 2px 0 var(--hard)}
+  .p-links button svg{width:11px;height:11px;display:block;flex:none}
   /* Narrow screens: one row cannot fit artwork + play + title + the
      link buttons, so split the player into two rows — artwork, play
      and the title/meta block share the first row (meta takes all the
@@ -328,7 +342,12 @@
     .p-imm{order:11;margin-left:auto}
   }
   @media (max-width:560px){ .p-links a.am{display:none}
-    .p-links{gap:5px} .p-links a,.p-links button{padding:6px 9px} }
+    .p-links{gap:5px} .p-links a,.p-links button{padding:6px 9px}
+    /* Icon-only for the three text buttons (歌詞/詳細/カード, named
+       by aria-label): the second player row is width-critical and
+       must not grow a third row just for the new icons. */
+    .p-links button span{display:none}
+    .p-links button{padding:6px 8px} }
 
   /* ---------- full playback panel (official Apple Music embed) ---------- */
   .btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -923,6 +942,44 @@
     background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
     background-size:280% 280%;
     animation:holoFlow 3.4s linear infinite}
+  /* ---------- rarity beyond the collection (棚 / 鑑賞 / 詳細) ---------- */
+  /* The same held-rarity dressing reaches the shelf sleeves, the
+     immersive disc and the detail modal, so a song reads the same
+     everywhere: レア = gold frame / glow, エピック = holographic
+     film, ノーマル = only the small 所持済み badge (the .rar-badge
+     in the markup), no frame change. Unowned items get none of it. */
+  .shelf-rar{margin-top:6px;min-height:1px}
+  .shelf-item.rar-rare .shelf-sleeve{border-color:#c9931b;
+    box-shadow:4px 4px 0 var(--hard),0 0 18px rgba(240,199,74,.55)}
+  .shelf-item.rar-rare .shelf-disc{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px rgba(227,185,60,.8),
+    0 0 22px rgba(240,199,74,.6),
+    0 0 44px rgba(240,199,74,.28)}
+  .shelf-item.rar-epic .shelf-sleeve{border-color:#9d8cff;
+    box-shadow:4px 4px 0 var(--hard),0 0 18px rgba(150,200,255,.55),0 0 30px rgba(255,150,220,.3)}
+  .shelf-item.rar-epic .shelf-disc{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px rgba(190,170,255,.85),
+    0 0 22px rgba(150,200,255,.55),
+    0 0 44px rgba(255,150,220,.3)}
+  .holo-sleeve{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.45;
+    mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 3.4s linear infinite}
+  .imm-disc.rar-rare,.immersive.is-playing .imm-disc.rar-rare{
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 3px rgba(227,185,60,.85),
+      0 0 44px rgba(240,199,74,.65),
+      0 0 96px rgba(240,199,74,.32)}
+  .imm-disc.rar-epic,.immersive.is-playing .imm-disc.rar-epic{
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 3px rgba(210,190,255,.85),
+      0 0 46px rgba(150,200,255,.6),
+      0 0 100px rgba(255,150,220,.38)}
+  .imm-rar{display:flex;justify-content:center;margin-top:14px}
+  .imm-rar[hidden]{display:none}
+  .d-rar{margin-top:10px}
+  .d-rar[hidden]{display:none}
   .card.unowned .vinyl{cursor:default}
   .card.unowned .vinyl:hover{transform:none}
   .card.unowned .rec-label{filter:grayscale(1) brightness(.38) contrast(.92)}
@@ -931,6 +988,7 @@
     .gacha-disc.rar-rare .gacha-fx{animation:none;opacity:.7}
     .gacha-disc.rar-epic .gacha-fx{animation:none}
     .holo-fx{animation:none}
+    .holo-sleeve{animation:none}
     .rar-badge.r-epic{animation:none}
     .fx-flash.on{animation:none;opacity:0}
   }
@@ -970,7 +1028,8 @@
   .imm-ctrls{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:24px}
   .imm-nav{width:52px;height:52px;border-radius:0;clip-path:var(--cut-s);border:2px solid #f6efdd;
     background:rgba(18,14,10,.55);color:#f6efdd;font-size:24px;line-height:1;cursor:pointer;
-    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55));display:grid;place-items:center}
+  .imm-nav svg{width:22px;height:22px;display:block}
   .imm-play{width:68px;height:68px;border-radius:0;clip-path:var(--cut-s);border:2px solid #14100c;
     background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;
     filter:drop-shadow(4px 4px 0 rgba(0,0,0,.55))}
@@ -1030,11 +1089,11 @@
         <input id="q" type="search" placeholder="曲名で検索（例：Lemon、感電）" autocomplete="off" />
       </label>
       <div class="seg" role="group" aria-label="種別で絞り込み">
-        <button type="button" data-type="all" aria-pressed="true">すべて</button>
-        <button type="button" data-type="album" aria-pressed="false">アルバム</button>
-        <button type="button" data-type="single" aria-pressed="false">シングル</button>
+        <button type="button" data-type="all" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="4" height="4"/><rect x="10" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="16.5" y="10" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="10" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg>すべて</button>
+        <button type="button" data-type="album" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>アルバム</button>
+        <button type="button" data-type="single" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>シングル</button>
       </div>
-      <button type="button" id="mvToggle" class="mv-toggle" aria-pressed="false">MVあり</button>
+      <button type="button" id="mvToggle" class="mv-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M10.3 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>MVあり</button>
       <select id="releaseSel" aria-label="作品で絞り込み"></select>
       <select id="sortSel" aria-label="並び替え">
         <option value="feat">おすすめ順</option>
@@ -1043,10 +1102,10 @@
         <option value="title">曲名順</option>
       </select>
       <div class="seg" role="group" aria-label="一覧の表示切替" id="viewSeg">
-        <button type="button" data-view="grid" aria-pressed="true">グリッド</button>
-        <button type="button" data-view="timeline" aria-pressed="false">年表</button>
-        <button type="button" data-view="shelf" aria-pressed="false">棚</button>
-        <button type="button" data-view="collection" aria-pressed="false">コレクション</button>
+        <button type="button" data-view="grid" aria-pressed="true" aria-label="グリッド表示"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="seg-label">グリッド</span></button>
+        <button type="button" data-view="timeline" aria-pressed="false" aria-label="年表表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17"/><path d="M8 2.8V6.5M16 2.8V6.5"/></svg><span class="seg-label">年表</span></button>
+        <button type="button" data-view="shelf" aria-pressed="false" aria-label="レコード棚表示"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="7" width="3.4" height="11"/><rect x="10.3" y="5" width="3.4" height="13"/><rect x="15.6" y="7" width="3.4" height="11"/><rect x="3" y="19.4" width="18" height="2.2"/></svg><span class="seg-label">棚</span></button>
+        <button type="button" data-view="collection" aria-pressed="false" aria-label="コレクション表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13V20h-13z"/><path d="M5.5 3.5v16"/><path d="M9 7.5h6M9 11h6"/></svg><span class="seg-label">コレクション</span></button>
       </div>
     </div>
     </div>
@@ -1072,8 +1131,8 @@
       <div class="stage-head">
         <h2>円盤セレクター</h2>
         <div class="nav-btns">
-          <button type="button" id="prevBtn" aria-label="前の曲">‹</button>
-          <button type="button" id="nextBtn" aria-label="次の曲">›</button>
+          <button type="button" id="prevBtn" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+          <button type="button" id="nextBtn" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
         </div>
       </div>
       <div class="ring-viewport" id="viewport">
@@ -1121,8 +1180,8 @@
     <h3 id="lyricTitle">—</h3>
     <p class="modal-text">歌詞の全文は公式の掲載先で確認できます。</p>
     <div class="modal-links">
-      <a class="btn primary" id="lyricApple" href="#" target="_blank" rel="noopener">Apple Musicで歌詞を見る</a>
-      <a class="btn" id="lyricSearch" href="#" target="_blank" rel="noopener">「曲名＋歌詞」で検索する</a>
+      <a class="btn primary" id="lyricApple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>Apple Musicで歌詞を見る</a>
+      <a class="btn" id="lyricSearch" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>「曲名＋歌詞」で検索する</a>
     </div>
   </div>
 </div>
@@ -1133,6 +1192,7 @@
     <button type="button" class="modal-x" data-close-detail aria-label="閉じる">×</button>
     <p class="modal-kicker">曲の詳細</p>
     <h3 id="dTitle">—</h3>
+    <div class="d-rar" id="dRarity" hidden></div>
     <dl class="d-facts">
       <div><dt>リリース</dt><dd id="dDate"></dd></div>
       <div><dt>収録作品</dt><dd id="dRelease"></dd></div>
@@ -1141,9 +1201,9 @@
     <p class="detail-text" id="dText"></p>
     <p class="d-src">出典：<a id="dSrc" href="#" target="_blank" rel="noopener"></a></p>
     <div class="modal-links">
-      <button type="button" class="btn primary" id="dPlay">試聴する</button>
-      <button type="button" class="btn" id="dCard">シェアカードを作る</button>
-      <a class="btn" id="dApple" href="#" target="_blank" rel="noopener">Apple Musicで開く</a>
+      <button type="button" class="btn primary" id="dPlay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>試聴する</button>
+      <button type="button" class="btn" id="dCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18.5 4.8-4.8 3 3 2.7-2.7 3.5 3.5"/></svg>シェアカードを作る</button>
+      <a class="btn" id="dApple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>Apple Musicで開く</a>
     </div>
   </div>
 </div>
@@ -1157,8 +1217,8 @@
     <canvas id="cardCanvas" width="1080" height="1350"></canvas>
     <p class="card-status" id="cardStatus" role="status">カードを作成しています…</p>
     <div class="modal-links">
-      <a class="btn primary is-disabled" id="cardDownload" href="#" download>PNGで保存する</a>
-      <button type="button" class="btn" data-close-card>閉じる</button>
+      <a class="btn primary is-disabled" id="cardDownload" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5m0 0 4-4m-4 4-4-4"/><path d="M4 19.5h16"/></svg>PNGで保存する</a>
+      <button type="button" class="btn" data-close-card><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
     </div>
     <p class="modal-text card-note">画像はこの端末の中で作成されます。外部に送信されることはありません。</p>
   </div>
@@ -1187,14 +1247,14 @@
     <p class="gacha-note" id="gachaNote" hidden>いまの絞り込みでは曲が0件なので、ガチャを回せません。<br />検索や絞り込みを変えてから、もう一度開いてください。</p>
     <div class="modal-links">
       <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
-      <button type="button" class="btn" id="gachaAgain" hidden>もう一度回す</button>
-      <button type="button" class="btn" id="gachaCollection">コレクションを見る</button>
+      <button type="button" class="btn" id="gachaAgain" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.2 3.4v4h-4"/></svg>もう一度回す</button>
+      <button type="button" class="btn" id="gachaCollection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13V20h-13z"/><path d="M5.5 3.5v16"/><path d="M9 7.5h6M9 11h6"/></svg>コレクションを見る</button>
     </div>
     <div class="gacha-multi" id="gachaMulti">
       <p class="gacha-multi-label">多連ガチャ ― ダブりポイントを消費</p>
       <div class="gacha-multi-btns">
-        <button type="button" class="btn" id="gacha10">10連ガチャ（10pt）</button>
-        <button type="button" class="btn" id="gacha100">100連ガチャ（100pt）</button>
+        <button type="button" class="btn" id="gacha10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>10連ガチャ（10pt）</button>
+        <button type="button" class="btn" id="gacha100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>100連ガチャ（100pt）</button>
       </div>
       <p class="gacha-shortage" id="gachaShortage" hidden></p>
     </div>
@@ -1202,8 +1262,8 @@
       <div class="gacha-multi-summary" id="gachaMultiSummary"></div>
       <div class="gacha-multi-grid" id="gachaMultiGrid"></div>
       <div class="gacha-multi-actions">
-        <button type="button" class="btn primary" id="gachaMultiAgain">もう一度</button>
-        <button type="button" class="btn" id="gachaMultiClose">閉じる</button>
+        <button type="button" class="btn primary" id="gachaMultiAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.2 3.4v4h-4"/></svg><span>もう一度</span></button>
+        <button type="button" class="btn" id="gachaMultiClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
       </div>
       <p class="gacha-multi-hint">曲をタップすると、その曲を選択して閉じます</p>
     </div>
@@ -1227,15 +1287,17 @@
   <div class="imm-inner">
     <div class="imm-disc" id="immDisc">
       <span class="rec-in"><img class="rec-label" id="immArt" data-hi="1" alt="" /><span class="hole"></span></span>
+      <span class="holo-fx" id="immHolo" hidden aria-hidden="true"></span>
     </div>
     <p class="imm-title" id="immTitle">—</p>
+    <div class="imm-rar" id="immRarity" hidden></div>
     <p class="imm-meta" id="immMeta"></p>
     <div class="imm-bar"><i id="immBarFill"></i></div>
     <div class="wave imm-wave" id="immWave" aria-hidden="true" title="タップした位置から再生"></div>
     <div class="imm-ctrls">
-      <button type="button" class="imm-nav" id="immPrev" aria-label="前の曲">‹</button>
+      <button type="button" class="imm-nav" id="immPrev" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
       <button type="button" class="imm-play" id="immPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-      <button type="button" class="imm-nav" id="immNext" aria-label="次の曲">›</button>
+      <button type="button" class="imm-nav" id="immNext" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
     </div>
   </div>
   <div class="float-layer" id="immFloat" aria-hidden="true"></div>
@@ -1371,6 +1433,34 @@ const audio = $("#audio");
 const state = { q:"", type:"all", release:"all", sort:"feat", mv:false, view:"grid", selected:null, playing:false };
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+/* Small stroke icons in the same pixel-chrome family, for the
+   buttons that used to be text-only (Apple Music / 歌詞 / 詳細 /
+   カード / MV / フルで聴く / もう一度). Meanings: note = music
+   service, page = lyrics text, i = details, picture = share card,
+   play-in-frame = MV, headphones = full listen, loop = again. */
+const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>';
+const ICON_LYRIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4"/><path d="M10 12.5h5M10 16h5"/></svg>';
+const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2V16"/><path d="M12 7.8h.01"/></svg>';
+const ICON_CARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18.5 4.8-4.8 3 3 2.7-2.7 3.5 3.5"/></svg>';
+const ICON_MV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M10.3 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>';
+const ICON_HEADPHONES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15v-2.2a7.5 7.5 0 0 1 15 0V15"/><rect x="3.2" y="13.8" width="4" height="6.7"/><rect x="16.8" y="13.8" width="4" height="6.7"/></svg>';
+const ICON_AGAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.2 3.4v4h-4"/></svg>';
+/* ---------- held rarity (ガチャの所持レアリティ) ---------- */
+/* The collection map (title -> best rank 1/2/3) is loaded in the
+   gacha section below; these helpers are only *called* at render
+   time, after that load has run. One source of truth for how a
+   held rank dresses a card / sleeve / disc, shared by the grid,
+   the shelf, the collection, the immersive view and the detail
+   modal: rank 3 = エピック (holo), 2 = レア (gold), 1 = ノーマル
+   (just the small 所持済み badge), 0 = unowned (no dressing). */
+function heldRank(title){ return collection[title] || 0; }
+function rarClsFor(rank){ return rank===3 ? " rar-epic" : rank===2 ? " rar-rare" : ""; }
+function rarBadgeHtml(rank){
+  if(rank===3) return '<span class="rar-badge sm r-epic">エピック</span>';
+  if(rank===2) return '<span class="rar-badge sm r-rare">レア</span>';
+  if(rank===1) return '<span class="rar-badge sm r-normal">✓ 所持済み</span>';
+  return "";
+}
 function artUrl(s, size){ return s.art.replace("600x600bb.jpg", size+"x"+size+"bb.jpg"); }
 /* Hi-res jacket fallback: if an enlarged jacket URL fails, fall back to the 600px original. */
 document.addEventListener("error", e=>{
@@ -1422,16 +1512,20 @@ function renderGrid(list){
     const sel = state.selected===s.t ? " selected":"";
     const playing = state.selected===s.t && state.playing ? " playing":"";
     const yt = ytUrl(s);
-    return '<article class="card'+sel+'">' +
+    const rank = heldRank(s.t);
+    return '<article class="card'+sel+rarClsFor(rank)+'">' +
       '<button type="button" class="vinyl'+playing+'" data-select="'+escapeHtml(s.t)+'" style="--tint:'+(s.c||"#3a3a40")+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
-        '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,1200)+'" alt="'+escapeHtml(s.r)+' のジャケット" /><span class="hole"></span></span></button>' +
+        '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,1200)+'" alt="'+escapeHtml(s.r)+' のジャケット" /><span class="hole"></span></span>' +
+        (rank===3 ? '<span class="holo-fx" aria-hidden="true"></span>' : '') +
+      '</button>' +
       '<h3>'+escapeHtml(s.t)+'</h3>' +
       '<div class="meta">'+escapeHtml(s.r)+' ・ '+s.y+'年<span class="tag">'+(s.rt==="album"?"アルバム":"シングル")+'</span></div>' +
+      (rank ? '<div class="card-rar">'+rarBadgeHtml(rank)+'</div>' : '') +
       '<div class="acts">' +
         '<button type="button" class="mini play'+(state.selected===s.t&&state.playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(state.selected===s.t&&state.playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
-        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_PLAY+'<span>MV</span></a>' : '') +
-        '<a class="mini" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' +
-        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_MV+'<span>MV</span></a>' : '') +
+        '<a class="mini" href="'+s.apple+'" target="_blank" rel="noopener">'+ICON_NOTE+'<span>Apple Music</span></a>' +
+        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">'+ICON_INFO+'<span>詳細</span></button>' +
       '</div></article>';
   }).join("");
   $("#empty").hidden = list.length>0;
@@ -1465,7 +1559,7 @@ function renderTimeline(list){
           '<div class="tl-meta">'+escapeHtml(s.r)+(d&&d.tie ? ' ・ '+escapeHtml(d.tie) : '')+'</div></div>' +
           '<div class="tl-acts">' +
             '<button type="button" class="mini play'+(playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
-            '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+            '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">'+ICON_INFO+'<span>詳細</span></button>' +
           '</div></div>';
       }).join("") + '</div></div>';
   }).join("");
@@ -1478,18 +1572,24 @@ function renderShelf(list){
   shelf.innerHTML = list.map(s=>{
     const sel = state.selected===s.t;
     const playing = sel && state.playing;
-    return '<div class="shelf-item'+(sel?" selected":"")+'">' +
+    const rank = heldRank(s.t);
+    return '<div class="shelf-item'+(sel?" selected":"")+rarClsFor(rank)+'">' +
       '<div class="shelf-sleeve-wrap">' +
         '<button type="button" class="shelf-disc vinyl'+(playing?" playing":"")+'" data-select="'+escapeHtml(s.t)+'" style="--tint:'+(s.c||"#3a3a40")+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴" tabindex="-1">' +
-          '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="" /><span class="hole"></span></span></button>' +
+          '<span class="rec-in"><img class="rec-label" loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="" /><span class="hole"></span></span>' +
+          (rank===3 ? '<span class="holo-fx" aria-hidden="true"></span>' : '') +
+        '</button>' +
         '<button type="button" class="shelf-sleeve" data-select="'+escapeHtml(s.t)+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
-          '<img loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="'+escapeHtml(s.r)+' のジャケット" /></button>' +
+          '<img loading="lazy" data-hi="1" src="'+artUrl(s,600)+'" alt="'+escapeHtml(s.r)+' のジャケット" />' +
+          (rank===3 ? '<span class="holo-sleeve" aria-hidden="true"></span>' : '') +
+        '</button>' +
       '</div>' +
       '<div class="shelf-title">'+escapeHtml(s.t)+'</div>' +
       '<div class="shelf-meta">'+escapeHtml(s.r)+' ・ '+s.y+'年</div>' +
+      (rank ? '<div class="shelf-rar">'+rarBadgeHtml(rank)+'</div>' : '') +
       '<div class="shelf-acts">' +
         '<button type="button" class="mini play'+(playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
-        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">'+ICON_INFO+'<span>詳細</span></button>' +
       '</div></div>';
   }).join("");
   $("#empty").hidden = list.length>0;
@@ -1540,9 +1640,8 @@ function renderCollection(){
     }
     const sel = state.selected===s.t ? " selected":"";
     const playing = state.selected===s.t && state.playing ? " playing":"";
-    const rarCls = best===3 ? " rar-epic" : best===2 ? " rar-rare" : "";
-    const rarBadge = best===3 ? '<span class="rar-badge sm r-epic">エピック</span>'
-                   : best===2 ? '<span class="rar-badge sm r-rare">レア</span>' : '';
+    const rarCls = rarClsFor(best);
+    const rarBadge = rarBadgeHtml(best);
     const yt = ytUrl(s);
     return '<article class="card'+sel+rarCls+'">' +
       '<button type="button" class="vinyl'+playing+'" data-select="'+escapeHtml(s.t)+'" style="--tint:'+(s.c||"#3a3a40")+'" aria-label="'+escapeHtml(s.t)+' を選択して試聴">' +
@@ -1554,8 +1653,8 @@ function renderCollection(){
       '<div class="card-rar">'+rarBadge+'</div>' +
       '<div class="acts">' +
         '<button type="button" class="mini play'+(state.selected===s.t&&state.playing?" on":"")+'" data-play="'+escapeHtml(s.t)+'">'+(state.selected===s.t&&state.playing?ICON_PAUSE+"<span>停止</span>":ICON_PLAY+"<span>試聴</span>")+'</button>' +
-        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_PLAY+'<span>MV</span></a>' : '') +
-        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">詳細</button>' +
+        (yt ? '<a class="mini yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_MV+'<span>MV</span></a>' : '') +
+        '<button type="button" class="mini" data-detail="'+escapeHtml(s.t)+'">'+ICON_INFO+'<span>詳細</span></button>' +
       '</div></article>';
   }).join("");
   $("#empty").hidden = true;
@@ -1724,12 +1823,12 @@ function applyRotation(animate){
   const yt = ytUrl(s);
   $("#frontActions").innerHTML =
     '<button type="button" class="btn primary" id="frontPlay" data-ftitle="'+escapeHtml(s.t)+'">'+(state.selected===s.t&&state.playing?ICON_PAUSE+"<span>試聴を止める</span>":ICON_PLAY+"<span>試聴する</span>")+'</button>' +
-    (yt ? '<a class="btn" href="'+yt+'" target="_blank" rel="noopener">YouTubeでMVを見る</a>'
-        : '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">Apple Musicで聴く</a>') +
-    (yt ? '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' : '') +
-    '<button type="button" class="btn" id="frontLyric">歌詞</button>' +
-    '<button type="button" class="btn" id="frontDetail">詳細</button>' +
-    '<button type="button" class="btn" id="frontFull" aria-expanded="'+(fullOpen?"true":"false")+'">フルで聴く（Apple Music）</button>';
+    (yt ? '<a class="btn" href="'+yt+'" target="_blank" rel="noopener">'+ICON_MV+'<span>YouTubeでMVを見る</span></a>'
+        : '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">'+ICON_NOTE+'<span>Apple Musicで聴く</span></a>') +
+    (yt ? '<a class="btn" href="'+s.apple+'" target="_blank" rel="noopener">'+ICON_NOTE+'<span>Apple Music</span></a>' : '') +
+    '<button type="button" class="btn" id="frontLyric">'+ICON_LYRIC+'<span>歌詞</span></button>' +
+    '<button type="button" class="btn" id="frontDetail">'+ICON_INFO+'<span>詳細</span></button>' +
+    '<button type="button" class="btn" id="frontFull" aria-expanded="'+(fullOpen?"true":"false")+'">'+ICON_HEADPHONES+'<span>フルで聴く（Apple Music）</span></button>';
   const fp = $("#frontPlay");
   if(fp) fp.addEventListener("click", ()=>togglePlay(s.t));
   const fl = $("#frontLyric");
@@ -1899,6 +1998,10 @@ function openDetail(s){
   detailTitle = s.t;
   const d = DETAILS[s.t] || {};
   $("#dTitle").textContent = s.t;
+  /* Held rarity, same badge as the cards: shown only when owned. */
+  const dRank = heldRank(s.t);
+  const dRar = $("#dRarity");
+  if(dRar){ dRar.innerHTML = rarBadgeHtml(dRank); dRar.hidden = !dRank; }
   $("#dDate").textContent = RELEASE_DATE[s.r] || (s.y + "年");
   $("#dRelease").textContent = s.r + "（" + (s.rt==="album" ? "アルバム" : "シングル") + "）";
   $("#dTieRow").style.display = d.tie ? "" : "none";
@@ -2120,11 +2223,11 @@ function selectSong(title, autoplay){
   $("#pSub").textContent = s.r + " ・ " + s.y + "年" + (fmtDur(s.ms)?" ・ "+fmtDur(s.ms):"") + " ・ 30秒プレビュー";
   const yt = ytUrl(s);
   $("#pLinks").innerHTML =
-    (yt ? '<a class="yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_PLAY+'<span>MV</span></a>' : '') +
-    '<a class="am" href="'+s.apple+'" target="_blank" rel="noopener">Apple Music</a>' +
-    '<button type="button" id="pLyric">歌詞</button>' +
-    '<button type="button" id="pDetail">詳細</button>' +
-    '<button type="button" id="pCard">カード</button>';
+    (yt ? '<a class="yt" href="'+yt+'" target="_blank" rel="noopener">'+ICON_MV+'<span>MV</span></a>' : '') +
+    '<a class="am" href="'+s.apple+'" target="_blank" rel="noopener">'+ICON_NOTE+'<span>Apple Music</span></a>' +
+    '<button type="button" id="pLyric" aria-label="歌詞を見る">'+ICON_LYRIC+'<span>歌詞</span></button>' +
+    '<button type="button" id="pDetail" aria-label="曲の詳細を見る">'+ICON_INFO+'<span>詳細</span></button>' +
+    '<button type="button" id="pCard" aria-label="シェアカードを作る">'+ICON_CARD+'<span>カード</span></button>';
   const plb = $("#pLyric");
   if(plb) plb.addEventListener("click", ()=>openLyrics(s));
   const pdb = $("#pDetail");
@@ -2800,6 +2903,17 @@ let immOpen = false;
 function syncImmersive(){
   const s = currentSong(); if(!s) return;
   $("#immTitle").textContent = s.t;
+  /* Held rarity on the big disc: gold ring for レア, holo film +
+     ring for エピック, small badge only for ノーマル. */
+  const iRank = heldRank(s.t);
+  const iDisc = $("#immDisc");
+  if(iDisc){
+    iDisc.classList.toggle("rar-rare", iRank===2);
+    iDisc.classList.toggle("rar-epic", iRank===3);
+  }
+  const iHolo = $("#immHolo"); if(iHolo) iHolo.hidden = iRank!==3;
+  const iRar = $("#immRarity");
+  if(iRar){ iRar.innerHTML = rarBadgeHtml(iRank); iRar.hidden = !iRank; }
   $("#immMeta").textContent = s.r + " ・ " + s.y + "年" + (fmtDur(s.ms) ? " ・ " + fmtDur(s.ms) : "") + " ・ 30秒プレビュー";
   const art = $("#immArt");
   art.dataset.hi = "1"; delete art.dataset.fb;
@@ -2899,7 +3013,7 @@ function updateMultiButtons(){
   b100.disabled = busy || empty || dupPoints < 100;
   const again = $("#gachaMultiAgain");
   if(again && gachaMultiCount){
-    again.textContent = "もう一度 " + gachaMultiCount + "連を回す（" + gachaMultiCount + "pt）";
+    again.innerHTML = ICON_AGAIN + "<span>もう一度 " + gachaMultiCount + "連を回す（" + gachaMultiCount + "pt）</span>";
     again.disabled = busy || empty || dupPoints < gachaMultiCount;
   }
   if(!sh) return;
@@ -3012,7 +3126,10 @@ function gachaFinish(target){
     $("#gachaStatus").textContent = "ダブり！ +" + gain + "pt ゲット";
   }
   updateGachaPoints();
-  if(state.view === "collection") renderCollection();
+  /* selectSong above rendered the list BEFORE this draw settled,
+     so render once more now that the held rarity is final. */
+  if(state.view === "collection") renderCollection(); else renderList(filtered());
+  if(immOpen) syncImmersive();
   /* Landing effects: the usual channel zap for ノーマル / レア;
      エピック gets the zap plus a full-screen prism flash. */
   zap();
@@ -3084,6 +3201,11 @@ function showMultiResults(count, cost, results, totalGain, newCounts){
   const grid = $("#gachaMultiGrid");
   if(grid) grid.scrollTop = 0;
   updateGachaPoints();
+  /* The draws above changed held rarities: refresh the list behind
+     the modal (and the immersive view, if open) right away, not
+     only when the collection view happens to be showing. */
+  if(state.view === "collection") renderCollection(); else renderList(filtered());
+  if(immOpen) syncImmersive();
   zap();
   if(results.some(function(r){ return r.rarity === "epic"; })) flashScreen();
   w.scrollIntoView({ block:"nearest", behavior: reduceMotionMq.matches ? "auto" : "smooth" });
@@ -3219,6 +3341,11 @@ function closeGacha(){
   gachaBusy = false;
   gachaMultiSpinning = false;
   m.hidden = true;
+  /* Back on the main screen, held rarities must already be current:
+     re-render the list (whichever view is showing) and re-sync the
+     immersive view if it is open underneath. */
+  renderList(filtered());
+  if(immOpen) syncImmersive();
 }
 document.querySelectorAll("[data-close-gacha]").forEach(el=>el.addEventListener("click", closeGacha));
 /* Instant skip: a click / tap anywhere on the gacha card that is
