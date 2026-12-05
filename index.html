@@ -800,8 +800,28 @@
     .player-in{gap:8px}
     .p-links a,.p-links button{padding:5px 7px}
   }
-  .gacha-card{max-width:440px;max-height:calc(100vh - 36px);overflow-y:auto}
-  .gacha-disc{position:relative;width:min(216px,58vw);aspect-ratio:1;margin:20px auto 0;border-radius:50%;
+  /* Fixed frame: the card is one fixed height in every state
+     (menu / spinning / single result / multi results) — a flex
+     column of kicker, flexible stage, then the draw buttons
+     pinned to the bottom — so the disc and the シングル / 10連 /
+     100連 buttons sit at exactly the same coordinates whatever
+     the stage shows, and one spot can be tapped over and over. */
+  .gacha-card{max-width:440px;width:100%;height:min(800px,calc(100vh - 24px));height:min(800px,calc(100dvh - 24px));
+    display:flex;flex-direction:column;overflow:hidden;padding:22px 22px 16px}
+  .gacha-card>.modal-kicker{flex:none}
+  .gacha-stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column}
+  .gacha-single{position:relative;display:flex;flex-direction:column;height:100%;min-height:0}
+  /* Result-only pieces keep their slots in the menu state too:
+     再生する stays laid out (invisible, so unclickable) and the
+     badge row never collapses — nothing below them ever moves. */
+  .gacha-card .modal-links{flex:none;margin-top:auto;padding-top:12px}
+  .gacha-card #gachaPlay[hidden]{display:inline-flex;visibility:hidden}
+  /* The disc zone is the one flexible part of the single view:
+     it absorbs whatever height the viewport leaves, so the disc
+     (capped at 216px) shrinks on short screens while every slot
+     below it keeps its fixed height and position. */
+  .gacha-disc-zone{flex:1 1 auto;min-height:96px;display:flex;justify-content:center;align-items:flex-start;padding-top:8px}
+  .gacha-disc{position:relative;height:100%;max-height:216px;max-width:100%;aspect-ratio:1;margin:0 auto;flex:none;border-radius:50%;
     overflow:hidden;background:#0b0b0d;
     box-shadow:0 14px 30px rgba(0,0,0,.32),
       0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
@@ -817,16 +837,23 @@
       0 0 64px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent);
     animation:gachaPop .45s ease both}
   @keyframes gachaPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
-  .gacha-song{font-size:23px;font-weight:900;line-height:1.4;margin:18px 0 0;min-height:1.4em}
-  .gacha-meta{color:var(--ink2);font-size:12.5px;margin:4px 0 0;min-height:1.2em}
-  .gacha-status{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;margin:12px 0 0;min-height:1.2em}
-  .gacha-skip-hint{color:var(--ink2);font-size:11px;font-weight:700;letter-spacing:.14em;margin:8px 0 0;min-height:1.2em;
+  .gacha-song{font-size:22px;font-weight:900;line-height:1.32;margin:14px 0 0;height:60px;flex:none;
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .gacha-meta{color:var(--ink2);font-size:12.5px;margin:4px 0 0;height:18px;line-height:18px;flex:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gacha-status{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;margin:10px 0 0;height:18px;line-height:18px;flex:none}
+  .gacha-skip-hint{color:var(--ink2);font-size:11px;font-weight:700;letter-spacing:.14em;margin:6px 0 0;height:16px;line-height:16px;flex:none;
     animation:gachaSkipBlink 1.1s steps(2,end) infinite}
-  .gacha-skip-hint[hidden]{display:none}
+  .gacha-skip-hint[hidden]{visibility:hidden}
   @keyframes gachaSkipBlink{0%{opacity:.95}50%{opacity:.45}100%{opacity:.95}}
   .gacha-card.is-spinning{cursor:pointer}
   .gacha-card.is-spinning .gacha-disc{cursor:pointer}
-  .gacha-note{color:var(--accent);font-size:12.5px;font-weight:700;line-height:1.8;margin:14px 0 0}
+  /* The empty-list note floats over the stage instead of taking
+     flow space, so even that state keeps the same frame. */
+  .gacha-note{position:absolute;left:2px;right:2px;top:42%;transform:translateY(-50%);z-index:6;margin:0;
+    color:var(--accent);font-size:12.5px;font-weight:700;line-height:1.8;
+    background:var(--surface);border:2px solid var(--ink);padding:10px 12px;box-shadow:3px 3px 0 var(--hard)}
+  .gacha-note[hidden]{display:none}
   @media (prefers-reduced-motion: reduce){
     .p-gacha:active{transform:none}
     .gacha-disc.spinning .rec-in{animation:none}
@@ -875,7 +902,7 @@
   }
   /* rarity / NEW / dup badges, shared by the gacha result and the
      collection cards */
-  .rar-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:900;letter-spacing:.14em;
+  .rar-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;letter-spacing:.14em;
     line-height:1;padding:5px 13px;border:2px solid var(--ink);border-radius:0;
     box-shadow:2px 2px 0 var(--hard);background:var(--surface2);color:var(--ink)}
   .rar-badge.r-normal{background:var(--surface2);color:var(--ink2)}
@@ -886,24 +913,41 @@
   .rar-badge.b-new{background:var(--accent);color:#fff}
   .rar-badge.b-dup{background:var(--surface);color:var(--ink2)}
   .rar-badge.sm{font-size:10.5px;padding:3px 9px}
-  .gacha-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-  .gacha-badges[hidden]{display:none}
-  .gacha-points{color:var(--ink2);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:10px 0 0}
+  /* The held mark is a pixel star (ICON_STAR in the JS), sized to
+     sit in the badge / on the disc tag without moving any layout. */
+  .rar-badge .px-star{width:12px;height:11px;flex:none}
+  .rar-badge.sm .px-star{width:10px;height:9px}
+  .gacha-badges{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px;height:26px;flex:none}
+  .gacha-badges[hidden]{display:flex;visibility:hidden}
+  .gacha-points{color:var(--ink2);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:8px 0 0;height:19px;line-height:19px;flex:none}
   .gacha-points b{color:var(--gold);font-size:14px}
-  .gacha-odds{color:var(--ink2);font-size:11px;letter-spacing:.06em;margin:4px 0 0}
+  .gacha-odds{color:var(--ink2);font-size:11px;letter-spacing:.06em;margin:3px 0 0;height:16px;line-height:16px;flex:none}
   /* ---------- multi gacha (10連 / 100連) ---------- */
-  .gacha-multi{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
-  .gacha-multi-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink2);margin:0 0 9px;text-align:center}
-  .gacha-multi-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .gacha-multi{flex:none;margin-top:12px;border-top:2px dashed var(--line);padding-top:12px}
+  .gacha-multi-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink2);margin:0 0 8px;text-align:center;height:17px;line-height:17px;overflow:hidden}
+  /* Fixed two-row grid at every width: シングル spans the top row
+     (the big repeat-tap target), 10連 / 100連 share the row below.
+     The arrangement never re-wraps, so the buttons' coordinates
+     are a property of the frame, not of the state or the width. */
+  .gacha-multi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gacha-multi-btns .btn{height:44px;justify-content:center;white-space:nowrap;padding:6px 8px}
+  #gachaSingle{grid-column:1/-1}
   .gacha-multi-btns .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
   .gacha-multi-btns .btn:disabled:active{transform:none}
-  .gacha-shortage{color:var(--accent);font-size:12px;font-weight:700;line-height:1.7;margin:9px 0 0;text-align:center}
-  .gacha-multi-results{margin-top:14px;text-align:left}
+  .gacha-shortage{color:var(--accent);font-size:12px;font-weight:700;line-height:20px;height:20px;margin:7px 0 0;text-align:center;white-space:nowrap;overflow:hidden}
+  .gacha-shortage[hidden]{display:block;visibility:hidden}
+  /* Multi results fill the same stage the single view fills; the
+     grid scrolls inside its fixed region and the summary / close
+     row stay put, so the frame and the draw buttons below the
+     stage never move. */
+  .gacha-multi-results{display:flex;flex-direction:column;height:100%;min-height:0;text-align:left}
+  .gacha-multi-results[hidden]{display:none}
+  .gacha-multi-summary{flex:none}
   .gacha-multi-summary{background:var(--surface2);border:2px solid var(--ink);padding:10px 12px;
     font-size:12.5px;font-weight:700;line-height:1.95;letter-spacing:.03em;box-shadow:2px 2px 0 var(--hard)}
   .gacha-multi-summary b{color:var(--gold);font-size:14px}
-  .gacha-multi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
-    max-height:46vh;overflow-y:auto;padding:4px 2px 6px;margin-top:10px;-webkit-overflow-scrolling:touch}
+  .gacha-multi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:1 1 auto;min-height:0;align-content:start;
+    overflow-y:auto;padding:4px 2px 6px;margin-top:10px;-webkit-overflow-scrolling:touch}
   .gm-item{background:var(--surface);border:2px solid var(--ink);padding:7px 4px 6px;cursor:pointer;
     font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;
     box-shadow:2px 2px 0 var(--hard);color:var(--ink)}
@@ -930,13 +974,61 @@
     opacity:.5;mix-blend-mode:screen;
     background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
     background-size:280% 280%;animation:holoFlow 2.8s linear infinite}
-  .gacha-multi-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .gacha-multi-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;flex:none}
   .gacha-multi-actions .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
   .gacha-multi-actions .btn:disabled:active{transform:none}
-  .gacha-multi-hint{color:var(--ink2);font-size:11px;text-align:center;margin:8px 0 0;letter-spacing:.05em}
+  .gacha-multi-hint{color:var(--ink2);font-size:11px;text-align:center;margin:8px 0 0;letter-spacing:.05em;flex:none}
   @media (max-width:560px){
-    .gacha-multi-grid{grid-template-columns:repeat(4,1fr);max-height:44vh;gap:6px}
-    .gacha-multi-btns .btn{flex:1 1 140px;padding:9px 8px;font-size:12.5px}
+    .gacha-multi-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+    .gacha-multi-btns .btn{font-size:12px;padding:6px 4px}
+  }
+  @media (max-width:400px){
+    .gacha-multi-btns .btn{font-size:11px;gap:5px}
+    .gacha-multi-btns .btn svg{width:13px;height:13px}
+  }
+  /* Shorter viewports: the same fixed frame, tightened — smaller
+     disc cap, a slimmer song slot and buttons — so the card still
+     fits the screen height with no scrolling. */
+  @media (max-height:740px){
+    .gacha-card{padding:18px 18px 12px}
+    .gacha-disc{max-height:188px}
+    .gacha-disc-zone{min-height:84px}
+    .gacha-song{font-size:20px;height:54px;margin-top:10px}
+    .gacha-multi-btns .btn{height:40px}
+    .gacha-card .modal-links .btn{min-height:2.25rem;padding:7px 14px}
+  }
+  @media (max-height:640px){
+    .gacha-disc{max-height:148px}
+    .gacha-disc-zone{min-height:72px}
+    .gacha-song{font-size:16px;height:44px;margin-top:8px}
+    .gacha-odds{display:none}
+    .gacha-badges{margin-top:6px}
+    .gacha-status{margin-top:6px}
+  }
+  /* Very short screens (landscape phones): the frame stays fixed
+     and every slot compresses further — smaller disc cap, a
+     two-line song slot at a smaller size, slimmer buttons — so
+     the card still fits the screen height with no scrolling and
+     the draw buttons keep their coordinates. */
+  @media (max-height:520px){
+    .gacha-card{padding:12px 16px 10px}
+    .gacha-card>.modal-kicker{font-size:11px}
+    .gacha-disc{max-height:110px}
+    .gacha-disc-zone{min-height:0;padding-top:2px}
+    .gacha-song{font-size:15px;height:40px;margin-top:6px}
+    .gacha-meta{font-size:11.5px;height:16px;line-height:16px;margin-top:3px}
+    .gacha-badges{height:23px;margin-top:6px}
+    .gacha-badges .rar-badge{font-size:11px;padding:4px 10px}
+    .gacha-status{font-size:12px;height:16px;line-height:16px;margin-top:6px}
+    .gacha-skip-hint{font-size:10px;height:14px;line-height:14px;margin-top:4px}
+    .gacha-points{font-size:12px;height:17px;line-height:17px;margin-top:6px}
+    .gacha-card .modal-links{gap:7px;padding-top:8px}
+    .gacha-card .modal-links .btn{min-height:2rem;padding:5px 12px}
+    .gacha-multi{margin-top:8px;padding-top:8px}
+    .gacha-multi-label{height:15px;line-height:15px;margin-bottom:6px}
+    .gacha-multi-btns{gap:6px}
+    .gacha-multi-btns .btn{height:34px}
+    .gacha-shortage{height:17px;line-height:17px;margin-top:5px}
   }
   @media (prefers-reduced-motion: reduce){
     .gm-item.rar-epic .gm-art::after{animation:none}
@@ -984,7 +1076,7 @@
     animation:holoFlow 3.4s linear infinite}
   /* Ring selector discs wear held rarity too (円盤セレクター):
      レア = gold rim / glow, エピック = prism rim plus the shared
-     .holo-fx film over the face, ノーマル = a small ✓ tag pinned
+     .holo-fx film over the face, ノーマル = a small pixel-star tag pinned
      inside the disc's lower right. The .playing variants fold the
      usual tint glow into the rarity shadow, so a spinning rare /
      epic disc keeps both; the front disc's accent outline is a
@@ -1009,8 +1101,8 @@
     0 0 80px rgba(255,150,220,.35)}
   .disc-held{position:absolute;right:14%;bottom:14%;z-index:5;width:19px;height:19px;
     display:grid;place-items:center;background:var(--ink);color:var(--bg);
-    font-size:11px;font-weight:700;line-height:1;box-shadow:2px 2px 0 rgba(0,0,0,.4);
-    pointer-events:none}
+    box-shadow:2px 2px 0 rgba(0,0,0,.4);pointer-events:none}
+  .disc-held .px-star{width:12px;height:11px;display:block}
   /* ---------- rarity beyond the collection (棚 / 鑑賞 / 詳細) ---------- */
   /* The same held-rarity dressing reaches the shelf sleeves, the
      immersive disc and the detail modal, so a song reads the same
@@ -1298,9 +1390,13 @@
   <div class="modal-card gacha-card">
     <button type="button" class="modal-x" data-close-gacha aria-label="閉じる">×</button>
     <p class="modal-kicker">ガチャ</p>
+    <div class="gacha-stage">
+    <div class="gacha-single" id="gachaSingleView">
+    <div class="gacha-disc-zone">
     <div class="gacha-disc" id="gachaDisc">
       <span class="rec-in"><img class="rec-label" id="gachaArt" data-hi="1" alt="" /><span class="hole"></span></span>
       <span class="gacha-fx" aria-hidden="true"></span>
+    </div>
     </div>
     <p class="gacha-song" id="gachaSong">—</p>
     <p class="gacha-meta" id="gachaMeta"></p>
@@ -1318,14 +1414,6 @@
       <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
       <button type="button" class="btn" id="gachaCollection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13V20h-13z"/><path d="M5.5 3.5v16"/><path d="M9 7.5h6M9 11h6"/></svg>コレクションを見る</button>
     </div>
-    <div class="gacha-multi" id="gachaMulti">
-      <p class="gacha-multi-label">ガチャを選んでください ― 多連はダブりポイントを消費します</p>
-      <div class="gacha-multi-btns">
-        <button type="button" class="btn primary" id="gachaSingle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/></svg>シングル（無料）</button>
-        <button type="button" class="btn" id="gacha10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>10連（10pt）</button>
-        <button type="button" class="btn" id="gacha100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>100連（100pt）</button>
-      </div>
-      <p class="gacha-shortage" id="gachaShortage" hidden></p>
     </div>
     <div class="gacha-multi-results" id="gachaMultiResults" hidden>
       <div class="gacha-multi-summary" id="gachaMultiSummary"></div>
@@ -1334,6 +1422,16 @@
         <button type="button" class="btn" id="gachaMultiClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
       </div>
       <p class="gacha-multi-hint">曲をタップすると、その曲を選択して閉じます</p>
+    </div>
+    </div>
+    <div class="gacha-multi" id="gachaMulti">
+      <p class="gacha-multi-label">ガチャを選んでください ― 多連はダブりポイントを消費します</p>
+      <div class="gacha-multi-btns">
+        <button type="button" class="btn primary" id="gachaSingle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/></svg>シングル（無料）</button>
+        <button type="button" class="btn" id="gacha10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>10連（10pt）</button>
+        <button type="button" class="btn" id="gacha100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>100連（100pt）</button>
+      </div>
+      <p class="gacha-shortage" id="gachaShortage" hidden></p>
     </div>
   </div>
 </div>
@@ -1525,6 +1623,13 @@ const ICON_CARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_MV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M10.3 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>';
 const ICON_HEADPHONES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15v-2.2a7.5 7.5 0 0 1 15 0V15"/><rect x="3.2" y="13.8" width="4" height="6.7"/><rect x="16.8" y="13.8" width="4" height="6.7"/></svg>';
 const ICON_AGAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.2 3.4v4h-4"/></svg>';
+/* Pixel star: the held (所持済み) mark everywhere — the badge on
+   cards / sleeves / collection / detail / immersive, and the tag
+   on ring discs. Filled blocks on a 15x13 grid so it sits with
+   the dot UI; it takes currentColor (the badge's own muted tone,
+   or the disc tag's paper tone), so it never fights レア gold
+   or the エピック holo. */
+const ICON_STAR = '<svg class="px-star" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true"><rect x="6" y="0" width="3" height="3"/><rect x="5" y="3" width="5" height="1"/><rect x="3" y="4" width="9" height="1"/><rect x="1" y="5" width="13" height="1"/><rect x="2" y="6" width="11" height="1"/><rect x="4" y="7" width="7" height="1"/><rect x="5" y="8" width="5" height="1"/><rect x="4" y="9" width="3" height="2"/><rect x="8" y="9" width="3" height="2"/><rect x="3" y="11" width="3" height="2"/><rect x="9" y="11" width="3" height="2"/></svg>';
 /* ---------- held rarity (ガチャの所持レアリティ) ---------- */
 /* The collection map (title -> best rank 1/2/3) is loaded in the
    gacha section below; these helpers are only *called* at render
@@ -1538,7 +1643,7 @@ function rarClsFor(rank){ return rank===3 ? " rar-epic" : rank===2 ? " rar-rare"
 function rarBadgeHtml(rank){
   if(rank===3) return '<span class="rar-badge sm r-epic">エピック</span>';
   if(rank===2) return '<span class="rar-badge sm r-rare">レア</span>';
-  if(rank===1) return '<span class="rar-badge sm r-normal">✓ 所持済み</span>';
+  if(rank===1) return '<span class="rar-badge sm r-normal">' + ICON_STAR + '所持済み</span>';
   return "";
 }
 function artUrl(s, size){ return s.art.replace("600x600bb.jpg", size+"x"+size+"bb.jpg"); }
@@ -1841,7 +1946,7 @@ function renderRing(list){
 /* Held rarity on a ring slot (円盤セレクターのレアリティ): the
    slot's song decides the dressing — rank 2 gets the .rar-rare
    gold rim, rank 3 the .rar-epic rim plus a .holo-fx film child,
-   rank 1 a small ✓ tag (.disc-held), rank 0 nothing. Slots are
+   rank 1 a small pixel-star tag (.disc-held), rank 0 nothing. Slots are
    recycled as the ring turns, so this runs whenever a slot's song
    changes (from applyRotation) and again for every slot after a
    gacha settlement changes the collection (refreshRingRarity). */
@@ -1866,7 +1971,7 @@ function paintSlotRarity(i){
     held = document.createElement("span");
     held.className = "disc-held";
     held.setAttribute("aria-hidden", "true");
-    held.textContent = "✓";
+    held.innerHTML = ICON_STAR;
     d.appendChild(held);
   } else if(rank !== 1 && held){ held.remove(); }
 }
@@ -3207,18 +3312,20 @@ function updateGachaPoints(){
   if(el) el.innerHTML = "ダブりポイント： <b>" + dupPoints + "</b> pt";
   updateMultiButtons();
 }
-/* All three draw buttons (シングル / 10連 / 100連) share one
-   state: nothing can be drawn while a spin is running or while
-   the filtered list is empty, and the multi draws additionally
-   need their point cost in the balance. The empty case is
-   announced by #gachaNote, so the shortage line only speaks
-   about points. */
+/* The draw buttons share one state, with one exception: while a
+   spin is running, シングル stays enabled and doubles as the
+   skip trigger (its click handler routes to gachaSkip), so the
+   same spot can be tapped straight through menu → spin → result
+   → next draw without the finger ever moving. The multi draws
+   lock during a spin and additionally need their point cost in
+   the balance. The empty case is announced by #gachaNote, so
+   the shortage line only speaks about points. */
 function updateMultiButtons(){
   const b1 = $("#gachaSingle"), b10 = $("#gacha10"), b100 = $("#gacha100"), sh = $("#gachaShortage");
   if(!b10 || !b100) return;
   const empty = !filtered().length;
   const busy = gachaBusy || gachaMultiSpinning;
-  if(b1) b1.disabled = busy || empty;
+  if(b1) b1.disabled = empty;
   b10.disabled = busy || empty || dupPoints < 10;
   b100.disabled = busy || empty || dupPoints < 100;
   if(!sh) return;
@@ -3353,12 +3460,11 @@ function gachaFinish(target){
    up front; dup points earned inside the multi are added back as
    each draw settles. The spin is one short bulk flicker, then the
    full result grid — rare / epic framed, NEW vs dup tagged. */
+/* The single view and the multi results are the stage's two
+   panels; swapping them never changes the frame, because both
+   fill the stage exactly (see .gacha-stage in the CSS). */
 function setSingleGachaVisible(v){
-  const disp = v ? "" : "none";
-  const disc = $("#gachaDisc"); if(disc) disc.style.display = disp;
-  const song = $("#gachaSong"); if(song) song.style.display = disp;
-  const meta = $("#gachaMeta"); if(meta) meta.style.display = disp;
-  const st = $("#gachaStatus"); if(st && !v) st.style.display = "none"; else if(st) st.style.display = "";
+  const sv = $("#gachaSingleView"); if(sv) sv.style.display = v ? "" : "none";
   const bd = $("#gachaBadges"); if(bd && !v) bd.hidden = true;
 }
 function hideMultiResults(){
@@ -3413,7 +3519,6 @@ function showMultiResults(count, cost, results, totalGain, newCounts){
   if(immOpen) syncImmersive();
   zap();
   if(results.some(function(r){ return r.rarity === "epic"; })) flashScreen();
-  w.scrollIntoView({ block:"nearest", behavior: reduceMotionMq.matches ? "auto" : "smooth" });
 }
 function startMultiGacha(count){
   const cost = count;
@@ -3614,7 +3719,14 @@ document.querySelectorAll("[data-close-gacha]").forEach(el=>el.addEventListener(
   });
 })();
 $("#pGacha").addEventListener("click", openGacha);
-$("#gachaSingle").addEventListener("click", startGacha);
+/* One tap, one outcome: idle → start a draw; spinning → skip
+   instantly to the settled result. The branch is decided by the
+   state at click time, so a single tap can never both skip and
+   start the next draw. */
+$("#gachaSingle").addEventListener("click", ()=>{
+  if(gachaBusy || gachaMultiSpinning){ gachaSkip(); return; }
+  startGacha();
+});
 $("#gachaPlay").addEventListener("click", ()=>{
   const t = gachaResult && gachaResult.t;
   closeGacha();
