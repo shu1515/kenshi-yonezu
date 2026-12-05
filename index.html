@@ -447,6 +447,63 @@
   .shelf-meta{color:var(--ink2);font-size:11px;line-height:1.6}
   .shelf-acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 
+  /* ---------- paper jacket texture (紙ジャケ質感) ---------- */
+  /* A worn paper-sleeve feel, applied to the grid cards and the
+     shelf sleeves only (timeline rows and modals keep their flat
+     print). Everything is generated in CSS — no image assets:
+       · grain — a tiny SVG feTurbulence tile (the same trick as the
+         CRT zap overlay) laid over the surface at a few percent
+         opacity, black specks on the light paper, pale dust on the
+         dark one, so the fibre shows in both colour schemes;
+       · ageing — soft radial washes in opposite corners: a warm
+         stain settling into two corners, a paler colour-loss fade
+         in the other two;
+       · edge wear — an inset rim highlight plus a faint inner
+         shade, like the pale rub a real cardboard sleeve picks up
+         along its edges.
+     The tones are warm neutrals and ink mixes, never the per-song
+     theme colour, so the texture never fights テーマカラー連動.
+     Both overlays are pointer-transparent and sit above the card
+     paper (and, on the sleeve, above the jacket print) at very low
+     opacity, so titles and artwork stay fully legible. Static
+     backgrounds only — nothing animates, nothing repaints on
+     scroll. */
+  :root{
+    --paper-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0.5 0.5 0 0'/></filter><rect width='180' height='180' filter='url(%23p)'/></svg>");
+    --paper-grain-op:.05;
+    --paper-stain:rgba(133,94,38,.13);
+    --paper-fade:rgba(255,252,240,.55);
+    --paper-rim:rgba(255,255,255,.5);
+    --paper-shade:rgba(101,72,26,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0.5 0.5 0 0'/></filter><rect width='180' height='180' filter='url(%23p)'/></svg>");
+      --paper-grain-op:.07;
+      --paper-stain:rgba(0,0,0,.30);
+      --paper-fade:rgba(240,230,205,.08);
+      --paper-rim:rgba(246,238,218,.15);
+      --paper-shade:rgba(0,0,0,.32);
+    }
+  }
+  .card{position:relative}
+  /* ageing + rim wear (below the grain, above the paper / print) */
+  .card::before,.shelf-sleeve::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(95px 95px at 0% 0%, var(--paper-stain), transparent 70%),
+      radial-gradient(85px 85px at 100% 0%, var(--paper-fade), transparent 70%),
+      radial-gradient(110px 110px at 100% 100%, var(--paper-stain), transparent 72%),
+      radial-gradient(80px 80px at 0% 100%, var(--paper-fade), transparent 70%);
+    box-shadow:inset 0 0 0 1px var(--paper-rim), inset 0 0 20px var(--paper-shade)}
+  /* the shelf sleeve is handled like a real jacket front: same
+     wear, with the inner shade drawn a little tighter so the print
+     keeps its punch */
+  .shelf-sleeve::before{box-shadow:inset 0 0 0 1px var(--paper-rim), inset 0 0 13px var(--paper-shade)}
+  /* paper grain */
+  .card::after,.shelf-sleeve::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background-image:var(--paper-grain);background-size:180px 180px;
+    opacity:var(--paper-grain-op)}
+
   /* ---------- detail modal ---------- */
   .detail-card{max-width:560px;text-align:left;max-height:calc(100vh - 36px);overflow-y:auto}
   .detail-card h3{font-size:26px}
