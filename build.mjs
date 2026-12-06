@@ -9,7 +9,15 @@ const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), "utf8").replace(/\n$/, "");
 
 // CSS files, concatenated in this order into the <style> block.
-const CSS_FILES = ["src/css/styles.css"];
+const CSS_FILES = [
+  "src/css/base.css",
+  "src/css/player.css",
+  "src/css/views.css",
+  "src/css/effects.css",
+  "src/css/gacha.css",
+  "src/css/quiz.css",
+  "src/css/collection.css",
+];
 // JS files, concatenated in this order after the data block.
 const JS_FILES = ["src/js/main.js"];
 

@@ -1,0 +1,186 @@
+  /* ---------- grid ---------- */
+  .grid-sec h2{font-family:"DotGothic16",sans-serif;font-size:22px;margin:34px 0 4px;letter-spacing:.05em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 16px;margin-top:18px}
+  @media (max-width:480px){ .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 12px} }
+  .card{text-align:center;background:var(--surface);border:2px solid var(--line);border-radius:0;
+    clip-path:var(--cut-s);padding:18px 10px 16px}
+  .card.selected{border-color:var(--accent)}
+  .card .vinyl{position:relative;width:min(150px,80%);aspect-ratio:1;margin:0 auto;border-radius:50%;
+    border:0;padding:0;background:#0b0b0d;cursor:pointer;display:block;overflow:hidden;
+    box-shadow:0 10px 22px rgba(0,0,0,.28),
+      0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
+      0 0 20px color-mix(in srgb, var(--tint,#3a3a40) 26%, transparent);
+    transition:transform .25s, box-shadow .35s}
+  .card .vinyl:hover{transform:translateY(-4px) rotate(6deg)}
+  .card .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.15) 16deg, transparent 40deg);
+    pointer-events:none}
+  .card .vinyl.playing .rec-in{animation:spin 6.5s linear infinite}
+  .card h3{font-size:15px;font-weight:900;margin:11px 0 2px;line-height:1.45}
+  .card .meta{color:var(--ink2);font-size:11.5px;line-height:1.6}
+  .card .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;
+    border:1px dashed var(--ink2);border-radius:0;padding:1px 8px;margin-left:5px;color:var(--ink2)}
+  .card .acts{display:flex;gap:6px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+  .mini{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:5px 12px;border-radius:0;
+    clip-path:var(--cut-s);border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;
+    font-weight:700;cursor:pointer;text-decoration:none}
+  .mini.play{background:var(--accent);color:#fff;border-color:var(--ink);
+    filter:drop-shadow(2px 2px 0 var(--hard))}
+  .mini.play.on{filter:brightness(1.12) saturate(1.15) drop-shadow(2px 2px 0 var(--hard))}
+  .mini svg{width:12px;height:12px;display:block;flex:none}
+  .mini.yt{background:#ff0033;border-color:#ff0033;color:#fff}
+  .card.selected .vinyl{outline:3px solid var(--accent);outline-offset:3px}
+  .empty{text-align:center;color:var(--ink2);padding:56px 20px;font-size:14px;line-height:2;
+    border:2px dashed var(--line);margin-top:18px;background:var(--surface)}
+  /* ---------- timeline view ---------- */
+  .timeline{margin-top:6px}
+  .tl-year{margin-top:26px}
+  .tl-year h3{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:24px;margin:0 0 4px;
+    letter-spacing:.05em;display:flex;align-items:baseline;gap:10px}
+  .tl-year h3::before{content:"";width:11px;height:11px;background:var(--accent);flex:none;
+    box-shadow:2px 2px 0 var(--hard);align-self:center}
+  .tl-year h3 .tl-count{font-size:12px;color:var(--ink2);letter-spacing:.1em}
+  .tl-rows{border-top:2px solid var(--ink)}
+  .tl-row{display:flex;align-items:center;gap:12px;padding:10px 8px;background:var(--surface);
+    border-bottom:2px dashed var(--line)}
+  .tl-row.selected{background:var(--surface2)}
+  .tl-row .vinyl{position:relative;width:52px;height:52px;flex:none;border-radius:50%;border:0;padding:0;
+    background:#0b0b0d;cursor:pointer;overflow:hidden;display:block;
+    box-shadow:0 4px 10px rgba(0,0,0,.3),
+      0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
+      0 0 10px color-mix(in srgb, var(--tint,#3a3a40) 26%, transparent)}
+  .tl-row .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.15) 16deg, transparent 40deg);
+    pointer-events:none}
+  .tl-row .vinyl.playing .rec-in{animation:spin 6.5s linear infinite}
+  .tl-row.selected .vinyl{outline:3px solid var(--accent);outline-offset:2px}
+  .tl-main{flex:1;min-width:0}
+  .tl-title{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-meta{color:var(--ink2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .tl-acts{display:flex;gap:6px;flex:none}
+  @media (max-width:480px){ .tl-row{gap:9px;padding:9px 4px} .tl-row .vinyl{width:46px;height:46px}
+    .tl-acts .mini{padding:5px 9px} }
+
+  /* ---------- record shelf view (レコード棚) ---------- */
+  /* Sleeves stand in one horizontal row on a shelf board, like a
+     record-shop bin. A vinyl disc hides behind each sleeve; on hover,
+     keyboard focus, or selection it slides halfway out of the top of
+     the sleeve. The row scrolls sideways (the one view where that is
+     the point), with enough top padding that a pulled-out disc is
+     never clipped by the scroll box. */
+  .shelf{position:relative;display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;
+    padding:86px 8px 16px;margin-top:2px;scrollbar-width:thin}
+  .shelf-item{flex:none;width:150px;text-align:center}
+  @media (max-width:480px){ .shelf{gap:16px;padding-top:74px} .shelf-item{width:126px} }
+  .shelf-sleeve-wrap{position:relative}
+  /* the shelf board each sleeve stands on */
+  .shelf-sleeve-wrap::after{content:"";position:absolute;left:-7px;right:-7px;bottom:-9px;height:11px;z-index:3;
+    background:color-mix(in srgb, var(--theme) 22%, var(--surface2));
+    border:2px solid var(--ink);box-shadow:3px 3px 0 var(--hard)}
+  .shelf-disc{position:absolute;left:50%;top:1px;width:94%;aspect-ratio:1;border-radius:50%;
+    border:0;padding:0;background:#0b0b0d;cursor:pointer;overflow:hidden;z-index:1;
+    transform:translate(-50%,0);
+    box-shadow:0 8px 18px rgba(0,0,0,.3),
+      0 0 0 1px color-mix(in srgb, var(--tint,#3a3a40) 38%, transparent),
+      0 0 18px color-mix(in srgb, var(--tint,#3a3a40) 26%, transparent);
+    transition:transform .38s cubic-bezier(.3,.7,.3,1), box-shadow .35s}
+  .shelf-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.15) 16deg, transparent 40deg);
+    pointer-events:none}
+  .shelf-disc.playing .rec-in{animation:spin 6.5s linear infinite}
+  .shelf-disc.playing{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+    0 0 26px color-mix(in srgb, var(--tint,#3a3a40) 50%, transparent),
+    0 0 48px color-mix(in srgb, var(--tint,#3a3a40) 25%, transparent)}
+  .shelf-item.selected .shelf-disc,
+  .shelf-item:focus-within .shelf-disc{transform:translate(-50%,-48%)}
+  @media (hover:hover){ .shelf-item:hover .shelf-disc{transform:translate(-50%,-48%)} }
+  .shelf-sleeve{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1;padding:0;
+    border:2px solid var(--ink);border-radius:0;background:var(--surface2);cursor:pointer;
+    box-shadow:4px 4px 0 var(--hard)}
+  .shelf-sleeve img{width:100%;height:100%;object-fit:cover;display:block}
+  .shelf-item.selected .shelf-sleeve{outline:3px solid var(--accent);outline-offset:2px}
+  .shelf-title{font-size:13.5px;font-weight:900;margin:17px 0 2px;line-height:1.45}
+  .shelf-meta{color:var(--ink2);font-size:11px;line-height:1.6}
+  .shelf-acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+
+  /* ---------- paper jacket texture (紙ジャケ質感) ---------- */
+  /* A worn paper-sleeve feel, applied to the grid cards and the
+     shelf sleeves only (timeline rows and modals keep their flat
+     print). Everything is generated in CSS — no image assets:
+       · grain — a tiny SVG feTurbulence tile (the same trick as the
+         CRT zap overlay) laid over the surface at a few percent
+         opacity, black specks on the light paper, pale dust on the
+         dark one, so the fibre shows in both colour schemes;
+       · ageing — soft radial washes in opposite corners: a warm
+         stain settling into two corners, a paler colour-loss fade
+         in the other two;
+       · edge wear — an inset rim highlight plus a faint inner
+         shade, like the pale rub a real cardboard sleeve picks up
+         along its edges.
+     The tones are warm neutrals and ink mixes, never the per-song
+     theme colour, so the texture never fights テーマカラー連動.
+     Both overlays are pointer-transparent and sit above the card
+     paper (and, on the sleeve, above the jacket print) at very low
+     opacity, so titles and artwork stay fully legible. Static
+     backgrounds only — nothing animates, nothing repaints on
+     scroll. */
+  :root{
+    --paper-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0.5 0.5 0 0'/></filter><rect width='180' height='180' filter='url(%23p)'/></svg>");
+    --paper-grain-op:.05;
+    --paper-stain:rgba(133,94,38,.13);
+    --paper-fade:rgba(255,252,240,.55);
+    --paper-rim:rgba(255,255,255,.5);
+    --paper-shade:rgba(101,72,26,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0.5 0.5 0 0'/></filter><rect width='180' height='180' filter='url(%23p)'/></svg>");
+      --paper-grain-op:.07;
+      --paper-stain:rgba(0,0,0,.30);
+      --paper-fade:rgba(240,230,205,.08);
+      --paper-rim:rgba(246,238,218,.15);
+      --paper-shade:rgba(0,0,0,.32);
+    }
+  }
+  .card{position:relative}
+  /* ageing + rim wear (below the grain, above the paper / print) */
+  .card::before,.shelf-sleeve::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(95px 95px at 0% 0%, var(--paper-stain), transparent 70%),
+      radial-gradient(85px 85px at 100% 0%, var(--paper-fade), transparent 70%),
+      radial-gradient(110px 110px at 100% 100%, var(--paper-stain), transparent 72%),
+      radial-gradient(80px 80px at 0% 100%, var(--paper-fade), transparent 70%);
+    box-shadow:inset 0 0 0 1px var(--paper-rim), inset 0 0 20px var(--paper-shade)}
+  /* the shelf sleeve is handled like a real jacket front: same
+     wear, with the inner shade drawn a little tighter so the print
+     keeps its punch */
+  .shelf-sleeve::before{box-shadow:inset 0 0 0 1px var(--paper-rim), inset 0 0 13px var(--paper-shade)}
+  /* paper grain */
+  .card::after,.shelf-sleeve::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background-image:var(--paper-grain);background-size:180px 180px;
+    opacity:var(--paper-grain-op)}
+
+  /* ---------- detail modal ---------- */
+  .detail-card{max-width:560px;text-align:left;max-height:calc(100vh - 36px);overflow-y:auto}
+  .detail-card h3{font-size:26px}
+  .d-facts{margin:16px 0 0;border-top:2px dashed var(--line)}
+  .d-facts>div{display:flex;gap:12px;padding:8px 2px;border-bottom:2px dashed var(--line)}
+  .d-facts dt{flex:none;width:5.2em;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;padding-top:2px}
+  .d-facts dd{margin:0;font-size:13.5px;line-height:1.7}
+  .detail-text{font-size:13.5px;line-height:2;margin:16px 0 0}
+  .d-src{font-size:11.5px;color:var(--ink2);margin:14px 0 0}
+  .d-src a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- share card modal ---------- */
+  /* The poster itself is drawn on the canvas in JS (see buildShareCard);
+     here it is only previewed at a friendly size. Generation and the
+     PNG download both happen entirely on the device. */
+  .card-modal-card{max-width:440px;max-height:calc(100vh - 36px);overflow-y:auto}
+  #cardCanvas{width:100%;max-width:300px;height:auto;display:block;margin:16px auto 0;
+    border:3px solid var(--ink);background:var(--surface2);box-shadow:5px 5px 0 var(--hard)}
+  .card-status{color:var(--ink2);font-size:12.5px;line-height:1.8;margin:12px 0 0}
+  .card-note{font-size:11.5px;margin-top:12px}
+  .btn.is-disabled{opacity:.45;pointer-events:none}
+  .btn:disabled{opacity:.45;cursor:default}
+

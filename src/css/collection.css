@@ -1,0 +1,364 @@
+  /* ---------- gacha rarity (レア / エピック) + collection ---------- */
+  /* Rarity is rolled per draw (エピック 1/100, then レア 1/50, else
+     ノーマル). Rare wraps the winning disc in a gold glow with
+     twinkling sparkle glints; Epic adds a holographic film — a
+     rainbow band flowing across the jacket — plus a full-screen
+     flash at the landing (see .fx-flash and flashScreen in JS).
+     The same two treatments dress the collection cards. Gold and
+     prism tones are fixed (not theme-linked): rarity has to read
+     the same whatever song is selected. */
+  .gacha-fx{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;opacity:0}
+  .gacha-disc.rar-rare{outline-color:#e3b93c;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 2px rgba(227,185,60,.7),
+      0 0 34px rgba(240,199,74,.8),
+      0 0 72px rgba(240,199,74,.42)}
+  .gacha-disc.rar-rare .gacha-fx{opacity:1;
+    background:
+      radial-gradient(circle at 24% 26%, rgba(255,246,200,.95) 0 2px, transparent 4px),
+      radial-gradient(circle at 72% 18%, rgba(255,246,200,.9) 0 2px, transparent 4px),
+      radial-gradient(circle at 84% 58%, rgba(255,240,180,.9) 0 2.5px, transparent 5px),
+      radial-gradient(circle at 16% 66%, rgba(255,240,180,.85) 0 2px, transparent 4px),
+      radial-gradient(circle at 52% 84%, rgba(255,246,200,.9) 0 2px, transparent 4px),
+      radial-gradient(circle at 40% 44%, rgba(255,255,255,.85) 0 1.5px, transparent 3px);
+    animation:sparkleTwinkle 1.15s steps(2,end) infinite alternate}
+  @keyframes sparkleTwinkle{from{opacity:.4}to{opacity:1}}
+  .gacha-disc.rar-epic{outline-color:#cfc4ff;
+    box-shadow:0 14px 30px rgba(0,0,0,.32),
+      0 0 0 2px rgba(210,190,255,.75),
+      0 0 36px rgba(150,200,255,.7),
+      0 0 74px rgba(255,150,220,.5)}
+  .gacha-disc.rar-epic .gacha-fx{opacity:.55;mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 2.8s linear infinite}
+  @keyframes holoFlow{
+    0%{background-position:130% 0;filter:hue-rotate(0deg)}
+    50%{filter:hue-rotate(55deg)}
+    100%{background-position:-130% 0;filter:hue-rotate(0deg)}
+  }
+  /* rarity / NEW / dup badges, shared by the gacha result and the
+     collection cards */
+  .rar-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;letter-spacing:.14em;
+    line-height:1;padding:5px 13px;border:2px solid var(--ink);border-radius:0;
+    box-shadow:2px 2px 0 var(--hard);background:var(--surface2);color:var(--ink)}
+  .rar-badge.r-normal{background:var(--surface2);color:var(--ink2)}
+  .rar-badge.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 55%,#c9931b 100%);color:#3d2c00}
+  .rar-badge.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff,#ffb3e6);
+    background-size:200% 100%;color:#241433;animation:holoBadge 3s linear infinite}
+  @keyframes holoBadge{to{background-position:200% 0}}
+  .rar-badge.b-new{background:var(--accent);color:#fff}
+  .rar-badge.b-dup{background:var(--surface);color:var(--ink2)}
+  .rar-badge.sm{font-size:10.5px;padding:3px 9px}
+  /* The held mark is a pixel star (ICON_STAR in the JS), sized to
+     sit in the badge / on the disc tag without moving any layout. */
+  .rar-badge .px-star{width:12px;height:11px;flex:none}
+  .rar-badge.sm .px-star{width:10px;height:9px}
+  .gacha-badges{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px;height:26px;flex:none}
+  .gacha-badges[hidden]{display:flex;visibility:hidden}
+  .gacha-points{color:var(--ink2);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:8px 0 0;height:19px;line-height:19px;flex:none}
+  .gacha-points b{color:var(--gold);font-size:14px}
+  .gacha-odds{color:var(--ink2);font-size:11px;letter-spacing:.06em;margin:3px 0 0;height:16px;line-height:16px;flex:none}
+  /* ---------- multi gacha (10連 / 100連) ---------- */
+  .gacha-multi{flex:none;margin-top:12px;border-top:2px dashed var(--line);padding-top:12px}
+  .gacha-multi-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink2);margin:0 0 8px;text-align:center;height:17px;line-height:17px;overflow:hidden}
+  /* Fixed two-row grid at every width: シングル spans the top row
+     (the big repeat-tap target), 10連 / 100連 share the row below.
+     The arrangement never re-wraps, so the buttons' coordinates
+     are a property of the frame, not of the state or the width. */
+  .gacha-multi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gacha-multi-btns .btn{height:44px;justify-content:center;white-space:nowrap;padding:6px 8px}
+  #gachaSingle{grid-column:1/-1}
+  .gacha-multi-btns .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+  .gacha-multi-btns .btn:disabled:active{transform:none}
+  .gacha-shortage{color:var(--accent);font-size:12px;font-weight:700;line-height:20px;height:20px;margin:7px 0 0;text-align:center;white-space:nowrap;overflow:hidden}
+  .gacha-shortage[hidden]{display:block;visibility:hidden}
+  /* Multi results fill the same stage the single view fills; the
+     grid scrolls inside its fixed region and the summary / close
+     row stay put, so the frame and the draw buttons below the
+     stage never move. */
+  .gacha-multi-results{display:flex;flex-direction:column;height:100%;min-height:0;text-align:left}
+  .gacha-multi-results[hidden]{display:none}
+  .gacha-multi-summary{flex:none}
+  .gacha-multi-summary{background:var(--surface2);border:2px solid var(--ink);padding:10px 12px;
+    font-size:12.5px;font-weight:700;line-height:1.95;letter-spacing:.03em;box-shadow:2px 2px 0 var(--hard)}
+  .gacha-multi-summary b{color:var(--gold);font-size:14px}
+  .gacha-multi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:1 1 auto;min-height:0;align-content:start;
+    overflow-y:auto;padding:4px 2px 6px;margin-top:10px;-webkit-overflow-scrolling:touch}
+  .gm-item{background:var(--surface);border:2px solid var(--ink);padding:7px 4px 6px;cursor:pointer;
+    font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;
+    box-shadow:2px 2px 0 var(--hard);color:var(--ink)}
+  .gm-item:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--hard)}
+  .gm-art{position:relative;width:82%;aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;
+    background:#0b0b0d;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+  .gm-art img{width:100%;height:100%;object-fit:cover;display:block}
+  .gm-title{font-size:10.5px;font-weight:700;line-height:1.35;text-align:center;width:100%;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+  .gm-tags{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:18px}
+  .gm-tag{font-size:9px;font-weight:900;letter-spacing:.06em;line-height:1;padding:3px 5px;border:1.5px solid var(--ink)}
+  .gm-tag.r-normal{background:var(--surface2);color:var(--ink2)}
+  .gm-tag.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 55%,#c9931b 100%);color:#3d2c00}
+  .gm-tag.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff);color:#241433}
+  .gm-tag.t-new{background:var(--accent);color:#fff}
+  .gm-tag.t-dup{background:var(--surface);color:var(--ink2)}
+  .gm-item.rar-rare{border-color:#c9931b;background:color-mix(in srgb, #e9bc45 12%, var(--surface));
+    box-shadow:2px 2px 0 var(--hard),0 0 14px rgba(240,199,74,.55)}
+  .gm-item.rar-rare .gm-art{box-shadow:0 0 0 2px rgba(227,185,60,.85),0 0 12px rgba(240,199,74,.7)}
+  .gm-item.rar-epic{border-color:#9d8cff;background:color-mix(in srgb, #b9a8ff 14%, var(--surface));
+    box-shadow:2px 2px 0 var(--hard),0 0 16px rgba(150,200,255,.6),0 0 26px rgba(255,150,220,.35)}
+  .gm-item.rar-epic .gm-art{box-shadow:0 0 0 2px rgba(190,170,255,.9),0 0 14px rgba(150,200,255,.7)}
+  .gm-item.rar-epic .gm-art::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    opacity:.5;mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;animation:holoFlow 2.8s linear infinite}
+  .gacha-multi-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;flex:none}
+  .gacha-multi-actions .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+  .gacha-multi-actions .btn:disabled:active{transform:none}
+  .gacha-multi-hint{color:var(--ink2);font-size:11px;text-align:center;margin:8px 0 0;letter-spacing:.05em;flex:none}
+  @media (max-width:560px){
+    .gacha-multi-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+    .gacha-multi-btns .btn{font-size:12px;padding:6px 4px}
+  }
+  @media (max-width:400px){
+    .gacha-multi-btns .btn{font-size:11px;gap:5px}
+    .gacha-multi-btns .btn svg{width:13px;height:13px}
+  }
+  /* Shorter viewports: the same fixed frame, tightened — smaller
+     disc cap, a slimmer song slot and buttons — so the card still
+     fits the screen height with no scrolling. */
+  @media (max-height:740px){
+    .gacha-card{padding:18px 18px 12px}
+    .gacha-disc{max-height:188px}
+    .gacha-disc-zone{min-height:84px}
+    .gacha-song{font-size:20px;height:54px;margin-top:10px}
+    .gacha-multi-btns .btn{height:40px}
+    .gacha-card .modal-links .btn{min-height:2.25rem;padding:7px 14px}
+  }
+  @media (max-height:640px){
+    .gacha-disc{max-height:148px}
+    .gacha-disc-zone{min-height:72px}
+    .gacha-song{font-size:16px;height:44px;margin-top:8px}
+    .gacha-odds{display:none}
+    .gacha-badges{margin-top:6px}
+    .gacha-status{margin-top:6px}
+  }
+  /* Very short screens (landscape phones): the frame stays fixed
+     and every slot compresses further — smaller disc cap, a
+     two-line song slot at a smaller size, slimmer buttons — so
+     the card still fits the screen height with no scrolling and
+     the draw buttons keep their coordinates. */
+  @media (max-height:520px){
+    .gacha-card{padding:12px 16px 10px}
+    .gacha-card>.modal-kicker{font-size:11px}
+    .gacha-disc{max-height:110px}
+    .gacha-disc-zone{min-height:0;padding-top:2px}
+    .gacha-song{font-size:15px;height:40px;margin-top:6px}
+    .gacha-meta{font-size:11.5px;height:16px;line-height:16px;margin-top:3px}
+    .gacha-badges{height:23px;margin-top:6px}
+    .gacha-badges .rar-badge{font-size:11px;padding:4px 10px}
+    .gacha-status{font-size:12px;height:16px;line-height:16px;margin-top:6px}
+    .gacha-skip-hint{font-size:10px;height:14px;line-height:14px;margin-top:4px}
+    .gacha-points{font-size:12px;height:17px;line-height:17px;margin-top:6px}
+    .gacha-card .modal-links{gap:7px;padding-top:8px}
+    .gacha-card .modal-links .btn{min-height:2rem;padding:5px 12px}
+    .gacha-multi{margin-top:8px;padding-top:8px}
+    .gacha-multi-label{height:15px;line-height:15px;margin-bottom:6px}
+    .gacha-multi-btns{gap:6px}
+    .gacha-multi-btns .btn{height:34px}
+    .gacha-shortage{height:17px;line-height:17px;margin-top:5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .gm-item.rar-epic .gm-art::after{animation:none}
+  }
+  /* full-screen prism flash when an Epic lands */
+  .fx-flash{position:fixed;inset:0;z-index:220;pointer-events:none;opacity:0;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 34%, transparent 62%),
+      linear-gradient(115deg, rgba(255,80,180,.5), rgba(255,200,60,.5), rgba(80,255,190,.5), rgba(80,160,255,.5), rgba(190,120,255,.5))}
+  .fx-flash.on{animation:fxFlashAnim .9s ease-out both}
+  @keyframes fxFlashAnim{0%{opacity:0}10%{opacity:.9}55%{opacity:.45}100%{opacity:0}}
+
+  /* ---------- collection view (コレクション) ---------- */
+  /* The fourth list view: every song in the catalogue, dressed by
+     the best rarity the gacha has awarded it. A higher rarity also
+     counts as owning every lower one (progress chips below), and
+     unowned songs sit greyed-out with their titles hidden. */
+  .col-head{margin-top:18px;background:var(--surface);border:2px solid var(--ink);border-radius:0;
+    clip-path:var(--cut-s);padding:14px 16px;filter:drop-shadow(3px 3px 0 var(--hard))}
+  .col-progress{display:flex;gap:8px;flex-wrap:wrap}
+  .col-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;
+    background:var(--surface2);border:2px solid var(--ink);padding:5px 12px;box-shadow:2px 2px 0 var(--hard)}
+  .col-chip b{font-size:14px}
+  .col-chip.r-rare{background:linear-gradient(135deg,#f7e08a 0%,#e9bc45 60%,#d9a92c 100%);color:#3d2c00}
+  .col-chip.r-epic{background:linear-gradient(90deg,#ffb3e6,#ffe29a,#b0ffd9,#a5e3ff,#d3b8ff);color:#241433}
+  .col-points{margin-top:11px;font-size:13px;font-weight:700;letter-spacing:.05em}
+  .col-points b{color:var(--gold);font-size:17px}
+  .col-note{color:var(--ink2);font-size:11.5px;line-height:1.85;margin:8px 0 0}
+  .col-grid{margin-top:18px}
+  .card-rar{margin-top:7px;min-height:1px}
+  .card.rar-rare{border-color:#c9931b}
+  .card.rar-rare .vinyl{box-shadow:0 10px 22px rgba(0,0,0,.28),
+    0 0 0 2px rgba(227,185,60,.75),
+    0 0 26px rgba(240,199,74,.65),
+    0 0 52px rgba(240,199,74,.3)}
+  .card.rar-epic{border-color:#9d8cff}
+  .card.rar-epic .vinyl{box-shadow:0 10px 22px rgba(0,0,0,.28),
+    0 0 0 2px rgba(190,170,255,.8),
+    0 0 26px rgba(150,200,255,.6),
+    0 0 52px rgba(255,150,220,.35)}
+  .holo-fx{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;opacity:.5;
+    mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 3.4s linear infinite}
+  /* Ring selector discs wear held rarity too (円盤セレクター):
+     レア = gold rim / glow, エピック = prism rim plus the shared
+     .holo-fx film over the face, ノーマル = a small pixel-star tag pinned
+     inside the disc's lower right. The .playing variants fold the
+     usual tint glow into the rarity shadow, so a spinning rare /
+     epic disc keeps both; the front disc's accent outline is a
+     separate property and keeps working on top. The slots are
+     recycled, so JS repaints this dressing whenever a slot's song
+     changes and after every gacha settlement. */
+  .disc.rar-rare{box-shadow:0 14px 28px rgba(0,0,0,.35),
+    0 0 0 2px rgba(227,185,60,.8),
+    0 0 26px rgba(240,199,74,.6),
+    0 0 52px rgba(240,199,74,.3)}
+  .disc.rar-epic{box-shadow:0 14px 28px rgba(0,0,0,.35),
+    0 0 0 2px rgba(190,170,255,.85),
+    0 0 26px rgba(150,200,255,.55),
+    0 0 52px rgba(255,150,220,.32)}
+  .disc.rar-rare.playing{box-shadow:0 14px 28px rgba(0,0,0,.35),
+    0 0 0 3px rgba(227,185,60,.9),
+    0 0 38px rgba(240,199,74,.7),
+    0 0 80px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent)}
+  .disc.rar-epic.playing{box-shadow:0 14px 28px rgba(0,0,0,.35),
+    0 0 0 3px rgba(210,190,255,.9),
+    0 0 38px rgba(150,200,255,.65),
+    0 0 80px rgba(255,150,220,.35)}
+  .disc-held{position:absolute;right:14%;bottom:14%;z-index:5;width:19px;height:19px;
+    display:grid;place-items:center;background:var(--ink);color:var(--bg);
+    box-shadow:2px 2px 0 rgba(0,0,0,.4);pointer-events:none}
+  .disc-held .px-star{width:12px;height:11px;display:block}
+  /* ---------- rarity beyond the collection (棚 / 鑑賞 / 詳細) ---------- */
+  /* The same held-rarity dressing reaches the shelf sleeves, the
+     immersive disc and the detail modal, so a song reads the same
+     everywhere: レア = gold frame / glow, エピック = holographic
+     film, ノーマル = only the small 所持済み badge (the .rar-badge
+     in the markup), no frame change. Unowned items get none of it. */
+  .shelf-rar{margin-top:6px;min-height:1px}
+  .shelf-item.rar-rare .shelf-sleeve{border-color:#c9931b;
+    box-shadow:4px 4px 0 var(--hard),0 0 18px rgba(240,199,74,.55)}
+  .shelf-item.rar-rare .shelf-disc{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px rgba(227,185,60,.8),
+    0 0 22px rgba(240,199,74,.6),
+    0 0 44px rgba(240,199,74,.28)}
+  .shelf-item.rar-epic .shelf-sleeve{border-color:#9d8cff;
+    box-shadow:4px 4px 0 var(--hard),0 0 18px rgba(150,200,255,.55),0 0 30px rgba(255,150,220,.3)}
+  .shelf-item.rar-epic .shelf-disc{box-shadow:0 8px 18px rgba(0,0,0,.3),
+    0 0 0 2px rgba(190,170,255,.85),
+    0 0 22px rgba(150,200,255,.55),
+    0 0 44px rgba(255,150,220,.3)}
+  .holo-sleeve{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.45;
+    mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 18%, rgba(255,110,200,.85) 32%, rgba(255,215,110,.85) 45%, rgba(110,255,200,.85) 58%, rgba(110,180,255,.85) 70%, rgba(190,140,255,.85) 82%, transparent 96%);
+    background-size:280% 280%;
+    animation:holoFlow 3.4s linear infinite}
+  .imm-disc.rar-rare,.immersive.is-playing .imm-disc.rar-rare{
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 3px rgba(227,185,60,.85),
+      0 0 44px rgba(240,199,74,.65),
+      0 0 96px rgba(240,199,74,.32)}
+  .imm-disc.rar-epic,.immersive.is-playing .imm-disc.rar-epic{
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 3px rgba(210,190,255,.85),
+      0 0 46px rgba(150,200,255,.6),
+      0 0 100px rgba(255,150,220,.38)}
+  .imm-rar{display:flex;justify-content:center;margin-top:14px}
+  .imm-rar[hidden]{display:none}
+  .d-rar{margin-top:10px}
+  .d-rar[hidden]{display:none}
+  .card.unowned .vinyl{cursor:default}
+  .card.unowned .vinyl:hover{transform:none}
+  .card.unowned .rec-label{filter:grayscale(1) brightness(.38) contrast(.92)}
+  .card.unowned h3{color:var(--ink2);letter-spacing:.3em}
+  @media (prefers-reduced-motion: reduce){
+    .gacha-disc.rar-rare .gacha-fx{animation:none;opacity:.7}
+    .gacha-disc.rar-epic .gacha-fx{animation:none}
+    .holo-fx{animation:none}
+    .holo-sleeve{animation:none}
+    .rar-badge.r-epic{animation:none}
+    .fx-flash.on{animation:none;opacity:0}
+  }
+  body.imm-open{overflow:hidden}
+  .immersive{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;background:#0d0b09}
+  .imm-bg{position:absolute;inset:-48px;background-size:cover;background-position:center;
+    filter:blur(42px) saturate(1.25) brightness(.7);transform:scale(1.12)}
+  .imm-shade{position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 42%, rgba(8,6,4,.16) 0%, rgba(8,6,4,.6) 78%, rgba(8,6,4,.82) 100%)}
+  .imm-inner{position:relative;text-align:center;width:100%;max-width:520px;
+    padding:24px 18px calc(24px + env(safe-area-inset-bottom));animation:immIn .45s ease both}
+  @keyframes immIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .imm-disc{position:relative;width:min(66vw,320px);aspect-ratio:1;margin:0 auto;border-radius:50%;
+    overflow:hidden;background:#0b0b0d;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 45%, transparent),
+      0 0 34px color-mix(in srgb, var(--tint,#3a3a40) 32%, transparent);
+    transition:box-shadow .4s}
+  .imm-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.16) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,.09) 200deg, transparent 224deg);
+    pointer-events:none}
+  .imm-disc.playing .rec-in{animation:spin 12s linear infinite}
+  /* phosphor glow, stronger here: the playing record lights the room */
+  .immersive.is-playing .imm-disc{box-shadow:0 24px 60px rgba(0,0,0,.55),
+    0 0 0 2px color-mix(in srgb, var(--tint,#3a3a40) 65%, transparent),
+    0 0 52px color-mix(in srgb, var(--tint,#3a3a40) 55%, transparent),
+    0 0 110px color-mix(in srgb, var(--tint,#3a3a40) 30%, transparent)}
+  .imm-title{color:#f6efdd;font-weight:400;font-size:clamp(24px,6vw,34px);margin:26px 0 0;
+    letter-spacing:.03em;line-height:1.4}
+  .immersive.is-playing .imm-title{
+    text-shadow:0 0 12px color-mix(in srgb, var(--tint,#e4573d) 60%, transparent),
+      0 0 30px color-mix(in srgb, var(--tint,#e4573d) 32%, transparent)}
+  .imm-meta{color:rgba(246,239,221,.72);font-size:13px;margin:8px 0 0}
+  .imm-bar{height:6px;background:rgba(246,239,221,.16);margin:22px auto 0;max-width:340px;overflow:hidden}
+  .imm-bar i{display:block;height:100%;width:0;background:#f6efdd}
+  .imm-ctrls{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:24px}
+  .imm-nav{width:52px;height:52px;border-radius:0;clip-path:var(--cut-s);border:2px solid #f6efdd;
+    background:rgba(18,14,10,.55);color:#f6efdd;font-size:24px;line-height:1;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55));display:grid;place-items:center}
+  .imm-nav svg{width:22px;height:22px;display:block}
+  .imm-play{width:68px;height:68px;border-radius:0;clip-path:var(--cut-s);border:2px solid #14100c;
+    background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;
+    filter:drop-shadow(4px 4px 0 rgba(0,0,0,.55))}
+  .imm-play svg{width:30px;height:30px;display:block}
+  .imm-nav:active,.imm-play:active{transform:translate(2px,2px)}
+  .imm-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;
+    width:44px;height:44px;border-radius:0;clip-path:var(--cut-s);border:2px solid #f6efdd;
+    background:rgba(18,14,10,.55);color:#f6efdd;font-size:22px;line-height:1;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+  .imm-close:active{transform:translate(2px,2px)}
+
+  footer{margin-top:56px;border-top:2px dashed var(--line);padding-top:18px;color:var(--ink2);
+    font-size:11.5px;line-height:1.9}
+  @media (prefers-reduced-motion: reduce){
+    html{transition:none}
+    .fx-zap,.fx-boot{display:none}
+    body.fx-zapping .wrap,body.fx-zapping .player{animation:none}
+    .player img.spin,.card .vinyl.playing .rec-in,.tl-row .vinyl.playing .rec-in,.shelf-disc.playing .rec-in,.disc.playing .rec-in,.imm-disc.playing .rec-in{animation:none}
+    .shelf-disc{transition:none}
+    .imm-inner{animation:none}
+    .wave.is-playing .wave-bar{animation:none}
+    .imm-nav:active,.imm-play:active,.imm-close:active,.p-imm:active{transform:none}
+    .p-play.is-playing{animation:none}
+    .jump-flash{animation:none;outline:3px solid var(--accent);outline-offset:3px}
+    .p-jump-note{transition:none}
+    header,.controls-collapsible{transition:none}
+    .cord-chain{animation:none}
+    .float-char{display:none}
+    .pull-cord.yank .cord-inner{animation:none}
+    .p-play:hover{transform:none}
+    html{scroll-behavior:auto}
+    .card .vinyl:hover{transform:none}
+    .btn:active,.mv-toggle:active,.p-links a:active,.p-links button:active,.nav-btns button:active{transform:none}
+  }

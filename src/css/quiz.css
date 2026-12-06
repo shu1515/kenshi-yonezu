@@ -1,0 +1,88 @@
+  /* ---------- intro quiz (Spotifyイントロクイズ) ---------- */
+  /* Player-bar button in the same pixel chrome as ガチャ / DJ.
+     The best-streak chip sits inside the button so the record is
+     visible without opening the modal; on phones the label gives
+     way (same rule as the neighbouring buttons) and the chip goes
+     too, keeping the second row at its current height — the modal
+     itself shows all three per-difficulty bests. */
+  .p-quiz{display:inline-flex;align-items:center;gap:6px;min-height:2.25rem;padding:6px 13px;border-radius:0;
+    clip-path:var(--cut-s);border:2px solid var(--ink);font:inherit;font-size:12px;font-weight:700;
+    background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--hard);flex:none}
+  .p-quiz svg{width:14px;height:14px;display:block;flex:none}
+  .p-quiz:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+  .p-quiz-best{background:var(--gold);color:#fff;font-size:10px;font-weight:700;line-height:1;
+    padding:3px 6px;letter-spacing:.04em}
+  .p-quiz-best[hidden]{display:none}
+  @media (max-width:720px){ .p-quiz{order:10} .p-quiz span{display:none} }
+  @media (max-width:560px){ .p-quiz{padding:6px 6px} }
+  @media (prefers-reduced-motion: reduce){ .p-quiz:active{transform:none} }
+  /* The quiz card scrolls internally (setup + settings can run
+     long on a short phone screen) while the modal frame itself
+     stays put; width matches the other modal cards. */
+  .quiz-card{max-width:460px;width:100%;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
+    overflow-y:auto;text-align:center}
+  .quiz-conn{font-size:13px;line-height:1.8;color:var(--ink2);margin:14px 0 0}
+  .quiz-setup-btns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .quiz-setup-btns .btn{justify-content:center}
+  .btn.spotify{background:#1db954;border-color:var(--ink);color:#08130b}
+  .btn.spotify svg{width:15px;height:15px}
+  .quiz-diff{display:flex;gap:8px;margin-top:16px}
+  .quiz-diff button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:9px 4px 8px;background:var(--surface);border:2px solid var(--ink);color:var(--ink);
+    font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--hard)}
+  .quiz-diff button b{font-size:14px}
+  .quiz-diff button .qsec{font-size:11px;color:var(--ink2)}
+  .quiz-diff button .qbest{font-size:10.5px;opacity:.75}
+  .quiz-diff button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .quiz-diff button[aria-pressed="true"] .qsec{color:var(--bg);opacity:.75}
+  .quiz-diff button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+  .quiz-start{width:100%;justify-content:center;margin-top:16px;font-size:15px;padding:12px 18px}
+  .quiz-start[disabled]{opacity:.45;cursor:default;transform:none}
+  .quiz-pool{font-size:11.5px;color:var(--ink2);margin:10px 0 0}
+  .quiz-error{background:color-mix(in srgb, var(--accent) 10%, var(--surface));
+    border:2px solid var(--accent);color:var(--ink);padding:10px 12px;font-size:12.5px;
+    line-height:1.75;text-align:left;margin-top:14px}
+  .quiz-error[hidden]{display:none}
+  .quiz-settings{margin-top:18px;border-top:2px dashed var(--line);padding-top:12px;text-align:left}
+  .quiz-settings summary{font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+  .quiz-settings-body p{font-size:12px;line-height:1.85;color:var(--ink2);margin:8px 0 0}
+  .quiz-field{display:block;font-size:12px;font-weight:700;margin-top:12px}
+  .quiz-field input{width:100%;margin-top:5px;padding:8px 10px;font:inherit;font-size:13px;
+    background:var(--surface);border:2px solid var(--ink);color:var(--ink);border-radius:0}
+  .quiz-save{margin-top:12px;width:100%;justify-content:center}
+  .quiz-mini-btn{display:inline-flex;align-items:center;gap:5px;min-height:2.25rem;padding:6px 12px;border-radius:0;
+    clip-path:var(--cut-s);border:2px solid var(--ink);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 var(--hard)}
+  .quiz-mini-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+  /* Question view: a jacket-less mystery disc — nothing on it can
+     give the answer away. It spins only while the intro plays. */
+  .quiz-qmeta{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--ink2);margin:14px 0 0}
+  .quiz-disc{position:relative;width:148px;height:148px;margin:16px auto 2px;border-radius:50%;
+    overflow:hidden;background:#0b0b0d;flex:none;
+    box-shadow:0 14px 30px rgba(0,0,0,.32), 0 0 0 1px rgba(255,255,255,.08)}
+  .quiz-disc::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;
+    background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.16) 18deg, transparent 42deg, transparent 180deg, rgba(255,255,255,.09) 200deg, transparent 224deg);
+    pointer-events:none}
+  .quiz-disc.playing .rec-in{animation:spin 1.1s linear infinite}
+  .quiz-qmark{position:absolute;inset:0;z-index:4;display:grid;place-items:center;
+    font-size:54px;color:#f0e9da;text-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  .quiz-pstat{font-size:13.5px;font-weight:700;margin:12px 0 0;min-height:20px;line-height:1.6}
+  .quiz-replay{margin-top:10px}
+  .quiz-replay[disabled]{opacity:.45;cursor:default}
+  #quizForm{display:flex;gap:8px;margin-top:14px}
+  #quizInput{flex:1;min-width:0;padding:9px 12px;font:inherit;font-size:15px;background:var(--surface);
+    border:2px solid var(--ink);color:var(--ink);border-radius:0;min-height:2.75rem}
+  #quizInput[disabled]{opacity:.5}
+  #quizForm .btn{flex:none}
+  #quizForm .btn[disabled]{opacity:.45;cursor:default}
+  .quiz-result{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
+  .quiz-verdict{font-size:19px;font-weight:900;margin:0;line-height:1.5}
+  .quiz-verdict.ok{color:var(--accent)}
+  .quiz-answer-line{font-size:14px;margin:8px 0 0}
+  .quiz-answer-line b{font-size:16px}
+  .quiz-run-end{font-size:12.5px;color:var(--ink2);margin:6px 0 0;line-height:1.7}
+  .quiz-run-end:empty{display:none}
+  .quiz-giveup{margin-top:16px;background:none;border:0;color:var(--ink2);font:inherit;font-size:12.5px;
+    font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:2.25rem}
+  .quiz-attr{font-size:10.5px;color:var(--ink2);margin:18px 0 0;letter-spacing:.05em;line-height:1.7}
+
