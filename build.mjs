@@ -19,7 +19,7 @@ const CSS_FILES = [
   "src/css/collection.css",
 ];
 // JS files, concatenated in this order after the data block.
-const JS_FILES = ["src/js/main.js"];
+const JS_FILES = ["src/js/storage.js", "src/js/main.js"];
 
 let out = read("src/template.html");
 out = out.replace("/*__CSS__*/", () => CSS_FILES.map(read).join("\n"));

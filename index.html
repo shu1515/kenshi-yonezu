@@ -1752,6 +1752,41 @@ const DETAILS = {
   "夜鷹":{tie:"映画『キングダム 魂の決戦』主題歌",text:"映画『キングダム 魂の決戦』のために書き下ろされた主題歌。2026年に配信限定シングルとして発売された。"},
   "烏":{tie:"2026 NHKサッカーテーマ",text:"2026年のNHKサッカーテーマに起用された楽曲。CDシングルとして発売され、オリコン・Billboard JAPAN Hot 100の両方で1位を記録した。"}
 };
+/* ---------- storage (永続データの集約) ----------
+   All localStorage / sessionStorage access goes through this module
+   (CODING_RULES: 永続データは storage モジュール経由でのみ読み書きする).
+   Keys and stored formats are versioned (…-v1) and must stay compatible:
+   changing a format requires a migration, never a silent break, so that
+   existing users keep their volume / collection / points / quiz bests /
+   Spotify login. Every accessor is failure-tolerant: when storage is
+   blocked (private mode etc.) reads fall back and writes are dropped,
+   matching the previous per-call try/catch behaviour. */
+const LS_VOL_KEY = "ky-volume-v1";
+const LS_COL_KEY = "ky-gacha-collection-v1", LS_PT_KEY = "ky-gacha-duppoints-v1";
+const LS_SP_CLIENT = "ky-spotify-client-v1";
+const LS_SP_TOKENS = "ky-spotify-tokens-v1";
+const LS_QUIZ_BEST = "ky-quiz-best-v1";
+const LS_SP_TRACKS = "ky-spotify-tracks-v1";
+const LS_SP_PKCE = "ky-sp-pkce-v1";
+function makeStore(getBacking){
+  return {
+    get(key){ try{ return getBacking().getItem(key); }catch(e){ return null; } },
+    set(key, val){ try{ getBacking().setItem(key, val); }catch(e){} },
+    remove(key){ try{ getBacking().removeItem(key); }catch(e){} },
+    getJSON(key, fallback){
+      try{
+        const raw = getBacking().getItem(key);
+        if(!raw) return fallback;
+        const o = JSON.parse(raw);
+        return (o && typeof o === "object") ? o : fallback;
+      }catch(e){ return fallback; }
+    },
+    setJSON(key, val){ try{ getBacking().setItem(key, JSON.stringify(val)); }catch(e){} },
+  };
+}
+const storage = Object.assign(makeStore(() => localStorage), {
+  session: makeStore(() => sessionStorage),
+});
 function detailText(s){
   const d = DETAILS[s.t];
   if(d && d.text) return d.text;
@@ -3025,16 +3060,15 @@ $("#pDj").addEventListener("click", ()=>{
    this browser's localStorage only and is restored on the next
    visit; the default is 100%. The official Apple Music embed's
    volume cannot be controlled from here and stays out of scope. */
-const LS_VOL_KEY = "ky-volume-v1";
 let volPct = 100, volMuted = false;
 try{
-  const rawV = localStorage.getItem(LS_VOL_KEY);
+  const rawV = storage.get(LS_VOL_KEY);
   if(rawV){ const o = JSON.parse(rawV); if(o && typeof o === "object"){
     if(typeof o.v === "number" && isFinite(o.v)) volPct = Math.min(100, Math.max(0, Math.round(o.v)));
     volMuted = !!o.m;
   } }
 }catch(e){ /* storage blocked (private mode etc.): run at the default level */ }
-function saveVolume(){ try{ localStorage.setItem(LS_VOL_KEY, JSON.stringify({ v:volPct, m:volMuted })); }catch(e){} }
+function saveVolume(){ storage.setJSON(LS_VOL_KEY, { v:volPct, m:volMuted }); }
 function volGain(){ return volMuted ? 0 : volPct/100; }
 const ICON_VOL_HIGH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6v4.8h3.4L12 19V5L7.4 9.6H4z" fill="currentColor" stroke="none"/><path d="M15.6 9.4a3.8 3.8 0 0 1 0 5.2"/><path d="M18.2 6.9a7.2 7.2 0 0 1 0 10.2"/></svg>';
 const ICON_VOL_LOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6v4.8h3.4L12 19V5L7.4 9.6H4z" fill="currentColor" stroke="none"/><path d="M15.6 9.4a3.8 3.8 0 0 1 0 5.2"/></svg>';
@@ -3445,16 +3479,15 @@ $("#immNext").addEventListener("click", ()=>stepSong(1));
 const RARITY_RANK = { normal:1, rare:2, epic:3 };
 const RARITY_LABEL = { normal:"ノーマル", rare:"レア", epic:"エピック" };
 const DUP_PT = { normal:1, rare:50, epic:200 };
-const LS_COL_KEY = "ky-gacha-collection-v1", LS_PT_KEY = "ky-gacha-duppoints-v1";
 let collection = {}, dupPoints = 0;
 try{
-  const rawC = localStorage.getItem(LS_COL_KEY);
+  const rawC = storage.get(LS_COL_KEY);
   if(rawC){ const o = JSON.parse(rawC); if(o && typeof o==="object" && !Array.isArray(o)) collection = o; }
-  const rawP = parseInt(localStorage.getItem(LS_PT_KEY), 10);
+  const rawP = parseInt(storage.get(LS_PT_KEY), 10);
   if(!isNaN(rawP) && rawP >= 0) dupPoints = rawP;
 }catch(e){ /* storage blocked (private mode etc.): play on in-memory */ }
-function saveCollection(){ try{ localStorage.setItem(LS_COL_KEY, JSON.stringify(collection)); }catch(e){} }
-function savePoints(){ try{ localStorage.setItem(LS_PT_KEY, String(dupPoints)); }catch(e){} }
+function saveCollection(){ storage.setJSON(LS_COL_KEY, collection); }
+function savePoints(){ storage.set(LS_PT_KEY, String(dupPoints)); }
 function rollRarity(){
   if(Math.random() < 1/100) return "epic";
   if(Math.random() < 1/50) return "rare";
@@ -3916,24 +3949,20 @@ $("#gachaMultiGrid").addEventListener("click", (e)=>{
    the quiz never touches state.selected, so the player bar behind
    the modal cannot give the answer away either. */
 const SP_SCOPE = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
-const LS_SP_CLIENT = "ky-spotify-client-v1";
-const LS_SP_TOKENS = "ky-spotify-tokens-v1";
-const LS_QUIZ_BEST = "ky-quiz-best-v1";
-const LS_SP_TRACKS = "ky-spotify-tracks-v1";
 const QUIZ_DIFFS = { easy:{ label:"かんたん", sec:5 }, normal:{ label:"ふつう", sec:2 }, hard:{ label:"むずかしい", sec:0.5 } };
 let quizBest = { easy:0, normal:0, hard:0 };
 try{
-  const rawB = localStorage.getItem(LS_QUIZ_BEST);
+  const rawB = storage.get(LS_QUIZ_BEST);
   if(rawB){ const o = JSON.parse(rawB); if(o) ["easy","normal","hard"].forEach(k=>{ if(typeof o[k] === "number" && isFinite(o[k])) quizBest[k] = Math.max(0, Math.floor(o[k])); }); }
 }catch(e){ /* storage blocked: bests live for this session only */ }
-function saveQuizBest(){ try{ localStorage.setItem(LS_QUIZ_BEST, JSON.stringify(quizBest)); }catch(e){} }
-function spClientId(){ try{ return (localStorage.getItem(LS_SP_CLIENT) || "").trim(); }catch(e){ return ""; } }
-function spSaveClientId(v){ try{ if(v) localStorage.setItem(LS_SP_CLIENT, v); else localStorage.removeItem(LS_SP_CLIENT); }catch(e){} }
-function spTokens(){ try{ const raw = localStorage.getItem(LS_SP_TOKENS); if(!raw) return null; const o = JSON.parse(raw); return (o && o.a) ? o : null; }catch(e){ return null; } }
-function spSaveTokens(t){ try{ if(t) localStorage.setItem(LS_SP_TOKENS, JSON.stringify(t)); else localStorage.removeItem(LS_SP_TOKENS); }catch(e){} }
+function saveQuizBest(){ storage.setJSON(LS_QUIZ_BEST, quizBest); }
+function spClientId(){ return (storage.get(LS_SP_CLIENT) || "").trim(); }
+function spSaveClientId(v){ if(v) storage.set(LS_SP_CLIENT, v); else storage.remove(LS_SP_CLIENT); }
+function spTokens(){ const raw = storage.get(LS_SP_TOKENS); if(!raw) return null; try{ const o = JSON.parse(raw); return (o && o.a) ? o : null; }catch(e){ return null; } }
+function spSaveTokens(t){ if(t) storage.setJSON(LS_SP_TOKENS, t); else storage.remove(LS_SP_TOKENS); }
 function spRedirectUri(){ return location.origin + location.pathname; }
-function spTrackCache(){ try{ const raw = localStorage.getItem(LS_SP_TRACKS); const o = raw ? JSON.parse(raw) : null; return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; } }
-function spSaveTrackCache(c){ try{ localStorage.setItem(LS_SP_TRACKS, JSON.stringify(c)); }catch(e){} }
+function spTrackCache(){ return storage.getJSON(LS_SP_TRACKS, {}); }
+function spSaveTrackCache(c){ storage.setJSON(LS_SP_TRACKS, c); }
 
 /* ----- PKCE login ----- */
 function spRandomStr(len){
@@ -3955,7 +3984,7 @@ async function spLogin(){
   const cid = spClientId();
   if(!cid){ quizShowError("先にClient IDを保存してください。"); const st = $("#quizSettings"); if(st) st.open = true; return; }
   const verifier = spRandomStr(64), st = spRandomStr(16);
-  try{ sessionStorage.setItem("ky-sp-pkce-v1", JSON.stringify({ v:verifier, s:st })); }catch(e){}
+  storage.session.setJSON(LS_SP_PKCE, { v:verifier, s:st });
   const challenge = await spChallengeOf(verifier);
   const params = new URLSearchParams({ client_id:cid, response_type:"code", redirect_uri:spRedirectUri(), scope:SP_SCOPE, state:st, code_challenge_method:"S256", code_challenge:challenge });
   location.href = "https://accounts.spotify.com/authorize?" + params.toString();
@@ -3968,7 +3997,7 @@ async function spTokenRequest(body){
 }
 async function spExchangeCode(code){
   let pkce = null;
-  try{ pkce = JSON.parse(sessionStorage.getItem("ky-sp-pkce-v1") || "null"); sessionStorage.removeItem("ky-sp-pkce-v1"); }catch(e){}
+  pkce = storage.session.getJSON(LS_SP_PKCE, null); storage.session.remove(LS_SP_PKCE);
   const body = new URLSearchParams({ client_id:spClientId(), grant_type:"authorization_code", code:code, redirect_uri:spRedirectUri(), code_verifier:pkce ? pkce.v : "" });
   const j = await spTokenRequest(body);
   spSaveTokens({ a:j.access_token, r:j.refresh_token || "", e:Date.now() + (j.expires_in || 3600) * 1000 });
@@ -4380,9 +4409,9 @@ refreshQuizBestUI();
     return;
   }
   let savedState = null;
-  try{ const p = JSON.parse(sessionStorage.getItem("ky-sp-pkce-v1") || "null"); if(p) savedState = p.s; }catch(e){}
+  const p = storage.session.getJSON(LS_SP_PKCE, null); if(p) savedState = p.s;
   if(savedState && st && savedState !== st){
-    try{ sessionStorage.removeItem("ky-sp-pkce-v1"); }catch(e){}
+    storage.session.remove(LS_SP_PKCE);
     spAuthNotice = "ログインの検証に失敗しました（state不一致）。もう一度ログインしてください。";
     openQuiz();
     return;
