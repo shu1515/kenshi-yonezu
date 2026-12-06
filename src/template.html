@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" href="data:image/png;base64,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" />
+<link rel="apple-touch-icon" href="data:image/png;base64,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" />
+<title>Kenshi Yonezu — Complete Songs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body class="crt-on">
+<div class="theme-bg" aria-hidden="true"></div>
+<div class="wrap">
+  <header id="siteHeader">
+    <div class="kicker">Kenshi Yonezu — Complete Songs</div>
+    <h1>米津玄師 <span class="accent">全曲</span>サイト</h1>
+    <p class="lead">アルバム6作の全収録曲と、シングルのカップリングまで。円盤をドラッグで回して選んで、その場で試聴できます。</p>
+    <div class="stats">
+      <span class="stat">収録 <b id="statTotal">–</b> 曲</span>
+      <span class="stat">アルバム <b>6</b> 作</span>
+      <span class="stat">公式MV <b id="statMv">–</b> 曲</span>
+      <span class="stat">全曲 <b>30秒試聴</b> 対応</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-collapsible" id="controlsCollapsible">
+    <div class="controls-row">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="曲名で検索（例：Lemon、感電）" autocomplete="off" />
+      </label>
+      <div class="seg" role="group" aria-label="種別で絞り込み">
+        <button type="button" data-type="all" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="4" height="4"/><rect x="10" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="16.5" y="10" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="10" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg>すべて</button>
+        <button type="button" data-type="album" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>アルバム</button>
+        <button type="button" data-type="single" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>シングル</button>
+      </div>
+      <button type="button" id="mvToggle" class="mv-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M10.3 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>MVあり</button>
+      <select id="releaseSel" aria-label="作品で絞り込み"></select>
+      <select id="sortSel" aria-label="並び替え">
+        <option value="feat">おすすめ順</option>
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+        <option value="title">曲名順</option>
+      </select>
+      <div class="seg" role="group" aria-label="一覧の表示切替" id="viewSeg">
+        <button type="button" data-view="grid" aria-pressed="true" aria-label="グリッド表示"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="seg-label">グリッド</span></button>
+        <button type="button" data-view="timeline" aria-pressed="false" aria-label="年表表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17"/><path d="M8 2.8V6.5M16 2.8V6.5"/></svg><span class="seg-label">年表</span></button>
+        <button type="button" data-view="shelf" aria-pressed="false" aria-label="レコード棚表示"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="7" width="3.4" height="11"/><rect x="10.3" y="5" width="3.4" height="13"/><rect x="15.6" y="7" width="3.4" height="11"/><rect x="3" y="19.4" width="18" height="2.2"/></svg><span class="seg-label">棚</span></button>
+        <button type="button" data-view="collection" aria-pressed="false" aria-label="コレクション表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13V20h-13z"/><path d="M5.5 3.5v16"/><path d="M9 7.5h6M9 11h6"/></svg><span class="seg-label">コレクション</span></button>
+      </div>
+    </div>
+    </div>
+    <div class="count-line" id="countLine"></div>
+    <button type="button" class="pull-cord" id="pullCord" aria-expanded="true" aria-controls="controlsCollapsible siteHeader" aria-label="上のメニューを閉じる">
+      <span class="cord-inner">
+        <span class="cord-line" aria-hidden="true"></span>
+        <span class="cord-chain" aria-hidden="true">
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="13" y="0" width="7" height="3" fill="#3f9e4d"/><rect x="14" y="1" width="4" height="1" fill="#8be09a"/><rect x="11" y="2" width="2" height="3" fill="#6b4a2b"/><rect x="9" y="5" width="6" height="2" fill="#ffd83d"/><rect x="6" y="7" width="12" height="2" fill="#ffd83d"/><rect x="4" y="9" width="16" height="6" fill="#ffd83d"/><rect x="2" y="11" width="2" height="2" fill="#f5c518"/><rect x="20" y="11" width="2" height="2" fill="#f5c518"/><rect x="7" y="9" width="3" height="4" fill="#ffec8a"/><rect x="6" y="15" width="12" height="2" fill="#f5c518"/><rect x="9" y="17" width="6" height="2" fill="#f5c518"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="5" width="14" height="12" fill="#e23b2e"/><rect x="6" y="17" width="3" height="2" fill="#e23b2e"/><rect x="10" y="17" width="4" height="2" fill="#e23b2e"/><rect x="15" y="17" width="3" height="2" fill="#e23b2e"/><rect x="9" y="8" width="2" height="8" fill="#c22a1f"/><rect x="13" y="8" width="2" height="8" fill="#c22a1f"/><rect x="7" y="7" width="2" height="6" fill="#ff8a75"/><rect x="11" y="0" width="2" height="3" fill="#2f7a3e"/><rect x="7" y="3" width="10" height="3" fill="#3f9e4d"/><rect x="6" y="5" width="2" height="2" fill="#3f9e4d"/><rect x="16" y="5" width="2" height="2" fill="#3f9e4d"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="17" width="2" height="3" fill="#4a4038"/><rect x="16" y="17" width="2" height="3" fill="#4a4038"/><rect x="4" y="6" width="16" height="11" fill="#f7f4ec"/><rect x="6" y="3" width="4" height="4" fill="#f7f4ec"/><rect x="10" y="2" width="5" height="5" fill="#f7f4ec"/><rect x="15" y="3" width="4" height="4" fill="#f7f4ec"/><rect x="4" y="15" width="16" height="2" fill="#ddd6c4"/><rect x="5" y="9" width="3" height="2" fill="#4a4038"/><rect x="16" y="9" width="3" height="2" fill="#4a4038"/><rect x="8" y="8" width="8" height="8" fill="#e8c39a"/><rect x="10" y="11" width="2" height="2" fill="#241f16"/><rect x="13" y="11" width="2" height="2" fill="#241f16"/><rect x="11" y="14" width="2" height="1" fill="#b3814d"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="8" width="4" height="10" fill="#57493c"/><rect x="17" y="8" width="4" height="10" fill="#57493c"/><rect x="3" y="12" width="4" height="1" fill="#3f342a"/><rect x="17" y="12" width="4" height="1" fill="#3f342a"/><rect x="3" y="15" width="4" height="1" fill="#3f342a"/><rect x="17" y="15" width="4" height="1" fill="#3f342a"/><rect x="7" y="9" width="10" height="9" fill="#7d6a58"/><rect x="9" y="11" width="6" height="6" fill="#cbb59a"/><rect x="9" y="18" width="6" height="3" fill="#57493c"/><rect x="9" y="19" width="6" height="1" fill="#3f342a"/><rect x="8" y="2" width="8" height="7" fill="#6b5a4a"/><rect x="8" y="4" width="3" height="1" fill="#f7f4ec"/><rect x="13" y="4" width="3" height="1" fill="#f7f4ec"/><rect x="9" y="5" width="2" height="2" fill="#ffd94d"/><rect x="13" y="5" width="2" height="2" fill="#ffd94d"/><rect x="10" y="6" width="1" height="1" fill="#241f16"/><rect x="13" y="6" width="1" height="1" fill="#241f16"/><rect x="10" y="8" width="4" height="2" fill="#f2b234"/><rect x="11" y="10" width="2" height="2" fill="#d98a1f"/></svg></span>
+          <span class="mascot"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="9" width="12" height="4" fill="#d7dde3"/><rect x="11" y="12" width="12" height="1" fill="#aab4bc"/><rect x="12" y="13" width="1" height="1" fill="#5d666e"/><rect x="14" y="13" width="1" height="1" fill="#5d666e"/><rect x="16" y="13" width="1" height="1" fill="#5d666e"/><rect x="18" y="13" width="1" height="1" fill="#5d666e"/><rect x="20" y="13" width="1" height="1" fill="#5d666e"/><rect x="22" y="13" width="1" height="1" fill="#5d666e"/><rect x="1" y="8" width="10" height="9" fill="#8a939c"/><rect x="3" y="10" width="5" height="4" fill="#5d666e"/><rect x="8" y="10" width="2" height="2" fill="#33383d"/><rect x="3" y="15" width="7" height="1" fill="#5d666e"/><rect x="2" y="4" width="7" height="2" fill="#33383d"/><rect x="2" y="6" width="2" height="2" fill="#33383d"/><rect x="7" y="6" width="2" height="2" fill="#33383d"/><rect x="10" y="5" width="2" height="3" fill="#33383d"/></svg></span>
+          <span class="mascot mascot-6"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="16" y="0" width="2" height="2" fill="#7ec8f2"/><rect x="12" y="1" width="2" height="2" fill="#7ec8f2"/><rect x="20" y="1" width="2" height="2" fill="#7ec8f2"/><rect x="16" y="2" width="2" height="4" fill="#7ec8f2"/><rect x="0" y="3" width="5" height="3" fill="#3f74c9"/><rect x="0" y="11" width="5" height="3" fill="#3f74c9"/><rect x="2" y="6" width="3" height="5" fill="#3f74c9"/><rect x="5" y="6" width="16" height="8" fill="#3f74c9"/><rect x="6" y="14" width="14" height="2" fill="#3f74c9"/><rect x="7" y="13" width="13" height="1" fill="#bcd9f7"/><rect x="7" y="15" width="12" height="1" fill="#bcd9f7"/><rect x="12" y="15" width="4" height="2" fill="#2c5596"/><rect x="17" y="9" width="2" height="2" fill="#16324f"/><rect x="18" y="12" width="3" height="1" fill="#2c5596"/></svg></span>
+        </span>
+        <span class="cord-tag" id="cordTag">とじる</span>
+      </span>
+    </button>
+  </div>
+
+  <section class="stage-sec" aria-label="円形カルーセル">
+    <div class="stage">
+      <div class="stage-head">
+        <h2>円盤セレクター</h2>
+        <div class="nav-btns">
+          <button type="button" id="prevBtn" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+          <button type="button" id="nextBtn" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+        </div>
+      </div>
+      <div class="ring-viewport" id="viewport">
+        <div class="ring" id="ring"></div>
+      </div>
+      <div class="front-info">
+        <p class="front-title" id="frontTitle">—</p>
+        <div class="front-meta" id="frontMeta"></div>
+        <div class="front-actions" id="frontActions"></div>
+      </div>
+      <div class="full-panel" id="fullPanel" hidden>
+        <iframe id="fullFrame" title="Apple Music プレイヤー" allow="autoplay *; encrypted-media *; fullscreen *" loading="lazy"></iframe>
+        <p class="full-note">公式の Apple Music プレイヤーです。Apple Music にサインインするとフル再生、未加入の方は約30秒のプレビュー再生になります。</p>
+      </div>
+      <p class="hint">◀ ドラッグ / スワイプで円盤が回ります ▶</p>
+    </div>
+  </section>
+
+  <section class="grid-sec">
+    <h2>曲一覧</h2>
+    <div class="grid" id="grid"></div>
+    <div class="timeline" id="timeline" hidden></div>
+    <div class="shelf" id="shelf" hidden></div>
+    <div class="collection" id="collection" hidden>
+      <div class="col-head">
+        <div class="col-progress" id="colProgress"></div>
+        <div class="col-points">ダブりポイント <b id="colPoints">0</b> pt</div>
+        <p class="col-note">ガチャで出た曲がここに貯まります。上のレアリティが出ると、下のレアリティも所持したことになります。ダブりポイントは、ガチャの10連（10pt）・100連（100pt）を回すのに使えます。コレクションとダブりポイントは、この端末のブラウザ（localStorage）にだけ保存され、他の端末とは同期されません。確率：エピック 1/100 ・ レア 1/50</p>
+      </div>
+      <div class="grid col-grid" id="colGrid"></div>
+    </div>
+    <div class="empty" id="empty" hidden>見つかりませんでした。<br />検索ワードや絞り込みを変えてみてください。</div>
+  </section>
+
+  <footer>
+    試聴は Apple Music の30秒プレビューです。「フルで聴く（Apple Music）」を開くと公式プレイヤーが表示され、Apple Music にサインインするとフル再生できます。「MV」ボタンがある曲は米津玄師公式 YouTube チャンネルのミュージックビデオへリンクしています。歌詞は「歌詞」ボタンから公式の掲載先で確認できます。楽曲情報・ジャケット画像は Apple Music（iTunes）の公開データに基づきます。「詳細」の紹介文は、Wikipedia などの公開情報をもとに、内容を要約して掲載しています。
+  </footer>
+</div>
+
+<div class="modal" id="lyricModal" hidden role="dialog" aria-modal="true" aria-labelledby="lyricTitle">
+  <div class="modal-bg" data-close-lyric></div>
+  <div class="modal-card">
+    <button type="button" class="modal-x" data-close-lyric aria-label="閉じる">×</button>
+    <p class="modal-kicker">歌詞</p>
+    <h3 id="lyricTitle">—</h3>
+    <p class="modal-text">歌詞の全文は公式の掲載先で確認できます。</p>
+    <div class="modal-links">
+      <a class="btn primary" id="lyricApple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>Apple Musicで歌詞を見る</a>
+      <a class="btn" id="lyricSearch" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>「曲名＋歌詞」で検索する</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="modal-bg" data-close-detail></div>
+  <div class="modal-card detail-card">
+    <button type="button" class="modal-x" data-close-detail aria-label="閉じる">×</button>
+    <p class="modal-kicker">曲の詳細</p>
+    <h3 id="dTitle">—</h3>
+    <div class="d-rar" id="dRarity" hidden></div>
+    <dl class="d-facts">
+      <div><dt>リリース</dt><dd id="dDate"></dd></div>
+      <div><dt>収録作品</dt><dd id="dRelease"></dd></div>
+      <div id="dTieRow"><dt>タイアップ</dt><dd id="dTie"></dd></div>
+    </dl>
+    <p class="detail-text" id="dText"></p>
+    <p class="d-src">出典：<a id="dSrc" href="#" target="_blank" rel="noopener"></a></p>
+    <div class="modal-links">
+      <button type="button" class="btn primary" id="dPlay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>試聴する</button>
+      <button type="button" class="btn" id="dCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18.5 4.8-4.8 3 3 2.7-2.7 3.5 3.5"/></svg>シェアカードを作る</button>
+      <a class="btn" id="dApple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.2V6l10-2v11.7"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.7" r="2.6"/></svg>Apple Musicで開く</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="modal-bg" data-close-card></div>
+  <div class="modal-card card-modal-card">
+    <button type="button" class="modal-x" data-close-card aria-label="閉じる">×</button>
+    <p class="modal-kicker">シェアカード</p>
+    <h3 id="cardTitle">—</h3>
+    <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+    <p class="card-status" id="cardStatus" role="status">カードを作成しています…</p>
+    <div class="modal-links">
+      <a class="btn primary is-disabled" id="cardDownload" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5m0 0 4-4m-4 4-4-4"/><path d="M4 19.5h16"/></svg>PNGで保存する</a>
+      <button type="button" class="btn" data-close-card><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
+    </div>
+    <p class="modal-text card-note">画像はこの端末の中で作成されます。外部に送信されることはありません。</p>
+  </div>
+</div>
+
+<div class="modal" id="gachaModal" hidden role="dialog" aria-modal="true" aria-label="推し曲ガチャ">
+  <div class="modal-bg" data-close-gacha></div>
+  <div class="modal-card gacha-card">
+    <button type="button" class="modal-x" data-close-gacha aria-label="閉じる">×</button>
+    <p class="modal-kicker">ガチャ</p>
+    <div class="gacha-stage">
+    <div class="gacha-single" id="gachaSingleView">
+    <div class="gacha-disc-zone">
+    <div class="gacha-disc" id="gachaDisc">
+      <span class="rec-in"><img class="rec-label" id="gachaArt" data-hi="1" alt="" /><span class="hole"></span></span>
+      <span class="gacha-fx" aria-hidden="true"></span>
+    </div>
+    </div>
+    <p class="gacha-song" id="gachaSong">—</p>
+    <p class="gacha-meta" id="gachaMeta"></p>
+    <div class="gacha-badges" id="gachaBadges" hidden>
+      <span class="rar-badge" id="gachaRarityBadge"></span>
+      <span class="rar-badge b-new" id="gachaNewBadge" hidden>NEW!</span>
+      <span class="rar-badge b-dup" id="gachaDupBadge" hidden>ダブり</span>
+    </div>
+    <p class="gacha-status" id="gachaStatus" role="status"></p>
+    <p class="gacha-skip-hint" id="gachaSkipHint" hidden>▶ タップでスキップ</p>
+    <p class="gacha-points" id="gachaPoints"></p>
+    <p class="gacha-odds">確率：エピック 1/100 ・ レア 1/50</p>
+    <p class="gacha-note" id="gachaNote" hidden>いまの絞り込みでは曲が0件なので、ガチャを回せません。<br />検索や絞り込みを変えてから、もう一度開いてください。</p>
+    <div class="modal-links">
+      <button type="button" class="btn primary" id="gachaPlay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>この曲を再生する</button>
+      <button type="button" class="btn" id="gachaCollection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13V20h-13z"/><path d="M5.5 3.5v16"/><path d="M9 7.5h6M9 11h6"/></svg>コレクションを見る</button>
+    </div>
+    </div>
+    <div class="gacha-multi-results" id="gachaMultiResults" hidden>
+      <div class="gacha-multi-summary" id="gachaMultiSummary"></div>
+      <div class="gacha-multi-grid" id="gachaMultiGrid"></div>
+      <div class="gacha-multi-actions">
+        <button type="button" class="btn" id="gachaMultiClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
+      </div>
+      <p class="gacha-multi-hint">曲をタップすると、その曲を選択して閉じます</p>
+    </div>
+    </div>
+    <div class="gacha-multi" id="gachaMulti">
+      <p class="gacha-multi-label">ガチャを選んでください ― 多連はダブりポイントを消費します</p>
+      <div class="gacha-multi-btns">
+        <button type="button" class="btn primary" id="gachaSingle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/></svg>シングル（無料）</button>
+        <button type="button" class="btn" id="gacha10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>10連（10pt）</button>
+        <button type="button" class="btn" id="gacha100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/></g></svg>100連（100pt）</button>
+      </div>
+      <p class="gacha-shortage" id="gachaShortage" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="quizModal" hidden role="dialog" aria-modal="true" aria-label="イントロクイズ">
+  <div class="modal-bg" data-close-quiz></div>
+  <div class="modal-card quiz-card">
+    <button type="button" class="modal-x" data-close-quiz aria-label="閉じる">×</button>
+    <p class="modal-kicker">イントロクイズ</p>
+    <h3>イントロドン</h3>
+
+    <p class="quiz-error" id="quizError" role="alert" hidden></p>
+
+    <div id="quizSetup">
+      <p class="quiz-conn" id="quizConn" role="status">Spotifyへの接続を確認しています…</p>
+      <div class="quiz-setup-btns">
+        <button type="button" class="btn spotify" id="quizLogin" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 10.2c2.6-.8 5.3-.6 7.6.7M8.4 13c2.2-.6 4.4-.4 6.3.7M8.6 15.7c1.8-.5 3.6-.3 5.1.6" stroke="#1db954" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>Spotifyでログイン</button>
+        <button type="button" class="btn" id="quizLogout" hidden>接続を解除（ログアウト）</button>
+      </div>
+      <div class="quiz-diff" id="quizDiff" role="group" aria-label="難易度">
+        <button type="button" data-diff="easy" aria-pressed="true"><b>かんたん</b><span class="qsec">5秒</span><span class="qbest" data-best="easy">ベスト ―</span></button>
+        <button type="button" data-diff="normal" aria-pressed="false"><b>ふつう</b><span class="qsec">2秒</span><span class="qbest" data-best="normal">ベスト ―</span></button>
+        <button type="button" data-diff="hard" aria-pressed="false"><b>むずかしい</b><span class="qsec">0.5秒</span><span class="qbest" data-best="hard">ベスト ―</span></button>
+      </div>
+      <button type="button" class="btn primary quiz-start" id="quizStart" disabled>クイズスタート</button>
+      <p class="quiz-pool" id="quizPool"></p>
+      <details class="quiz-settings" id="quizSettings">
+        <summary>Spotify接続の設定（Client ID）</summary>
+        <div class="quiz-settings-body">
+          <p><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> でアプリを作成し、Client IDを貼って保存してください。アプリの Redirect URI には、下のURLをそのまま登録してください（1文字でも違うとログインできません）。</p>
+          <label class="quiz-field">Client ID
+            <input type="text" id="quizClientId" placeholder="Client IDを貼り付け" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </label>
+          <button type="button" class="btn quiz-save" id="quizSaveClient">Client IDを保存する</button>
+          <label class="quiz-field">Redirect URI（このページのURL）
+            <input type="text" id="quizRedirectUri" readonly />
+          </label>
+          <p>Redirect URI の欄をタップすると全選択されるので、そのままコピーしてSpotifyアプリに登録してください。</p>
+          <p>再生には Spotify Premium が必要です。アプリが開発モードの間は、Dashboard の「Users and Access」に自分のSpotifyアカウントを登録してください（未登録だとログインしても再生できません）。</p>
+        </div>
+      </details>
+    </div>
+
+    <div id="quizPlay" hidden>
+      <p class="quiz-qmeta" id="quizQMeta"></p>
+      <div class="quiz-disc" id="quizDisc" aria-hidden="true"><span class="rec-in"><span class="hole"></span></span><span class="quiz-qmark">?</span></div>
+      <p class="quiz-pstat" id="quizPStat" role="status"></p>
+      <button type="button" class="btn quiz-replay" id="quizReplay" disabled>もう一度聞く</button>
+      <form id="quizForm" autocomplete="off">
+        <input type="text" id="quizInput" placeholder="曲名を入力" aria-label="曲名を入力" disabled />
+        <button type="submit" class="btn primary" id="quizSubmit" disabled>回答</button>
+      </form>
+      <div class="quiz-result" id="quizResult" hidden>
+        <p class="quiz-verdict" id="quizVerdict"></p>
+        <p class="quiz-answer-line">正解は <b id="quizAnswerTitle"></b></p>
+        <p class="quiz-run-end" id="quizRunEnd"></p>
+        <div class="modal-links">
+          <a class="btn spotify" id="quizSpotifyLink" href="#" target="_blank" rel="noopener">Spotifyで開く</a>
+          <button type="button" class="btn primary" id="quizNext">次の問題へ</button>
+          <button type="button" class="btn" id="quizBackSetup">難易度を選び直す</button>
+        </div>
+      </div>
+      <button type="button" class="quiz-giveup" id="quizGiveUp">やめる</button>
+    </div>
+
+    <p class="quiz-attr">イントロの再生には Spotify Premium が必要です。<br />Powered by Spotify</p>
+  </div>
+</div>
+
+<div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
+<!-- The ring/list float layer lives directly under <body>, NOT inside
+     .stage: .stage's clip-path (and overflow:hidden) clips its whole
+     subtree — fixed descendants included — so letters spawned from
+     inside the stage could never paint outside the selector frame. -->
+<div class="float-layer" id="ringFloat" aria-hidden="true"></div>
+<div class="fx-zap" id="fxZap" aria-hidden="true"></div>
+<div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
+<div class="fx-boot" id="fxBoot" aria-hidden="true"><div class="fx-boot-top"></div><div class="fx-boot-line"></div><div class="fx-boot-bottom"></div></div>
+
+<div class="immersive" id="immersive" hidden role="dialog" aria-modal="true" aria-label="鑑賞モード">
+  <div class="imm-bg" id="immBg" aria-hidden="true"></div>
+  <div class="imm-shade" aria-hidden="true"></div>
+  <button type="button" class="imm-close" id="immClose" aria-label="鑑賞モードを閉じる">×</button>
+  <div class="imm-inner">
+    <div class="imm-disc" id="immDisc">
+      <span class="rec-in"><img class="rec-label" id="immArt" data-hi="1" alt="" /><span class="hole"></span></span>
+      <span class="holo-fx" id="immHolo" hidden aria-hidden="true"></span>
+    </div>
+    <p class="imm-title" id="immTitle">—</p>
+    <div class="imm-rar" id="immRarity" hidden></div>
+    <p class="imm-meta" id="immMeta"></p>
+    <div class="imm-bar"><i id="immBarFill"></i></div>
+    <div class="wave imm-wave" id="immWave" aria-hidden="true" title="タップした位置から再生"></div>
+    <div class="imm-ctrls">
+      <button type="button" class="imm-nav" id="immPrev" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+      <button type="button" class="imm-play" id="immPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <button type="button" class="imm-nav" id="immNext" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+    </div>
+    <div class="imm-vol">
+      <button type="button" class="vol-btn" id="immVolBtn" aria-label="ミュート"></button>
+      <input type="range" class="vol-slider" id="immVolSlider" min="0" max="100" step="1" value="100" aria-label="音量" />
+      <span class="vol-pct" id="immVolPct">100%</span>
+    </div>
+  </div>
+  <div class="float-layer" id="immFloat" aria-hidden="true"></div>
+</div>
+
+<div class="player" id="player">
+  <div class="p-jump-note" id="pJumpNote" role="status" hidden></div>
+  <div class="player-in">
+    <img id="pArt" alt="" role="button" tabindex="0" title="再生中の曲へ移動" aria-label="再生中の曲へ移動" />
+    <button type="button" class="p-play" id="pPlay" aria-label="再生"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="p-meta">
+      <div class="p-dj-tag" id="pDjTag" hidden><span class="dj-eq" aria-hidden="true"><i></i><i></i><i></i></span>DJモード中</div>
+      <div class="p-title" id="pTitle">曲を選んでください</div>
+      <div class="p-sub" id="pSub">円盤やカードをタップすると試聴できます</div>
+      <div class="p-bar"><i id="pBarFill"></i></div>
+      <div class="wave" id="pWave" aria-hidden="true" title="タップした位置から再生"></div>
+      <div class="p-error" id="pError" role="alert" hidden></div>
+    </div>
+    <div class="p-links" id="pLinks"></div>
+    <div class="p-vol" id="pVol">
+      <button type="button" class="vol-btn" id="volBtn" aria-label="ミュート"></button>
+      <div class="vol-pop" id="volPop">
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" step="1" value="100" aria-label="音量" />
+        <span class="vol-pct" id="volPct">100%</span>
+      </div>
+    </div>
+    <button type="button" class="p-dj" id="pDj" aria-pressed="false" aria-label="DJモード（全曲メドレー）"><span class="dj-eq" aria-hidden="true"><i></i><i></i><i></i></span>DJ</button>
+    <button type="button" class="p-gacha" id="pGacha" aria-label="推し曲ガチャを回す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 10.2h16.8"/></svg><span>ガチャ</span></button>
+    <button type="button" class="p-quiz" id="pQuiz" aria-label="イントロクイズを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.1a2.9 2.9 0 1 1 4 2.6c-.8.34-1.2.86-1.2 1.8"/><path d="M12 17.4h.01"/></svg><span>クイズ</span><span class="p-quiz-best" id="pQuizBest" hidden></span></button>
+    <button type="button" class="p-imm" id="pImmersive" aria-label="鑑賞モードを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>鑑賞</span></button>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+<audio id="audioB" preload="none"></audio>
+
+<script>
+"use strict";
+/*__DATA__*/
+/*__MAIN__*/
+</script>
+</body>
+</html>
