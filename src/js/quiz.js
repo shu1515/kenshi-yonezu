@@ -383,6 +383,7 @@ function quizSubmitAnswer(){
     verdict.className = "quiz-verdict ok";
     $("#quizRunEnd").textContent = "";
     $("#quizNext").hidden = false;
+    $("#quizRetry").hidden = true;
     $("#quizBackSetup").hidden = true;
     $("#quizPStat").textContent = "";
   } else {
@@ -390,6 +391,7 @@ function quizSubmitAnswer(){
     verdict.className = "quiz-verdict";
     $("#quizRunEnd").textContent = "記録は " + quiz.streak + "問連続正解 でした（" + QUIZ_DIFFS[quiz.diff].label + "のベストは " + quizBest[quiz.diff] + "問）";
     $("#quizNext").hidden = true;
+    $("#quizRetry").hidden = false;
     $("#quizBackSetup").hidden = false;
     $("#quizPStat").textContent = "";
     quiz.running = false;
@@ -438,6 +440,7 @@ $("#quizRedirectUri").addEventListener("click", ()=>{ const inp = $("#quizRedire
 $("#quizStart").addEventListener("click", quizStartRun);
 $("#quizReplay").addEventListener("click", ()=>{ if(quiz.current && (quiz.phase === "answering" || quiz.phase === "error")) quizPlayCurrentIntro(); });
 $("#quizNext").addEventListener("click", ()=>{ quizNextQuestion(); });
+$("#quizRetry").addEventListener("click", quizStartRun);
 $("#quizBackSetup").addEventListener("click", ()=>{ quiz.running = false; quiz.phase = "idle"; quizShowSetup(); refreshQuizSetup(); });
 $("#quizGiveUp").addEventListener("click", quizGiveUp);
 const quizInputEl = $("#quizInput");
