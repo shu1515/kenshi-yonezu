@@ -61,7 +61,7 @@ const markers = [
   "ky-volume-v1", "ky-quiz-best-v1", "ky-quiz-unlock-v1",
   'id="quizUnlockFx"', 'id="quizRetry"', "むずかしい解禁",
   "spPlayIntroApp", "/v1/me/player/devices", "quizSfx",
-  'id="quizOpenApp"', 'id="quizOpenAppPlay"',
+  'id="quizOpenApp"', 'id="quizOpenAppPlay"', "spKeepAlive",
   "ky-spotify-client-v1", "ky-spotify-tokens-v1", "ky-spotify-tracks-v1",
 ];
 for (const marker of markers) check(html.includes(marker), "marker " + marker);

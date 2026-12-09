@@ -137,6 +137,62 @@ async function spPauseApp(){
     });
   }catch(e){}
 }
+/* Keep-alive: while the user is answering, keep the Spotify app playing a
+   silent track at volume 0 on repeat, so iOS does not suspend the app and
+   it stays in the Connect device list. Safety: the silent track is only
+   started after the volume is confirmed to be 0; otherwise we pause. */
+let spSilentId = null;
+async function spResolveSilentId(token){
+  if(spSilentId) return spSilentId;
+  try{
+    const res = await fetch("https://api.spotify.com/v1/search?type=track&limit=20&q=" + encodeURIComponent("silence"), {
+      headers:{ Authorization:"Bearer " + token }
+    });
+    if(!res.ok) return null;
+    const j = await res.json();
+    const items = (j && j.tracks && j.tracks.items) || [];
+    const named = items.filter(t=>/silen/i.test(t.name || ""));
+    const pool = named.length ? named : items;
+    let best = null;
+    pool.forEach(t=>{ if(!best || (t.duration_ms || 0) > (best.duration_ms || 0)) best = t; });
+    if(best) spSilentId = best.id;
+    return spSilentId;
+  }catch(e){ return null; }
+}
+async function spSetAppVolume(token, pct){
+  try{
+    await fetch("https://api.spotify.com/v1/me/player/volume?volume_percent=" + pct + (spAppDeviceId ? "&device_id=" + encodeURIComponent(spAppDeviceId) : ""), {
+      method:"PUT", headers:{ Authorization:"Bearer " + token }
+    });
+  }catch(e){}
+}
+async function spSetAppRepeat(token, state){
+  try{
+    await fetch("https://api.spotify.com/v1/me/player/repeat?state=" + state + (spAppDeviceId ? "&device_id=" + encodeURIComponent(spAppDeviceId) : ""), {
+      method:"PUT", headers:{ Authorization:"Bearer " + token }
+    });
+  }catch(e){}
+}
+async function spKeepAlive(){
+  const token = await spGetToken();
+  if(!token || !spAppDeviceId) return;
+  await spSetAppVolume(token, 0);
+  await spSleep(250);
+  let volOk = false;
+  try{
+    const stRes = await fetch("https://api.spotify.com/v1/me/player", { headers:{ Authorization:"Bearer " + token } });
+    if(stRes.ok && stRes.status !== 204){
+      const st = await stRes.json();
+      volOk = !!(st && st.device && st.device.volume_percent === 0);
+    }
+  }catch(e){}
+  if(!volOk){ spPauseApp(); return; }
+  const silentId = await spResolveSilentId(token);
+  if(!silentId){ spPauseApp(); return; }
+  const st = await spTryPlayApp(token, spAppDeviceId, silentId);
+  if(st === 200 || st === 202 || st === 204) spSetAppRepeat(token, "track");
+  else spPauseApp();
+}
 async function spTryPlayApp(token, deviceId, trackId){
   try{
     const res = await fetch("https://api.spotify.com/v1/me/player/play?device_id=" + encodeURIComponent(deviceId), {
@@ -150,6 +206,12 @@ async function spTryPlayApp(token, deviceId, trackId){
 async function spPlayIntroApp(trackId, seconds){
   const token = await spGetToken();
   if(!token) throw new Error("not_logged_in");
+  if(spAppDeviceId){
+    /* Leaving keep-alive: stop the silent loop and restore volume. */
+    spSetAppRepeat(token, "off");
+    const pct = Math.round((typeof volGain === "function" ? volGain() : 1) * 100);
+    spSetAppVolume(token, Math.max(0, Math.min(100, pct)));
+  }
   /* The phone drops out of the Connect device list while the Spotify app
      sits in the background (e.g. while the user types an answer), so:
      1) try the listed device, 2) try the last known device id directly
@@ -216,9 +278,14 @@ async function spPlayIntroApp(trackId, seconds){
   clearTimeout(quizPauseTimer);
   quizPauseTimer = setTimeout(()=>{
     quizPauseTimer = null;
-    spPauseApp();
+    spKeepAlive();
     quizOnIntroEnd();
   }, remainMs);
+}
+async function spStopApp(){
+  const token = await spGetToken();
+  if(token) await spSetAppRepeat(token, "off");
+  spPauseApp();
 }
 function spWaitReady(){
   if(spDeviceId) return Promise.resolve(spDeviceId);
@@ -406,7 +473,7 @@ function quizStopPlayback(){
   clearTimeout(quizPauseTimer); quizPauseTimer = null;
   spCancelWaiter();
   if(spPlayer){ try{ spPlayer.pause(); }catch(e){} }
-  if(spIsMobile && spAppDeviceId) spPauseApp();
+  if(spIsMobile && spAppDeviceId) spStopApp();
 }
 function quizStopSiteAudio(){
   if(djOn) djDisable();
