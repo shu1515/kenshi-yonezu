@@ -151,13 +151,19 @@ async function spResolveSilentId(token){
     if(!res.ok) return null;
     const j = await res.json();
     const items = (j && j.tracks && j.tracks.items) || [];
-    const named = items.filter(t=>/silen/i.test(t.name || ""));
-    const pool = named.length ? named : items;
+    /* Strict: the track name must *start* with silence/silent (a genuinely
+       silent track), not merely contain the word (e.g. a normal song). */
+    const named = items.filter(t=>/^(silence|silent)/i.test((t.name || "").trim()) && (t.duration_ms || 0) >= 20000);
     let best = null;
-    pool.forEach(t=>{ if(!best || (t.duration_ms || 0) > (best.duration_ms || 0)) best = t; });
+    named.forEach(t=>{ if(!best || (t.duration_ms || 0) > (best.duration_ms || 0)) best = t; });
     if(best) spSilentId = best.id;
     return spSilentId;
   }catch(e){ return null; }
+}
+function spKeepAliveNote(text){
+  if(quiz.phase !== "answering") return;
+  const el = $("#quizPStat");
+  if(el) el.textContent = "止まりました！曲名を入力して回答してください（" + text + "）";
 }
 async function spSetAppVolume(token, pct){
   try{
@@ -175,23 +181,26 @@ async function spSetAppRepeat(token, state){
 }
 async function spKeepAlive(){
   const token = await spGetToken();
-  if(!token || !spAppDeviceId) return;
+  if(!token || !spAppDeviceId){ spKeepAliveNote("接続維持：デバイス不明のため停止"); return; }
   await spSetAppVolume(token, 0);
   await spSleep(250);
-  let volOk = false;
+  /* iOS devices report volume_percent as null (not controllable via API),
+     so: a *numbered* volume that is not 0 aborts (real risk of audible
+     sound), while null proceeds with the strict silent-track pick. */
+  let volState = null;
   try{
     const stRes = await fetch("https://api.spotify.com/v1/me/player", { headers:{ Authorization:"Bearer " + token } });
     if(stRes.ok && stRes.status !== 204){
       const st = await stRes.json();
-      volOk = !!(st && st.device && st.device.volume_percent === 0);
+      if(st && st.device && typeof st.device.volume_percent === "number") volState = st.device.volume_percent;
     }
   }catch(e){}
-  if(!volOk){ spPauseApp(); return; }
+  if(volState !== null && volState !== 0){ spPauseApp(); spKeepAliveNote("接続維持：音量を0にできず停止"); return; }
   const silentId = await spResolveSilentId(token);
-  if(!silentId){ spPauseApp(); return; }
+  if(!silentId){ spPauseApp(); spKeepAliveNote("接続維持：無音トラックが見つからず停止"); return; }
   const st = await spTryPlayApp(token, spAppDeviceId, silentId);
-  if(st === 200 || st === 202 || st === 204) spSetAppRepeat(token, "track");
-  else spPauseApp();
+  if(st === 200 || st === 202 || st === 204){ spSetAppRepeat(token, "track"); spKeepAliveNote("接続維持中：無音再生で待機しています"); }
+  else { spPauseApp(); spKeepAliveNote("接続維持：無音再生を開始できず停止"); }
 }
 async function spTryPlayApp(token, deviceId, trackId){
   try{
@@ -693,6 +702,11 @@ $("#quizSaveClient").addEventListener("click", ()=>{
 $("#quizRedirectUri").addEventListener("click", ()=>{ const inp = $("#quizRedirectUri"); try{ inp.select(); }catch(e){} });
 $("#quizStart").addEventListener("click", quizStartRun);
 $("#quizReplay").addEventListener("click", ()=>{ if(quiz.current && (quiz.phase === "answering" || quiz.phase === "error")) quizPlayCurrentIntro(); });
+document.addEventListener("visibilitychange", ()=>{
+  /* Returning from the Spotify app: retry automatically so the user does
+     not also have to tap もう一度聞く after switching back. */
+  if(!document.hidden && spIsMobile && quiz.phase === "error" && quiz.current && !$("#quizModal").hidden) quizPlayCurrentIntro();
+});
 $("#quizNext").addEventListener("click", ()=>{ quizNextQuestion(); });
 $("#quizRetry").addEventListener("click", quizStartRun);
 $("#quizBackSetup").addEventListener("click", ()=>{ quiz.running = false; quiz.phase = "idle"; quizShowSetup(); refreshQuizSetup(); });
