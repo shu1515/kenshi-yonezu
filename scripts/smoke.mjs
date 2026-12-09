@@ -58,7 +58,8 @@ const markers = [
   'id="collection"', 'id="colGrid"',     // collection view
   "spotify-player.js",                   // Web Playback SDK (lazy-loaded)
   "ky-gacha-collection-v1", "ky-gacha-duppoints-v1",
-  "ky-volume-v1", "ky-quiz-best-v1",
+  "ky-volume-v1", "ky-quiz-best-v1", "ky-quiz-unlock-v1",
+  'id="quizUnlockFx"', 'id="quizRetry"', "むずかしい解禁",
   "ky-spotify-client-v1", "ky-spotify-tokens-v1", "ky-spotify-tracks-v1",
 ];
 for (const marker of markers) check(html.includes(marker), "marker " + marker);

@@ -12,13 +12,38 @@
    the quiz never touches state.selected, so the player bar behind
    the modal cannot give the answer away either. */
 const SP_SCOPE = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
-const QUIZ_DIFFS = { easy:{ label:"かんたん", sec:5 }, normal:{ label:"ふつう", sec:2 }, hard:{ label:"むずかしい", sec:0.5 } };
+const QUIZ_DIFFS = { easy:{ label:"かんたん", sec:5 }, normal:{ label:"ふつう", sec:2 }, hard:{ label:"むずかしい", sec:1 } };
+const QUIZ_HARD_UNLOCK_STREAK = 10;
 let quizBest = { easy:0, normal:0, hard:0 };
 try{
   const rawB = storage.get(LS_QUIZ_BEST);
   if(rawB){ const o = JSON.parse(rawB); if(o) ["easy","normal","hard"].forEach(k=>{ if(typeof o[k] === "number" && isFinite(o[k])) quizBest[k] = Math.max(0, Math.floor(o[k])); }); }
 }catch(e){ /* storage blocked: bests live for this session only */ }
 function saveQuizBest(){ storage.setJSON(LS_QUIZ_BEST, quizBest); }
+let quizHardUnlocked = storage.getJSON(LS_QUIZ_UNLOCK, {}).hard === true || quizBest.normal >= QUIZ_HARD_UNLOCK_STREAK;
+function refreshQuizDiffUI(){
+  const hardBtn = document.querySelector('#quizDiff [data-diff="hard"]');
+  if(hardBtn) hardBtn.hidden = !quizHardUnlocked;
+  const note = $("#quizLockNote");
+  if(note) note.hidden = quizHardUnlocked;
+  if(!quizHardUnlocked && quiz.diff === "hard"){
+    quiz.diff = "easy";
+    document.querySelectorAll("#quizDiff [data-diff]").forEach(x=>x.setAttribute("aria-pressed", x.getAttribute("data-diff") === "easy" ? "true" : "false"));
+  }
+}
+function quizUnlockHard(){
+  quizHardUnlocked = true;
+  storage.setJSON(LS_QUIZ_UNLOCK, { hard:true });
+  refreshQuizDiffUI();
+  const fx = $("#quizUnlockFx");
+  if(fx){
+    fx.hidden = false;
+    fx.classList.remove("show");
+    void fx.offsetWidth;
+    fx.classList.add("show");
+    setTimeout(()=>{ fx.hidden = true; fx.classList.remove("show"); }, 2800);
+  }
+}
 function spClientId(){ return (storage.get(LS_SP_CLIENT) || "").trim(); }
 function spSaveClientId(v){ if(v) storage.set(LS_SP_CLIENT, v); else storage.remove(LS_SP_CLIENT); }
 function spTokens(){ const raw = storage.get(LS_SP_TOKENS); if(!raw) return null; try{ const o = JSON.parse(raw); return (o && o.a) ? o : null; }catch(e){ return null; } }
@@ -226,6 +251,7 @@ function refreshQuizBestUI(){
     const v = quizBest[el.getAttribute("data-best")] || 0;
     el.textContent = v > 0 ? "ベスト " + v + "問" : "ベスト ―";
   });
+  refreshQuizDiffUI();
 }
 function refreshQuizSetup(){
   const cid = spClientId(), tok = spTokens();
@@ -379,6 +405,7 @@ function quizSubmitAnswer(){
     let newBest = false;
     if(quiz.streak > quizBest[quiz.diff]){ quizBest[quiz.diff] = quiz.streak; saveQuizBest(); newBest = true; }
     refreshQuizBestUI();
+    if(quiz.diff === "normal" && quiz.streak >= QUIZ_HARD_UNLOCK_STREAK && !quizHardUnlocked) quizUnlockHard();
     verdict.textContent = "正解！ " + quiz.streak + "問連続正解" + (newBest ? "（ベスト記録更新！）" : "");
     verdict.className = "quiz-verdict ok";
     $("#quizRunEnd").textContent = "";

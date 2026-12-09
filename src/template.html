@@ -241,8 +241,9 @@
       <div class="quiz-diff" id="quizDiff" role="group" aria-label="難易度">
         <button type="button" data-diff="easy" aria-pressed="true"><b>かんたん</b><span class="qsec">5秒</span><span class="qbest" data-best="easy">ベスト ―</span></button>
         <button type="button" data-diff="normal" aria-pressed="false"><b>ふつう</b><span class="qsec">2秒</span><span class="qbest" data-best="normal">ベスト ―</span></button>
-        <button type="button" data-diff="hard" aria-pressed="false"><b>むずかしい</b><span class="qsec">0.5秒</span><span class="qbest" data-best="hard">ベスト ―</span></button>
+        <button type="button" data-diff="hard" aria-pressed="false" hidden><b>むずかしい</b><span class="qsec">1秒</span><span class="qbest" data-best="hard">ベスト ―</span></button>
       </div>
+      <p class="quiz-lock-note" id="quizLockNote">むずかしいは「ふつう」で10問連続正解すると解禁されます</p>
       <button type="button" class="btn primary quiz-start" id="quizStart" disabled>クイズスタート</button>
       <p class="quiz-pool" id="quizPool"></p>
       <details class="quiz-settings" id="quizSettings">
@@ -286,6 +287,12 @@
     </div>
 
     <p class="quiz-attr">イントロの再生には Spotify Premium が必要です。<br />Powered by Spotify</p>
+  </div>
+  <div class="quiz-unlock-fx" id="quizUnlockFx" hidden aria-hidden="true">
+    <div class="quiz-unlock-card">
+      <p class="quiz-unlock-big">むずかしい解禁！</p>
+      <p class="quiz-unlock-sub">ふつう10問連続正解達成<br />1秒イントロの世界へようこそ</p>
+    </div>
   </div>
 </div>
 
