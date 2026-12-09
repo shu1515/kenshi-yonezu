@@ -1566,6 +1566,7 @@
       <div class="quiz-setup-btns">
         <button type="button" class="btn spotify" id="quizLogin" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 10.2c2.6-.8 5.3-.6 7.6.7M8.4 13c2.2-.6 4.4-.4 6.3.7M8.6 15.7c1.8-.5 3.6-.3 5.1.6" stroke="#1db954" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>Spotifyでログイン</button>
         <button type="button" class="btn" id="quizLogout" hidden>接続を解除（ログアウト）</button>
+        <a class="btn spotify" id="quizOpenApp" href="spotify:" hidden>Spotifyアプリを開く</a>
       </div>
       <div class="quiz-diff" id="quizDiff" role="group" aria-label="難易度">
         <button type="button" data-diff="easy" aria-pressed="true"><b>かんたん</b><span class="qsec">5秒</span><span class="qbest" data-best="easy">ベスト ―</span></button>
@@ -1597,6 +1598,7 @@
       <div class="quiz-disc" id="quizDisc" aria-hidden="true"><span class="rec-in"><span class="hole"></span></span><span class="quiz-qmark">?</span></div>
       <p class="quiz-pstat" id="quizPStat" role="status"></p>
       <button type="button" class="btn quiz-replay" id="quizReplay" disabled>もう一度聞く</button>
+      <a class="btn spotify quiz-openapp" id="quizOpenAppPlay" href="spotify:" hidden>Spotifyアプリを開く</a>
       <form id="quizForm" autocomplete="off">
         <input type="text" id="quizInput" placeholder="曲名を入力" aria-label="曲名を入力" disabled />
         <button type="submit" class="btn primary" id="quizSubmit" disabled>回答</button>
@@ -4135,12 +4137,27 @@ async function spPlayIntroApp(trackId, seconds){
   if(status === 404 || !device){
     if(spAppDeviceId && (!device || spAppDeviceId !== device.id)){
       status = await spTryPlayApp(token, spAppDeviceId, trackId);
+      if(status === 404){
+        /* Transfer playback to the known device first — this can wake an
+           app that has dropped out of the device list — then retry. */
+        try{
+          await fetch("https://api.spotify.com/v1/me/player", {
+            method:"PUT",
+            headers:{ Authorization:"Bearer " + token, "Content-Type":"application/json" },
+            body:JSON.stringify({ device_ids:[spAppDeviceId], play:true })
+          });
+          await spSleep(1200);
+          status = await spTryPlayApp(token, spAppDeviceId, trackId);
+        }catch(e){}
+      }
     }
     if(!(status === 200 || status === 202 || status === 204) && (status === 404 || !device)){
       const pstat = $("#quizPStat");
-      if(pstat) pstat.textContent = "Spotifyアプリを探しています…";
+      if(pstat) pstat.textContent = "Spotifyアプリを探しています… 見つからない場合は下のボタンからアプリを開いてください";
+      const openBtn = $("#quizOpenAppPlay");
+      if(openBtn) openBtn.hidden = false;
       let found = null;
-      for(let i = 0; i < 7 && !found; i++){
+      for(let i = 0; i < 20 && !found; i++){
         await spSleep(1500);
         found = await spFindAppDevice(token);
       }
@@ -4348,6 +4365,8 @@ function refreshQuizSetup(){
   if(spIsMobile){
     conn.textContent = "スマホではSpotifyアプリで再生します。Spotifyアプリを起動して、同じアカウントでログインしておいてください（Premiumが必要です）。";
     start.disabled = false;
+    const oa = $("#quizOpenApp");
+    if(oa) oa.hidden = false;
   } else if(spDeviceId){
     conn.textContent = "Spotifyに接続できています。難易度を選んでスタート！";
     start.disabled = false;
@@ -4439,6 +4458,8 @@ async function quizPlayCurrentIntro(){
   if(!quiz.current) return;
   quiz.phase = "playing";
   quizShowError("");
+  const oap = $("#quizOpenAppPlay");
+  if(oap) oap.hidden = true;
   $("#quizResult").hidden = true;
   $("#quizPStat").textContent = "♪ イントロ再生中… 耳をすませて！";
   $("#quizDisc").classList.add("playing");

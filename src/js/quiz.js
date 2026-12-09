@@ -161,12 +161,27 @@ async function spPlayIntroApp(trackId, seconds){
   if(status === 404 || !device){
     if(spAppDeviceId && (!device || spAppDeviceId !== device.id)){
       status = await spTryPlayApp(token, spAppDeviceId, trackId);
+      if(status === 404){
+        /* Transfer playback to the known device first — this can wake an
+           app that has dropped out of the device list — then retry. */
+        try{
+          await fetch("https://api.spotify.com/v1/me/player", {
+            method:"PUT",
+            headers:{ Authorization:"Bearer " + token, "Content-Type":"application/json" },
+            body:JSON.stringify({ device_ids:[spAppDeviceId], play:true })
+          });
+          await spSleep(1200);
+          status = await spTryPlayApp(token, spAppDeviceId, trackId);
+        }catch(e){}
+      }
     }
     if(!(status === 200 || status === 202 || status === 204) && (status === 404 || !device)){
       const pstat = $("#quizPStat");
-      if(pstat) pstat.textContent = "Spotifyアプリを探しています…";
+      if(pstat) pstat.textContent = "Spotifyアプリを探しています… 見つからない場合は下のボタンからアプリを開いてください";
+      const openBtn = $("#quizOpenAppPlay");
+      if(openBtn) openBtn.hidden = false;
       let found = null;
-      for(let i = 0; i < 7 && !found; i++){
+      for(let i = 0; i < 20 && !found; i++){
         await spSleep(1500);
         found = await spFindAppDevice(token);
       }
@@ -374,6 +389,8 @@ function refreshQuizSetup(){
   if(spIsMobile){
     conn.textContent = "スマホではSpotifyアプリで再生します。Spotifyアプリを起動して、同じアカウントでログインしておいてください（Premiumが必要です）。";
     start.disabled = false;
+    const oa = $("#quizOpenApp");
+    if(oa) oa.hidden = false;
   } else if(spDeviceId){
     conn.textContent = "Spotifyに接続できています。難易度を選んでスタート！";
     start.disabled = false;
@@ -465,6 +482,8 @@ async function quizPlayCurrentIntro(){
   if(!quiz.current) return;
   quiz.phase = "playing";
   quizShowError("");
+  const oap = $("#quizOpenAppPlay");
+  if(oap) oap.hidden = true;
   $("#quizResult").hidden = true;
   $("#quizPStat").textContent = "♪ イントロ再生中… 耳をすませて！";
   $("#quizDisc").classList.add("playing");

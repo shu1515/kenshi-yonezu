@@ -237,6 +237,7 @@
       <div class="quiz-setup-btns">
         <button type="button" class="btn spotify" id="quizLogin" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 10.2c2.6-.8 5.3-.6 7.6.7M8.4 13c2.2-.6 4.4-.4 6.3.7M8.6 15.7c1.8-.5 3.6-.3 5.1.6" stroke="#1db954" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>Spotifyでログイン</button>
         <button type="button" class="btn" id="quizLogout" hidden>接続を解除（ログアウト）</button>
+        <a class="btn spotify" id="quizOpenApp" href="spotify:" hidden>Spotifyアプリを開く</a>
       </div>
       <div class="quiz-diff" id="quizDiff" role="group" aria-label="難易度">
         <button type="button" data-diff="easy" aria-pressed="true"><b>かんたん</b><span class="qsec">5秒</span><span class="qbest" data-best="easy">ベスト ―</span></button>
@@ -268,6 +269,7 @@
       <div class="quiz-disc" id="quizDisc" aria-hidden="true"><span class="rec-in"><span class="hole"></span></span><span class="quiz-qmark">?</span></div>
       <p class="quiz-pstat" id="quizPStat" role="status"></p>
       <button type="button" class="btn quiz-replay" id="quizReplay" disabled>もう一度聞く</button>
+      <a class="btn spotify quiz-openapp" id="quizOpenAppPlay" href="spotify:" hidden>Spotifyアプリを開く</a>
       <form id="quizForm" autocomplete="off">
         <input type="text" id="quizInput" placeholder="曲名を入力" aria-label="曲名を入力" disabled />
         <button type="submit" class="btn primary" id="quizSubmit" disabled>回答</button>
