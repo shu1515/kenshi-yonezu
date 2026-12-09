@@ -13,6 +13,7 @@ const LS_SP_CLIENT = "ky-spotify-client-v1";
 const LS_SP_TOKENS = "ky-spotify-tokens-v1";
 const LS_QUIZ_BEST = "ky-quiz-best-v1";
 const LS_QUIZ_UNLOCK = "ky-quiz-unlock-v1";
+const LS_QUIZ_SILENT = "ky-quiz-silent-v1";
 const LS_SP_TRACKS = "ky-spotify-tracks-v1";
 const LS_SP_PKCE = "ky-sp-pkce-v1";
 function makeStore(getBacking){

@@ -142,8 +142,31 @@ async function spPauseApp(){
    it stays in the Connect device list. Safety: the silent track is only
    started after the volume is confirmed to be 0; otherwise we pause. */
 let spSilentId = null;
+/* Verify a candidate really is silent by decoding its 30s preview and
+   measuring the peak amplitude (decode only — nothing is played back).
+   This matters because the iPhone ignores API volume changes, so the
+   keep-alive track must be silent at any volume. */
+async function spPreviewPeak(url){
+  try{
+    const res = await fetch(url);
+    if(!res.ok) return 1;
+    const buf = await res.arrayBuffer();
+    const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext || window.AudioContext || window.webkitAudioContext;
+    if(!AC) return 1;
+    const ctx = (window.OfflineAudioContext || window.webkitOfflineAudioContext) ? new AC(1, 44100, 44100) : new AC();
+    const audio = await ctx.decodeAudioData(buf);
+    let peak = 0;
+    for(let ch = 0; ch < audio.numberOfChannels; ch++){
+      const d = audio.getChannelData(ch);
+      for(let i = 0; i < d.length; i += 16){ const v = Math.abs(d[i]); if(v > peak) peak = v; }
+    }
+    return peak;
+  }catch(e){ return 1; }
+}
 async function spResolveSilentId(token){
   if(spSilentId) return spSilentId;
+  const stored = storage.get(LS_QUIZ_SILENT);
+  if(stored){ spSilentId = stored; return spSilentId; }
   try{
     const res = await fetch("https://api.spotify.com/v1/search?type=track&limit=20&q=" + encodeURIComponent("silence"), {
       headers:{ Authorization:"Bearer " + token }
@@ -151,13 +174,17 @@ async function spResolveSilentId(token){
     if(!res.ok) return null;
     const j = await res.json();
     const items = (j && j.tracks && j.tracks.items) || [];
-    /* Strict: the track name must *start* with silence/silent (a genuinely
-       silent track), not merely contain the word (e.g. a normal song). */
-    const named = items.filter(t=>/^(silence|silent)/i.test((t.name || "").trim()) && (t.duration_ms || 0) >= 20000);
-    let best = null;
-    named.forEach(t=>{ if(!best || (t.duration_ms || 0) > (best.duration_ms || 0)) best = t; });
-    if(best) spSilentId = best.id;
-    return spSilentId;
+    const named = items.filter(t=>/^(silence|silent)/i.test((t.name || "").trim()) && (t.duration_ms || 0) >= 20000 && t.preview_url);
+    named.sort((a, b)=>(b.duration_ms || 0) - (a.duration_ms || 0));
+    for(const cand of named.slice(0, 5)){
+      const peak = await spPreviewPeak(cand.preview_url);
+      if(peak < 0.02){
+        spSilentId = cand.id;
+        storage.set(LS_QUIZ_SILENT, cand.id);
+        return spSilentId;
+      }
+    }
+    return null;
   }catch(e){ return null; }
 }
 function spKeepAliveNote(text){
@@ -182,22 +209,12 @@ async function spSetAppRepeat(token, state){
 async function spKeepAlive(){
   const token = await spGetToken();
   if(!token || !spAppDeviceId){ spKeepAliveNote("接続維持：デバイス不明のため停止"); return; }
-  await spSetAppVolume(token, 0);
-  await spSleep(250);
-  /* iOS devices report volume_percent as null (not controllable via API),
-     so: a *numbered* volume that is not 0 aborts (real risk of audible
-     sound), while null proceeds with the strict silent-track pick. */
-  let volState = null;
-  try{
-    const stRes = await fetch("https://api.spotify.com/v1/me/player", { headers:{ Authorization:"Bearer " + token } });
-    if(stRes.ok && stRes.status !== 204){
-      const st = await stRes.json();
-      if(st && st.device && typeof st.device.volume_percent === "number") volState = st.device.volume_percent;
-    }
-  }catch(e){}
-  if(volState !== null && volState !== 0){ spPauseApp(); spKeepAliveNote("接続維持：音量を0にできず停止"); return; }
+  /* Best effort only: the iPhone ignores API volume changes (the user
+     confirmed volume_percent stays non-zero), so safety no longer depends
+     on volume — the track itself is verified silent by preview analysis. */
+  spSetAppVolume(token, 0);
   const silentId = await spResolveSilentId(token);
-  if(!silentId){ spPauseApp(); spKeepAliveNote("接続維持：無音トラックが見つからず停止"); return; }
+  if(!silentId){ spPauseApp(); spKeepAliveNote("接続維持：無音トラックを検証できず停止"); return; }
   const st = await spTryPlayApp(token, spAppDeviceId, silentId);
   if(st === 200 || st === 202 || st === 204){ spSetAppRepeat(token, "track"); spKeepAliveNote("接続維持中：無音再生で待機しています"); }
   else { spPauseApp(); spKeepAliveNote("接続維持：無音再生を開始できず停止"); }
