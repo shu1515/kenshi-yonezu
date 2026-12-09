@@ -472,6 +472,38 @@ function quizOnIntroEnd(){
   const inp = $("#quizInput");
   if(inp) inp.focus();
 }
+/* Correct / wrong jingles, synthesized with WebAudio (no audio assets,
+   dot-game style square waves). Site mute is respected. */
+let quizAudioCtx = null;
+function quizSfx(ok){
+  try{
+    if(typeof volMuted !== "undefined" && volMuted) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!quizAudioCtx) quizAudioCtx = new AC();
+    const ctx = quizAudioCtx;
+    if(ctx.state === "suspended") ctx.resume();
+    const t0 = ctx.currentTime + 0.01;
+    const master = ctx.createGain();
+    master.gain.value = 0.16;
+    master.connect(ctx.destination);
+    const tone = (freq, at, dur, type)=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(1, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(master);
+      o.start(at); o.stop(at + dur + 0.05);
+    };
+    if(ok){
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i)=>tone(f, t0 + i * 0.07, 0.16, "square"));
+    } else {
+      tone(196, t0, 0.18, "sawtooth");
+      tone(147, t0 + 0.16, 0.3, "sawtooth");
+    }
+  }catch(e){}
+}
 function quizSubmitAnswer(){
   if(quiz.phase !== "answering" || !quiz.current) return;
   const guess = quizNormalize($("#quizInput").value);
@@ -489,6 +521,7 @@ function quizSubmitAnswer(){
     if(quiz.streak > quizBest[quiz.diff]){ quizBest[quiz.diff] = quiz.streak; saveQuizBest(); newBest = true; }
     refreshQuizBestUI();
     if(quiz.diff === "normal" && quiz.streak >= QUIZ_HARD_UNLOCK_STREAK && !quizHardUnlocked) quizUnlockHard();
+    quizSfx(true);
     verdict.textContent = "正解！ " + quiz.streak + "問連続正解" + (newBest ? "（ベスト記録更新！）" : "");
     verdict.className = "quiz-verdict ok";
     $("#quizRunEnd").textContent = "";
@@ -497,6 +530,7 @@ function quizSubmitAnswer(){
     $("#quizBackSetup").hidden = true;
     $("#quizPStat").textContent = "";
   } else {
+    quizSfx(false);
     verdict.textContent = "残念…不正解";
     verdict.className = "quiz-verdict";
     $("#quizRunEnd").textContent = "記録は " + quiz.streak + "問連続正解 でした（" + QUIZ_DIFFS[quiz.diff].label + "のベストは " + quizBest[quiz.diff] + "問）";
