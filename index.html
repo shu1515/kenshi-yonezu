@@ -4111,23 +4111,47 @@ async function spPauseApp(){
     });
   }catch(e){}
 }
-async function spPlayIntroApp(trackId, seconds){
-  const token = await spGetToken();
-  if(!token) throw new Error("not_logged_in");
-  let device = await spFindAppDevice(token);
-  if(!device) throw new Error("no_app");
-  let res;
+async function spTryPlayApp(token, deviceId, trackId){
   try{
-    res = await fetch("https://api.spotify.com/v1/me/player/play?device_id=" + encodeURIComponent(device.id), {
+    const res = await fetch("https://api.spotify.com/v1/me/player/play?device_id=" + encodeURIComponent(deviceId), {
       method:"PUT",
       headers:{ Authorization:"Bearer " + token, "Content-Type":"application/json" },
       body:JSON.stringify({ uris:["spotify:track:" + trackId], position_ms:0 })
     });
-  }catch(e){ throw new Error("network"); }
-  if(res.status === 403) throw new Error("premium");
-  if(res.status === 401) throw new Error("auth");
-  if(res.status === 404){ device = await spFindAppDevice(token); if(!device) throw new Error("no_app"); }
-  else if(!res.ok && res.status !== 204) throw new Error("http_" + res.status);
+    return res.status;
+  }catch(e){ return 0; }
+}
+async function spPlayIntroApp(trackId, seconds){
+  const token = await spGetToken();
+  if(!token) throw new Error("not_logged_in");
+  /* The phone drops out of the Connect device list while the Spotify app
+     sits in the background (e.g. while the user types an answer), so:
+     1) try the listed device, 2) try the last known device id directly
+     (a play call can wake it), 3) keep re-discovering for a while before
+     giving up — the app usually re-registers within seconds. */
+  let status = 0;
+  const device = await spFindAppDevice(token);
+  if(device) status = await spTryPlayApp(token, device.id, trackId);
+  if(status === 404 || !device){
+    if(spAppDeviceId && (!device || spAppDeviceId !== device.id)){
+      status = await spTryPlayApp(token, spAppDeviceId, trackId);
+    }
+    if(!(status === 200 || status === 202 || status === 204) && (status === 404 || !device)){
+      const pstat = $("#quizPStat");
+      if(pstat) pstat.textContent = "Spotifyアプリを探しています…";
+      let found = null;
+      for(let i = 0; i < 7 && !found; i++){
+        await spSleep(1500);
+        found = await spFindAppDevice(token);
+      }
+      if(!found) throw new Error("no_app");
+      status = await spTryPlayApp(token, found.id, trackId);
+    }
+  }
+  if(status === 403) throw new Error("premium");
+  if(status === 401) throw new Error("auth");
+  if(status === 404) throw new Error("no_app");
+  if(status !== 0 && status !== 200 && status !== 202 && status !== 204) throw new Error("http_" + status);
   /* Wait until the app is actually playing this track, then pause after
      the remaining intro length (progress-compensated for poll latency). */
   let remainMs = Math.round(seconds * 1000);
