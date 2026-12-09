@@ -4078,6 +4078,83 @@ async function spGetToken(){
 
 /* ----- Web Playback SDK ----- */
 let spPlayer = null, spDeviceId = null, spReadyPromise = null, spReadyResolve = null, spInitPromise = null, spPlayWaiter = null;
+/* The Web Playback SDK does not run in mobile browsers (Spotify supports
+   desktop browsers only), so on phones the quiz instead remote-controls
+   the Spotify app on the same phone via Spotify Connect (Web API). */
+const spIsMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+let spAppDeviceId = null;
+const spSleep = ms => new Promise(r=>setTimeout(r, ms));
+async function spFetchDevices(token){
+  try{
+    const res = await fetch("https://api.spotify.com/v1/me/player/devices", { headers:{ Authorization:"Bearer " + token } });
+    if(!res.ok) return [];
+    const j = await res.json();
+    return (j && j.devices) || [];
+  }catch(e){ return []; }
+}
+async function spFindAppDevice(token){
+  const devices = await spFetchDevices(token);
+  if(!devices.length) return null;
+  const pick = devices.find(d=>d.type === "Smartphone" && d.is_active)
+    || devices.find(d=>d.type === "Smartphone")
+    || devices.find(d=>d.is_active)
+    || devices[0];
+  spAppDeviceId = pick.id;
+  return pick;
+}
+async function spPauseApp(){
+  const token = await spGetToken();
+  if(!token) return;
+  try{
+    await fetch("https://api.spotify.com/v1/me/player/pause" + (spAppDeviceId ? "?device_id=" + encodeURIComponent(spAppDeviceId) : ""), {
+      method:"PUT", headers:{ Authorization:"Bearer " + token }
+    });
+  }catch(e){}
+}
+async function spPlayIntroApp(trackId, seconds){
+  const token = await spGetToken();
+  if(!token) throw new Error("not_logged_in");
+  let device = await spFindAppDevice(token);
+  if(!device) throw new Error("no_app");
+  let res;
+  try{
+    res = await fetch("https://api.spotify.com/v1/me/player/play?device_id=" + encodeURIComponent(device.id), {
+      method:"PUT",
+      headers:{ Authorization:"Bearer " + token, "Content-Type":"application/json" },
+      body:JSON.stringify({ uris:["spotify:track:" + trackId], position_ms:0 })
+    });
+  }catch(e){ throw new Error("network"); }
+  if(res.status === 403) throw new Error("premium");
+  if(res.status === 401) throw new Error("auth");
+  if(res.status === 404){ device = await spFindAppDevice(token); if(!device) throw new Error("no_app"); }
+  else if(!res.ok && res.status !== 204) throw new Error("http_" + res.status);
+  /* Wait until the app is actually playing this track, then pause after
+     the remaining intro length (progress-compensated for poll latency). */
+  let remainMs = Math.round(seconds * 1000);
+  const deadline = Date.now() + 12000;
+  let startedOk = false;
+  while(Date.now() < deadline){
+    try{
+      const stRes = await fetch("https://api.spotify.com/v1/me/player", { headers:{ Authorization:"Bearer " + token } });
+      if(stRes.ok && stRes.status !== 204){
+        const st = await stRes.json();
+        if(st && st.is_playing && st.item && st.item.id === trackId){
+          remainMs = Math.max(0, Math.round(seconds * 1000) - (st.progress_ms || 0));
+          startedOk = true;
+          break;
+        }
+      }
+    }catch(e){}
+    await spSleep(350);
+  }
+  if(!startedOk) throw new Error("start_timeout");
+  clearTimeout(quizPauseTimer);
+  quizPauseTimer = setTimeout(()=>{
+    quizPauseTimer = null;
+    spPauseApp();
+    quizOnIntroEnd();
+  }, remainMs);
+}
 function spWaitReady(){
   if(spDeviceId) return Promise.resolve(spDeviceId);
   if(!spReadyPromise) spReadyPromise = new Promise(res=>{ spReadyResolve = res; });
@@ -4144,6 +4221,7 @@ function spCancelWaiter(err){
 /* Start the track at 0 on the SDK device, then pause exactly
    `seconds` after playback is *observed* to have started. */
 async function spPlayIntro(trackId, seconds){
+  if(spIsMobile) return spPlayIntroApp(trackId, seconds);
   const token = await spGetToken();
   if(!token) throw new Error("not_logged_in");
   await spEnsurePlayer();
@@ -4243,7 +4321,10 @@ function refreshQuizSetup(){
     return;
   }
   login.hidden = true; logout.hidden = false;
-  if(spDeviceId){
+  if(spIsMobile){
+    conn.textContent = "スマホではSpotifyアプリで再生します。Spotifyアプリを起動して、同じアカウントでログインしておいてください（Premiumが必要です）。";
+    start.disabled = false;
+  } else if(spDeviceId){
     conn.textContent = "Spotifyに接続できています。難易度を選んでスタート！";
     start.disabled = false;
   } else {
@@ -4258,6 +4339,7 @@ function quizStopPlayback(){
   clearTimeout(quizPauseTimer); quizPauseTimer = null;
   spCancelWaiter();
   if(spPlayer){ try{ spPlayer.pause(); }catch(e){} }
+  if(spIsMobile && spAppDeviceId) spPauseApp();
 }
 function quizStopSiteAudio(){
   if(djOn) djDisable();
@@ -4345,6 +4427,7 @@ async function quizPlayCurrentIntro(){
     const msg = e && e.message;
     if(msg === "premium") quizShowError("再生が拒否されました（403）。Spotify Premiumのアカウントでログインしているか確認してください。");
     else if(msg === "no_device") quizShowError("Spotifyプレイヤーが見つかりませんでした。少し待ってから「もう一度聞く」を押してください。");
+    else if(msg === "no_app") quizShowError("Spotifyアプリが見つかりませんでした。スマホでSpotifyアプリを起動して、同じアカウントでログインしてから「もう一度聞く」を押してください。");
     else if(msg === "auth" || msg === "not_logged_in") quizShowError("ログインの有効期限が切れています。いったん閉じて、ログインし直してください。");
     else if(msg === "start_timeout") quizShowError("再生が始まりませんでした。通信環境を確認して「もう一度聞く」を押してください。");
     else quizShowError("再生できませんでした。通信環境を確認して「もう一度聞く」を押してください。");
